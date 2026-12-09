@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="description" content="Calculateur VLSM : découpez un réseau IPv4 en sous-réseaux de tailles variables, avec export CSV et Markdown." />
     <title>Découpage VLSM · Outils réseau</title>
@@ -51,6 +52,13 @@ Liaison routeurs 2</textarea>
         <h2 id="titre-resultat">Résultat</h2>
         <p class="note" id="note" hidden></p>
         <p id="resume"></p>
+        <figure class="occupation-figure">
+          <div class="occupation" id="occupation" role="img"></div>
+          <figcaption>
+            <span class="pastille-seg seg-0" aria-hidden="true"></span> sous-réseaux alloués, de gauche à droite dans l’ordre du tableau
+            <span class="pastille-seg libre" aria-hidden="true"></span> espace libre
+          </figcaption>
+        </figure>
         <div class="tableau-defilant">
           <table class="resultats tableau-vlsm">
             <caption class="visuellement-cache">Sous-réseaux alloués, du plus grand au plus petit</caption>

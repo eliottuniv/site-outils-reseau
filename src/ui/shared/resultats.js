@@ -3,7 +3,8 @@
  */
 
 import { ErreurSaisie } from '../../lib/ipv4.js';
-import { creer } from './layout.js';
+import { icone } from './icones.js';
+import { annoncer, creer } from './layout.js';
 
 /**
  * @typedef {object} Ligne
@@ -32,35 +33,96 @@ export function afficherLignes(corps, lignes) {
 }
 
 /**
- * Bouton qui copie une valeur dans le presse-papiers et l'annonce aux lecteurs d'écran.
+ * Bouton qui copie une valeur dans le presse-papiers. Retour visuel : l'icône devient une coche
+ * et une infobulle « Copié ! » apparaît ; le résultat est aussi annoncé aux lecteurs d'écran.
  * @param {string | (() => string)} valeur texte à copier, ou fonction appelée au moment du clic
  * @param {string} libelle ce qui est copié (pour le nom accessible du bouton)
- * @param {string} [texte] texte visible du bouton
+ * @param {string} [texte] texte visible ; sans texte, le bouton n'affiche qu'une icône
  */
-export function boutonCopier(valeur, libelle, texte = 'Copier') {
-  const attributs = { type: 'button', class: 'copier' };
-  const bouton = creer(
-    'button',
-    texte === 'Copier' ? { ...attributs, 'aria-label': `Copier : ${libelle}` } : attributs,
-    texte,
-  );
+export function boutonCopier(valeur, libelle, texte) {
+  const bouton = creer('button', {
+    type: 'button',
+    class: texte ? 'copier' : 'copier icone-seule',
+    'data-infobulle': 'Copier',
+  });
+  if (!texte) bouton.setAttribute('aria-label', `Copier : ${libelle}`);
+  const icones = creer('span', { class: 'copier-icones' });
+  icones.append(icone('copier', 'icone icone-copier'), icone('valide', 'icone icone-valide'));
+  bouton.append(icones);
+  if (texte) bouton.append(creer('span', {}, texte));
+
+  // Échap masque l'infobulle sans déplacer le focus (WCAG 1.4.13) ; elle revient au prochain survol ou focus.
+  bouton.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') bouton.dataset.masquee = '';
+  });
+  for (const evenement of ['blur', 'pointerleave']) {
+    bouton.addEventListener(evenement, () => {
+      delete bouton.dataset.masquee;
+    });
+  }
+
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let minuteur;
   bouton.addEventListener('click', async () => {
+    clearTimeout(minuteur);
+    delete bouton.dataset.masquee;
     try {
       await navigator.clipboard.writeText(typeof valeur === 'function' ? valeur() : valeur);
-      bouton.textContent = 'Copié ✓';
+      bouton.dataset.etat = 'copie';
+      bouton.dataset.infobulle = 'Copié !';
+      annoncer(`${libelle} copié dans le presse-papiers.`);
     } catch {
-      bouton.textContent = 'Échec';
+      bouton.dataset.etat = 'echec';
+      bouton.dataset.infobulle = 'Échec de la copie';
+      annoncer('La copie a échoué.');
     }
-    setTimeout(() => {
-      bouton.textContent = texte;
-    }, 1500);
+    minuteur = setTimeout(() => {
+      delete bouton.dataset.etat;
+      bouton.dataset.infobulle = 'Copier';
+    }, 1600);
   });
   return bouton;
 }
 
+/** Délai avant d'afficher une erreur : une saisie en cours (« 10.0. ») n'est pas annoncée à chaque frappe. */
+export const DELAI_ERREUR = 500;
+
+/**
+ * Affichage différé des erreurs : le message et aria-invalid n'apparaissent qu'après une pause
+ * de DELAI_ERREUR dans la frappe ; une saisie redevenue valide efface tout immédiatement.
+ * @param {HTMLElement} zoneErreur
+ * @param {Champ[]} champs
+ */
+function signalement(zoneErreur, champs) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let minuteur;
+  const effacer = () => {
+    clearTimeout(minuteur);
+    zoneErreur.textContent = '';
+    for (const c of champs) c.removeAttribute('aria-invalid');
+  };
+  return {
+    effacer,
+    /**
+     * @param {string} message
+     * @param {Champ | undefined} fautif champ à marquer invalide
+     */
+    signaler(message, fautif) {
+      clearTimeout(minuteur);
+      minuteur = setTimeout(() => {
+        zoneErreur.textContent = message;
+        for (const c of champs) {
+          if (c === fautif) c.setAttribute('aria-invalid', 'true');
+          else c.removeAttribute('aria-invalid');
+        }
+      }, DELAI_ERREUR);
+    },
+  };
+}
+
 /**
  * Relie un champ à sa zone d'erreur et renvoie une fonction qui exécute un calcul :
- * en cas d'ErreurSaisie, le message est affiché et le champ marqué invalide.
+ * en cas d'ErreurSaisie, le message est affiché (après une pause dans la frappe) et le champ marqué invalide.
  * La zone d'erreur doit porter aria-live="polite" pour être annoncée.
  * @param {HTMLInputElement} champ
  * @param {HTMLElement} zoneErreur
@@ -72,17 +134,17 @@ export function gestionSaisie(champ, zoneErreur, zoneResultat) {
     'aria-describedby',
     [champ.getAttribute('aria-describedby'), zoneErreur.id].filter(Boolean).join(' '),
   );
+  const erreurs = signalement(zoneErreur, [champ]);
   return (calcul) => {
     try {
       calcul();
-      zoneErreur.textContent = '';
-      champ.removeAttribute('aria-invalid');
+      erreurs.effacer();
       zoneResultat.hidden = false;
     } catch (erreur) {
       if (!(erreur instanceof ErreurSaisie)) throw erreur;
       // Pas d'erreur affichée pour un champ vide : l'utilisateur n'a encore rien saisi.
-      zoneErreur.textContent = champ.value.trim() === '' ? '' : erreur.message;
-      champ.setAttribute('aria-invalid', String(champ.value.trim() !== ''));
+      if (champ.value.trim() === '') erreurs.effacer();
+      else erreurs.signaler(erreur.message, champ);
       zoneResultat.hidden = true;
     }
   };
@@ -102,6 +164,7 @@ export function gestionSaisie(champ, zoneErreur, zoneResultat) {
 export function gestionSaisieMultiple(champs, zoneErreur, zoneResultat) {
   /** @type {WeakMap<Error, Champ>} */
   const fautifs = new WeakMap();
+  const erreurs = signalement(zoneErreur, champs);
   for (const champ of champs) {
     champ.setAttribute(
       'aria-describedby',
@@ -125,17 +188,14 @@ export function gestionSaisieMultiple(champs, zoneErreur, zoneResultat) {
     },
     /** @param {() => void} calcul */
     executer(calcul) {
-      for (const champ of champs) champ.removeAttribute('aria-invalid');
       try {
         calcul();
-        zoneErreur.textContent = '';
+        erreurs.effacer();
         zoneResultat.hidden = false;
       } catch (erreur) {
         if (!(erreur instanceof ErreurSaisie)) throw erreur;
-        const toutVide = champs.every((c) => c.value.trim() === '');
-        zoneErreur.textContent = toutVide ? '' : erreur.message;
-        const champ = fautifs.get(erreur);
-        if (champ && !toutVide) champ.setAttribute('aria-invalid', 'true');
+        if (champs.every((c) => c.value.trim() === '')) erreurs.effacer();
+        else erreurs.signaler(erreur.message, fautifs.get(erreur));
         zoneResultat.hidden = true;
       }
     },

@@ -1,0 +1,85 @@
+/**
+ * Icônes SVG au trait (grille 24 × 24), construites par le DOM : aucun HTML injecté.
+ * Elles sont décoratives (aria-hidden) : le texte ou l'aria-label de leur parent porte le sens.
+ */
+
+const NS = 'http://www.w3.org/2000/svg';
+
+/** @typedef {[string, Record<string, string>]} Forme élément SVG et ses attributs */
+
+/** @satisfies {Record<string, Forme[]>} */
+const FORMES = {
+  logo: [
+    ['circle', { cx: '12', cy: '5', r: '2.5' }],
+    ['circle', { cx: '5', cy: '19', r: '2.5' }],
+    ['circle', { cx: '19', cy: '19', r: '2.5' }],
+    ['path', { d: 'M12 7.5V12m0 0-5.2 5M12 12l5.2 5' }],
+  ],
+  'sous-reseau': [
+    ['rect', { x: '3', y: '3', width: '7.5', height: '7.5', rx: '1.5' }],
+    ['rect', { x: '13.5', y: '3', width: '7.5', height: '7.5', rx: '1.5' }],
+    ['rect', { x: '3', y: '13.5', width: '7.5', height: '7.5', rx: '1.5' }],
+    ['path', { d: 'M17.25 14v6.5M14 17.25h6.5' }],
+  ],
+  convertisseur: [['path', { d: 'M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7' }]],
+  vlsm: [
+    ['rect', { x: '3', y: '3.5', width: '18', height: '4.5', rx: '1.2' }],
+    ['rect', { x: '3', y: '10', width: '11', height: '4.5', rx: '1.2' }],
+    ['rect', { x: '3', y: '16.5', width: '6', height: '4.5', rx: '1.2' }],
+    ['path', { d: 'M17 12.25h4M12 18.75h9' }],
+  ],
+  ipv6: [
+    ['circle', { cx: '12', cy: '12', r: '9' }],
+    ['path', { d: 'M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9M12 3C9.5 5.7 8.2 8.7 8.2 12s1.3 6.3 3.8 9' }],
+  ],
+  copier: [
+    ['rect', { x: '9', y: '9', width: '12', height: '12', rx: '2' }],
+    ['path', { d: 'M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5' }],
+  ],
+  valide: [['path', { d: 'M20 6 9 17l-5-5' }]],
+  telecharger: [['path', { d: 'M12 4v11m-5-5 5 5 5-5M5 20h14' }]],
+  soleil: [
+    ['circle', { cx: '12', cy: '12', r: '4' }],
+    [
+      'path',
+      {
+        d: 'M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+      },
+    ],
+  ],
+  lune: [['path', { d: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z' }]],
+  menu: [['path', { d: 'M4 7h16M4 12h16M4 17h16' }]],
+  fermer: [['path', { d: 'M6 6l12 12M18 6 6 18' }]],
+  fleche: [['path', { d: 'M5 12h14m-6-6 6 6-6 6' }]],
+};
+
+/** @typedef {keyof typeof FORMES} NomIcone */
+
+/**
+ * Crée une icône.
+ * @param {NomIcone} nom
+ * @param {string} [classe]
+ * @returns {SVGSVGElement}
+ */
+export function icone(nom, classe = 'icone') {
+  const svg = document.createElementNS(NS, 'svg');
+  for (const [attribut, valeur] of Object.entries({
+    class: classe,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '1.75',
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true',
+    focusable: 'false',
+  })) {
+    svg.setAttribute(attribut, valeur);
+  }
+  for (const [balise, attributs] of FORMES[nom]) {
+    const forme = document.createElementNS(NS, balise);
+    for (const [attribut, valeur] of Object.entries(attributs)) forme.setAttribute(attribut, valeur);
+    svg.append(forme);
+  }
+  return svg;
+}

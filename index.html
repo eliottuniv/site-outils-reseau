@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="description" content="Outils réseau gratuits et sans inscription : calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6, convertisseur binaire, hexadécimal et masques." />
     <title>Outils réseau</title>
@@ -14,11 +15,20 @@
   <body>
     <header id="entete"></header>
     <main id="contenu">
-      <h1>Outils réseau</h1>
-      <p class="chapeau">
-        Des outils simples pour calculer et vérifier vos plans d’adressage, en cours comme en production.
-        Tout fonctionne dans votre navigateur.
-      </p>
+      <section class="accroche" aria-labelledby="titre-accueil">
+        <p class="surtitre">Boîte à outils d’adressage IP</p>
+        <h1 id="titre-accueil">Outils réseau</h1>
+        <p class="chapeau">
+          Des outils simples pour calculer et vérifier vos plans d’adressage, en cours comme en production.
+          Tout fonctionne dans votre navigateur.
+        </p>
+        <ul class="points-forts" aria-label="Points forts">
+          <li>100 % local</li>
+          <li>Sans inscription</li>
+          <li>Calcul en temps réel</li>
+        </ul>
+      </section>
+      <h2 class="visuellement-cache">Outils disponibles</h2>
       <ul class="cartes" id="cartes"></ul>
     </main>
     <footer id="pied"></footer>

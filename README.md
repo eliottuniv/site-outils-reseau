@@ -27,8 +27,8 @@ npm run preview    # sert dist/ en local
 index.html, outils/*.html   une page par outil
 src/lib/                    calculs purs, sans DOM, couverts par tests/
 src/ui/                     lecture des formulaires et affichage
-src/ui/shared/              en-tête, navigation, thème, résultats, bouton « Copier »
-src/styles/main.css         styles (thèmes clair et sombre)
+src/ui/shared/              en-tête, navigation, thème, icônes SVG, résultats, bouton « Copier »
+src/styles/main.css         styles : jetons light-dark(), thèmes, animations (prefers-reduced-motion)
 ```
 
 Pour ajouter un outil : une page dans `outils/`, un module dans `src/lib/` (avec ses tests), un module dans `src/ui/`, puis une entrée dans `vite.config.js` et dans `OUTILS` (`src/ui/shared/layout.js`).
