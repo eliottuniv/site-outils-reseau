@@ -32,21 +32,27 @@ export function afficherLignes(corps, lignes) {
 }
 
 /**
- * Bouton qui copie `valeur` dans le presse-papiers et l'annonce aux lecteurs d'écran.
- * @param {string} valeur
- * @param {string} libelle
+ * Bouton qui copie une valeur dans le presse-papiers et l'annonce aux lecteurs d'écran.
+ * @param {string | (() => string)} valeur texte à copier, ou fonction appelée au moment du clic
+ * @param {string} libelle ce qui est copié (pour le nom accessible du bouton)
+ * @param {string} [texte] texte visible du bouton
  */
-export function boutonCopier(valeur, libelle) {
-  const bouton = creer('button', { type: 'button', class: 'copier', 'aria-label': `Copier : ${libelle}` }, 'Copier');
+export function boutonCopier(valeur, libelle, texte = 'Copier') {
+  const attributs = { type: 'button', class: 'copier' };
+  const bouton = creer(
+    'button',
+    texte === 'Copier' ? { ...attributs, 'aria-label': `Copier : ${libelle}` } : attributs,
+    texte,
+  );
   bouton.addEventListener('click', async () => {
     try {
-      await navigator.clipboard.writeText(valeur);
+      await navigator.clipboard.writeText(typeof valeur === 'function' ? valeur() : valeur);
       bouton.textContent = 'Copié ✓';
     } catch {
       bouton.textContent = 'Échec';
     }
     setTimeout(() => {
-      bouton.textContent = 'Copier';
+      bouton.textContent = texte;
     }, 1500);
   });
   return bouton;
@@ -80,6 +86,76 @@ export function gestionSaisie(champ, zoneErreur, zoneResultat) {
       zoneResultat.hidden = true;
     }
   };
+}
+
+/** @typedef {HTMLInputElement | HTMLTextAreaElement} Champ */
+
+/**
+ * Variante de gestionSaisie pour un calcul qui lit plusieurs champs.
+ * `lire(champ, fn)` exécute une lecture et, si elle échoue, retient le champ fautif :
+ * seul celui-ci est marqué aria-invalid. Aucune erreur n'est affichée tant que tous les champs
+ * sont vides.
+ * @param {Champ[]} champs
+ * @param {HTMLElement} zoneErreur doit porter aria-live="polite"
+ * @param {HTMLElement} zoneResultat masquée tant que la saisie est invalide
+ */
+export function gestionSaisieMultiple(champs, zoneErreur, zoneResultat) {
+  /** @type {WeakMap<Error, Champ>} */
+  const fautifs = new WeakMap();
+  for (const champ of champs) {
+    champ.setAttribute(
+      'aria-describedby',
+      [champ.getAttribute('aria-describedby'), zoneErreur.id].filter(Boolean).join(' '),
+    );
+  }
+  return {
+    /**
+     * @template T
+     * @param {Champ} champ
+     * @param {() => T} lecture
+     * @returns {T}
+     */
+    lire(champ, lecture) {
+      try {
+        return lecture();
+      } catch (erreur) {
+        if (erreur instanceof ErreurSaisie) fautifs.set(erreur, champ);
+        throw erreur;
+      }
+    },
+    /** @param {() => void} calcul */
+    executer(calcul) {
+      for (const champ of champs) champ.removeAttribute('aria-invalid');
+      try {
+        calcul();
+        zoneErreur.textContent = '';
+        zoneResultat.hidden = false;
+      } catch (erreur) {
+        if (!(erreur instanceof ErreurSaisie)) throw erreur;
+        const toutVide = champs.every((c) => c.value.trim() === '');
+        zoneErreur.textContent = toutVide ? '' : erreur.message;
+        const champ = fautifs.get(erreur);
+        if (champ && !toutVide) champ.setAttribute('aria-invalid', 'true');
+        zoneResultat.hidden = true;
+      }
+    },
+  };
+}
+
+/**
+ * Propose un texte au téléchargement sous forme de fichier.
+ * @param {string} contenu
+ * @param {string} nomFichier
+ * @param {string} type type MIME
+ */
+export function telecharger(contenu, nomFichier, type) {
+  const url = URL.createObjectURL(new Blob([contenu], { type }));
+  const lien = creer('a', { href: url, download: nomFichier });
+  document.body.append(lien);
+  lien.click();
+  lien.remove();
+  // Laisse au navigateur le temps de démarrer le téléchargement avant de libérer l'URL.
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /**

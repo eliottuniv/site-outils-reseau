@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="Calculateur IPv6 : forme compressée (RFC 5952) et étendue, préfixe, plage, type d’adresse, ip6.arpa, MAC ↔ EUI-64." />
+    <title>Calculateur IPv6 · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/ipv6.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Calculateur IPv6</h1>
+
+      <section aria-labelledby="titre-adresse" class="bloc">
+        <h2 id="titre-adresse">Adresse et préfixe</h2>
+        <form class="saisie" id="formulaire-adresse" novalidate>
+          <label for="adresse">Adresse IPv6 et préfixe</label>
+          <p class="aide" id="aide-adresse">
+            Par exemple <code>2001:db8:abcd:12::1/64</code>. Sans préfixe, /64 est supposé.
+          </p>
+          <input id="adresse" name="adresse" type="text" value="2001:0DB8:ABCD:0012:0000:0000:0000:0001/64"
+            autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="aide-adresse" />
+          <p class="erreur" id="erreur-adresse" aria-live="polite"></p>
+        </form>
+        <div id="resultat-adresse">
+          <p class="note" id="note-adresse" hidden></p>
+          <div class="tableau-defilant">
+            <table class="resultats">
+              <caption class="visuellement-cache">Caractéristiques de l’adresse IPv6 et de son préfixe</caption>
+              <tbody id="lignes-adresse"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-eui64" class="bloc">
+        <h2 id="titre-eui64">Adresse MAC → EUI-64</h2>
+        <p class="aide">
+          Identifiant d’interface EUI-64 modifié (RFC 4291) : <code>ff:fe</code> est inséré au milieu de la MAC et le
+          bit universel/local est inversé.
+        </p>
+        <form class="saisie" id="formulaire-eui64" novalidate>
+          <label for="mac">Adresse MAC</label>
+          <p class="aide" id="aide-mac">
+            Par exemple <code>00:1a:2b:3c:4d:5e</code>, <code>00-1A-2B-3C-4D-5E</code> ou <code>001a.2b3c.4d5e</code>.
+          </p>
+          <input id="mac" name="mac" type="text" value="00:1a:2b:3c:4d:5e" autocomplete="off" spellcheck="false"
+            autocapitalize="off" aria-describedby="aide-mac" />
+
+          <label for="prefixe-eui64" class="espace">Préfixe (facultatif)</label>
+          <p class="aide" id="aide-prefixe-eui64">Préfixe de 64 bits au plus, par exemple <code>2001:db8:1:2::/64</code>.</p>
+          <input id="prefixe-eui64" name="prefixe-eui64" type="text" value="2001:db8:1:2::/64" autocomplete="off"
+            spellcheck="false" autocapitalize="off" aria-describedby="aide-prefixe-eui64" />
+          <p class="erreur" id="erreur-eui64" aria-live="polite"></p>
+        </form>
+        <div class="tableau-defilant" id="resultat-eui64">
+          <table class="resultats">
+            <caption class="visuellement-cache">Adresses dérivées de la MAC</caption>
+            <tbody id="lignes-eui64"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

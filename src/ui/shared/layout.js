@@ -19,6 +19,16 @@ export const OUTILS = [
     titre: 'Convertisseur',
     description: 'Décimal, binaire, hexadécimal ; masque ↔ préfixe CIDR ; adresse IPv4 en entier.',
   },
+  {
+    chemin: 'outils/vlsm.html',
+    titre: 'Découpage VLSM',
+    description: 'Répartition d’un réseau IPv4 en sous-réseaux de tailles variables, export CSV et Markdown.',
+  },
+  {
+    chemin: 'outils/ipv6.html',
+    titre: 'Calculateur IPv6',
+    description: 'Forme compressée (RFC 5952) et étendue, préfixe, plage, type d’adresse, MAC ↔ EUI-64.',
+  },
 ];
 
 /**

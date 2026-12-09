@@ -6,6 +6,8 @@ const pages = {
   accueil: 'index.html',
   'sous-reseau': 'outils/sous-reseau.html',
   convertisseur: 'outils/convertisseur.html',
+  vlsm: 'outils/vlsm.html',
+  ipv6: 'outils/ipv6.html',
 };
 
 export default defineConfig({

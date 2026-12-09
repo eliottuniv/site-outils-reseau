@@ -264,7 +264,44 @@ input[type="text"] {
   border-radius: var(--rayon);
 }
 
-input[aria-invalid="true"] {
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.6rem 0.75rem;
+  font: 1rem / 1.5 var(--police-mono);
+  color: var(--texte);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  resize: vertical;
+}
+
+/* Libellé d'un deuxième champ dans le même formulaire. */
+.saisie .espace {
+  margin-top: 1rem;
+}
+
+.case {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.case input {
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.case label {
+  font-weight: 500;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
   border-color: var(--erreur);
   box-shadow: 0 0 0 1px var(--erreur);
 }
@@ -412,4 +449,34 @@ input[aria-invalid="true"] {
 
 .pastille.hote {
   background: var(--hote);
+}
+
+/* ---------- VLSM ------------------------------------------------------------------------- */
+
+.tableau-vlsm thead th {
+  font-weight: 600;
+  color: var(--texte);
+  background: var(--fond);
+}
+
+.tableau-vlsm tbody th {
+  color: var(--texte);
+}
+
+.resultats td.nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.liste-blocs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  padding-left: 1.25rem;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }

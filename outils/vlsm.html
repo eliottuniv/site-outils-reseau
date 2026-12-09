@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="Calculateur VLSM : découpez un réseau IPv4 en sous-réseaux de tailles variables, avec export CSV et Markdown." />
+    <title>Découpage VLSM · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/vlsm.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Découpage VLSM</h1>
+      <p class="chapeau">
+        Répartissez un réseau IPv4 en sous-réseaux de tailles variables. Les besoins sont placés du plus grand au plus
+        petit, ce qui garantit des blocs alignés sans gaspillage inutile.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="reseau">Réseau à découper</label>
+        <p class="aide" id="aide-reseau">Par exemple <code>192.168.1.0/24</code> ou <code>10.0.0.0 255.255.0.0</code>.</p>
+        <input id="reseau" name="reseau" type="text" value="192.168.1.0/24" autocomplete="off"
+          spellcheck="false" autocapitalize="off" aria-describedby="aide-reseau" />
+
+        <label for="besoins" class="espace">Besoins en hôtes</label>
+        <p class="aide" id="aide-besoins">
+          Un sous-réseau par ligne : un nom (facultatif) puis le nombre d’hôtes, par exemple <code>Serveurs 20</code>
+          ou <code>Serveurs : 20</code>.
+        </p>
+        <textarea id="besoins" name="besoins" rows="7" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-besoins">LAN utilisateurs 100
+Wi-Fi invités 50
+Serveurs 20
+Liaison routeurs 2</textarea>
+
+        <div class="case">
+          <input id="option31" name="option31" type="checkbox" aria-describedby="aide-option31" />
+          <label for="option31">Utiliser des /31 pour les liaisons de 1 ou 2 hôtes</label>
+        </div>
+        <p class="aide" id="aide-option31">
+          RFC 3021 : un /31 n’a ni adresse réseau ni adresse de diffusion. Sans cette option, le plus petit bloc est un /30.
+        </p>
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-labelledby="titre-resultat">
+        <h2 id="titre-resultat">Résultat</h2>
+        <p class="note" id="note" hidden></p>
+        <p id="resume"></p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-vlsm">
+            <caption class="visuellement-cache">Sous-réseaux alloués, du plus grand au plus petit</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nom</th>
+                <th scope="col">Hôtes demandés</th>
+                <th scope="col">Hôtes disponibles</th>
+                <th scope="col">Réseau</th>
+                <th scope="col">Masque</th>
+                <th scope="col">Premier hôte</th>
+                <th scope="col">Dernier hôte</th>
+                <th scope="col">Diffusion</th>
+              </tr>
+            </thead>
+            <tbody id="lignes"></tbody>
+          </table>
+        </div>
+
+        <h3>Espace libre</h3>
+        <ul class="liste-blocs mono" id="libre"></ul>
+
+        <h2>Exporter</h2>
+        <div class="boutons" id="exports"></div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

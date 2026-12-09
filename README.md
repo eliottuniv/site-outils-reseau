@@ -2,10 +2,12 @@
 
 Site statique d'outils réseau : tous les calculs se font dans le navigateur, aucune donnée n'est envoyée.
 
-**Outils disponibles (V0)**
+**Outils disponibles**
 
 - **Calculateur de sous-réseau IPv4** : adresse réseau, diffusion, plage d'hôtes, masque inversé (wildcard), type d'adresse (privée, CGNAT, loopback…), classe historique et représentation binaire. Gère `/0`, `/31` (RFC 3021) et `/32`.
 - **Convertisseur** : décimal ↔ binaire ↔ hexadécimal, masque ↔ préfixe CIDR, adresse IPv4 ↔ entier.
+- **Découpage VLSM** : besoins triés par taille décroissante, réseau de départ normalisé, `/31` en option, espace libre restant, export CSV (protégé contre l'injection de formules) et Markdown.
+- **Calculateur IPv6** (BigInt, 128 bits) : forme compressée RFC 5952 et étendue, préfixe, plage, nombre d'adresses et de `/64`, type d'adresse (ULA, lien local, NAT64, documentation…), nom inverse `ip6.arpa`, MAC ↔ EUI-64.
 
 ## Développement
 
