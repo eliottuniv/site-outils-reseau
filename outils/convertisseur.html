@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="Convertisseur réseau : décimal, binaire et hexadécimal ; masque ↔ préfixe CIDR ; adresse IPv4 en entier." />
+    <title>Convertisseur · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/convertisseur.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Convertisseur</h1>
+
+      <section aria-labelledby="titre-bases" class="bloc">
+        <h2 id="titre-bases">Décimal, binaire, hexadécimal</h2>
+        <p class="aide">Saisissez un nombre dans n’importe quel champ : les deux autres se mettent à jour.</p>
+        <form class="saisie grille-bases" id="formulaire-bases" novalidate>
+          <div>
+            <label for="nombre-dec">Décimal</label>
+            <input id="nombre-dec" data-base="dec" type="text" inputmode="numeric" value="192" autocomplete="off" spellcheck="false" />
+          </div>
+          <div>
+            <label for="nombre-bin">Binaire</label>
+            <input id="nombre-bin" data-base="bin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" />
+          </div>
+          <div>
+            <label for="nombre-hex">Hexadécimal</label>
+            <input id="nombre-hex" data-base="hex" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" />
+          </div>
+        </form>
+        <p class="erreur" id="erreur-bases" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="titre-masque" class="bloc">
+        <h2 id="titre-masque">Masque ↔ préfixe CIDR</h2>
+        <form class="saisie" id="formulaire-masque" novalidate>
+          <label for="masque">Masque ou préfixe</label>
+          <p class="aide" id="aide-masque">Par exemple <code>/26</code>, <code>26</code> ou <code>255.255.255.192</code>.</p>
+          <input id="masque" type="text" value="/26" autocomplete="off" spellcheck="false" aria-describedby="aide-masque" />
+          <p class="erreur" id="erreur-masque" aria-live="polite"></p>
+        </form>
+        <div class="tableau-defilant" id="resultat-masque">
+          <table class="resultats">
+            <caption class="visuellement-cache">Écritures du masque</caption>
+            <tbody id="lignes-masque"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-adresse" class="bloc">
+        <h2 id="titre-adresse">Adresse IPv4 en nombre</h2>
+        <form class="saisie" id="formulaire-adresse" novalidate>
+          <label for="adresse">Adresse IPv4</label>
+          <p class="aide" id="aide-adresse">Par exemple <code>192.168.1.10</code>.</p>
+          <input id="adresse" type="text" value="192.168.1.10" autocomplete="off" spellcheck="false" aria-describedby="aide-adresse" />
+          <p class="erreur" id="erreur-adresse" aria-live="polite"></p>
+        </form>
+        <div class="tableau-defilant" id="resultat-adresse">
+          <table class="resultats">
+            <caption class="visuellement-cache">Écritures de l’adresse</caption>
+            <tbody id="lignes-adresse"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="Outils réseau gratuits et sans inscription : calculateur de sous-réseau IPv4, convertisseur binaire, hexadécimal et masques." />
+    <title>Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/accueil.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Outils réseau</h1>
+      <p class="chapeau">
+        Des outils simples pour calculer et vérifier vos plans d’adressage, en cours comme en production.
+        Tout fonctionne dans votre navigateur.
+      </p>
+      <ul class="cartes" id="cartes"></ul>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

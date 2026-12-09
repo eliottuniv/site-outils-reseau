@@ -1,0 +1,415 @@
+/* ---------- Thèmes ----------------------------------------------------------------------- */
+
+:root {
+  color-scheme: light;
+  --fond: #f7f8fa;
+  --surface: #ffffff;
+  --texte: #1c2430;
+  --texte-doux: #556070;
+  --bordure: #d8dde5;
+  --accent: #1f5fbf;
+  --accent-texte: #ffffff;
+  --erreur: #b3261e;
+  --reseau: #1f5fbf;
+  --reseau-fond: #e3ecfa;
+  --hote: #9a4d00;
+  --hote-fond: #fbeedd;
+  --focus: #1f5fbf;
+  --rayon: 8px;
+  --police: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --police-mono: ui-monospace, "Cascadia Code", "Consolas", "Liberation Mono", monospace;
+}
+
+/* Sombre : suit le système, sauf choix explicite de l'utilisateur (data-theme). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="clair"]) {
+    color-scheme: dark;
+    --fond: #12161c;
+    --surface: #1b2129;
+    --texte: #e6eaf0;
+    --texte-doux: #a3adbb;
+    --bordure: #333d4a;
+    --accent: #7fb0ff;
+    --accent-texte: #0d1520;
+    --erreur: #ffb4ab;
+    --reseau: #8fbaff;
+    --reseau-fond: #1d2d47;
+    --hote: #ffb870;
+    --hote-fond: #3a2a17;
+    --focus: #7fb0ff;
+  }
+}
+
+:root[data-theme="sombre"] {
+  color-scheme: dark;
+  --fond: #12161c;
+  --surface: #1b2129;
+  --texte: #e6eaf0;
+  --texte-doux: #a3adbb;
+  --bordure: #333d4a;
+  --accent: #7fb0ff;
+  --accent-texte: #0d1520;
+  --erreur: #ffb4ab;
+  --reseau: #8fbaff;
+  --reseau-fond: #1d2d47;
+  --hote: #ffb870;
+  --hote-fond: #3a2a17;
+  --focus: #7fb0ff;
+}
+
+/* ---------- Base ------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police);
+  line-height: 1.5;
+}
+
+main {
+  flex: 1;
+  width: 100%;
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+  font-size: 1.75rem;
+  margin: 0.5rem 0 1rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 1.75rem 0 0.75rem;
+}
+
+a {
+  color: var(--accent);
+}
+
+code,
+.mono {
+  font-family: var(--police-mono);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- En-tête et pied ------------------------------------------------------------ */
+
+#entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bordure);
+}
+
+.logo {
+  font-weight: 700;
+  color: var(--texte);
+  text-decoration: none;
+}
+
+#entete nav {
+  flex: 1;
+}
+
+#entete ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#entete nav a {
+  text-decoration: none;
+  padding: 0.25rem 0;
+}
+
+#entete nav a[aria-current="page"] {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.lien-evitement {
+  position: absolute;
+  left: -999px;
+}
+
+.lien-evitement:focus {
+  left: 1rem;
+  top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--accent);
+  color: var(--accent-texte);
+  border-radius: var(--rayon);
+  z-index: 1;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+  padding: 0.3rem 0.7rem;
+}
+
+button:hover {
+  border-color: var(--accent);
+}
+
+#pied {
+  padding: 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+  border-top: 1px solid var(--bordure);
+}
+
+/* ---------- Accueil ---------------------------------------------------------------------- */
+
+.chapeau {
+  color: var(--texte-doux);
+  max-width: 40rem;
+}
+
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  position: relative;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.carte:hover {
+  border-color: var(--accent);
+}
+
+.carte h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+}
+
+/* Toute la carte est cliquable, le lien restant le seul élément interactif. */
+.carte a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.carte p {
+  margin: 0;
+  color: var(--texte-doux);
+}
+
+/* ---------- Formulaires ------------------------------------------------------------------ */
+
+.saisie label {
+  display: block;
+  font-weight: 600;
+}
+
+.aide {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+input[type="text"] {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0.6rem 0.75rem;
+  font: 1.1rem var(--police-mono);
+  color: var(--texte);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+input[aria-invalid="true"] {
+  border-color: var(--erreur);
+  box-shadow: 0 0 0 1px var(--erreur);
+}
+
+.erreur {
+  min-height: 1.5em;
+  margin: 0.4rem 0 0;
+  color: var(--erreur);
+  font-weight: 500;
+}
+
+.grille-bases {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.grille-bases label {
+  margin-bottom: 0.25rem;
+}
+
+.bloc + .bloc {
+  margin-top: 2.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--bordure);
+}
+
+/* ---------- Résultats -------------------------------------------------------------------- */
+
+.tableau-defilant {
+  overflow-x: auto;
+}
+
+.resultats {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.resultats th,
+.resultats td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid var(--bordure);
+}
+
+.resultats tr:last-child > * {
+  border-bottom: none;
+}
+
+.resultats th {
+  font-weight: 500;
+  color: var(--texte-doux);
+  white-space: nowrap;
+}
+
+.resultats td.mono {
+  white-space: nowrap;
+}
+
+.resultats .action {
+  width: 1%;
+  text-align: right;
+}
+
+.copier {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.note {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--accent);
+  background: var(--surface);
+}
+
+/* ---------- Représentation binaire ------------------------------------------------------ */
+
+.binaire {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.ligne-binaire {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 0 0 0.4rem;
+  white-space: nowrap;
+}
+
+.ligne-binaire .libelle {
+  min-width: 5rem;
+  color: var(--texte-doux);
+}
+
+.bits {
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+}
+
+.bits .reseau {
+  color: var(--reseau);
+  background: var(--reseau-fond);
+}
+
+.bits .hote {
+  color: var(--hote);
+  background: var(--hote-fond);
+}
+
+.bits .point {
+  padding: 0 0.15em;
+  color: var(--texte-doux);
+}
+
+.binaire figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+.pastille {
+  display: inline-block;
+  width: 0.9em;
+  height: 0.9em;
+  margin: 0 0.2em 0 0.8em;
+  vertical-align: -0.1em;
+  border-radius: 2px;
+}
+
+.pastille:first-child {
+  margin-left: 0;
+}
+
+.pastille.reseau {
+  background: var(--reseau);
+}
+
+.pastille.hote {
+  background: var(--hote);
+}

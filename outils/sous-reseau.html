@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="description" content="Calculateur de sous-réseau IPv4 : adresse réseau, diffusion, plage d’hôtes, masque inversé, type d’adresse et représentation binaire." />
+    <title>Calculateur de sous-réseau IPv4 · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/sous-reseau.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Calculateur de sous-réseau IPv4</h1>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="saisie">Adresse IPv4 et masque</label>
+        <p class="aide" id="aide-saisie">
+          Par exemple <code>192.168.1.10/24</code> ou <code>192.168.1.10 255.255.255.0</code>.
+        </p>
+        <input id="saisie" name="saisie" type="text" value="192.168.1.10/24" autocomplete="off"
+          spellcheck="false" autocapitalize="off" aria-describedby="aide-saisie" />
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-labelledby="titre-resultat">
+        <h2 id="titre-resultat">Résultat</h2>
+        <div class="tableau-defilant">
+          <table class="resultats">
+            <caption class="visuellement-cache">Caractéristiques du sous-réseau</caption>
+            <tbody id="lignes"></tbody>
+          </table>
+        </div>
+        <p class="note" id="note" hidden></p>
+
+        <h2>Représentation binaire</h2>
+        <figure class="binaire">
+          <div id="binaire"></div>
+          <figcaption>
+            <span class="pastille reseau" aria-hidden="true"></span> partie réseau
+            <span class="pastille hote" aria-hidden="true"></span> partie hôte
+          </figcaption>
+        </figure>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>
