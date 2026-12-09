@@ -1,0 +1,140 @@
+/**
+ * Synchronisation des champs d'un outil avec l'URL, pour partager un résultat par simple lien.
+ * Au chargement, les paramètres de l'URL pré-remplissent les champs ; à chaque saisie, l'URL est
+ * mise à jour (sans nouvelle entrée d'historique). Un bouton « Copier le lien » est ajouté sous le titre.
+ */
+
+import { ErreurSaisie } from '../../lib/ipv4.js';
+import { COCHE, ecrireEtat, lireEtat } from '../../lib/partage.js';
+import { creer } from './layout.js';
+import { boutonCopier } from './resultats.js';
+
+/** @typedef {HTMLInputElement | HTMLTextAreaElement} Champ */
+
+/**
+ * Délai avant de réécrire l'URL : les navigateurs limitent le nombre d'appels à
+ * history.replaceState (Safari lève une erreur au-delà d'une centaine en 30 s).
+ */
+const DELAI_URL = 300;
+
+const estCase = (/** @type {Champ} */ c) => c instanceof HTMLInputElement && c.type === 'checkbox';
+const valeurDe = (/** @type {Champ} */ c) =>
+  estCase(c) ? (/** @type {HTMLInputElement} */ (c).checked ? COCHE : '') : c.value;
+const defautDe = (/** @type {Champ} */ c) =>
+  estCase(c) ? (/** @type {HTMLInputElement} */ (c).defaultChecked ? COCHE : '') : c.defaultValue;
+
+/**
+ * Relie des champs à l'URL. À appeler avant le premier calcul de la page, pour que celui-ci
+ * porte déjà sur les valeurs partagées.
+ *
+ * Un « groupe » réunit des champs synchronisés entre eux (ex. décimal, binaire, hexadécimal) :
+ * seul le dernier modifié est écrit dans l'URL, et seul le premier présent dans l'URL est restauré.
+ * @param {[string, Champ][]} liste paires clé dans l'URL → champ, dans l'ordre voulu dans l'URL
+ * @param {{ groupes?: string[][] }} [options]
+ * @returns {{ restaures: Set<string> }} clés restaurées depuis l'URL
+ */
+export function partagerParURL(liste, { groupes = [] } = {}) {
+  const champs = new Map(liste);
+  const cles = [...champs.keys()];
+  const defauts = new Map(liste.map(([cle, champ]) => [cle, defautDe(champ)]));
+  // Dans un groupe, seul le premier champ a une valeur par défaut : un autre champ source est
+  // toujours écrit, même vide, sinon le lien rétablirait la valeur par défaut du premier.
+  for (const groupe of groupes) for (const cle of groupe.slice(1)) defauts.delete(cle);
+  /** Pour chaque groupe, la clé de son champ « source ». */
+  const sources = groupes.map((groupe) => groupe[0]);
+
+  // --- Restauration ---
+  const etat = lireEtat(window.location.search, cles);
+  /** @type {Set<string>} */
+  const restaures = new Set();
+  for (const [cle, valeur] of etat) {
+    const g = groupes.findIndex((groupe) => groupe.includes(cle));
+    if (g !== -1) {
+      if (groupes[g].some((autre) => restaures.has(autre))) continue;
+      sources[g] = cle;
+    }
+    const champ = /** @type {Champ} */ (champs.get(cle));
+    if (estCase(champ)) /** @type {HTMLInputElement} */ (champ).checked = valeur === COCHE;
+    else champ.value = valeur;
+    restaures.add(cle);
+  }
+
+  // --- Écriture ---
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let minuteur;
+  /**
+   * URL correspondant aux valeurs actuelles des champs.
+   * @throws {ErreurSaisie} si la saisie est trop longue pour tenir dans un lien
+   */
+  const urlActuelle = () => {
+    const paires = /** @type {[string, string][]} */ (
+      cles
+        .filter((cle) => {
+          const g = groupes.findIndex((groupe) => groupe.includes(cle));
+          return g === -1 || sources[g] === cle;
+        })
+        .map((cle) => [cle, valeurDe(/** @type {Champ} */ (champs.get(cle)))])
+    );
+    const url = new URL(window.location.href);
+    url.search = ecrireEtat(paires, defauts);
+    return url;
+  };
+
+  const reecrireURL = () => {
+    clearTimeout(minuteur);
+    let url;
+    try {
+      url = urlActuelle();
+    } catch (erreur) {
+      if (!(erreur instanceof ErreurSaisie)) throw erreur;
+      // Trop long pour un lien : l'URL ne porte plus aucun état, plutôt qu'un état périmé.
+      url = new URL(window.location.href);
+      url.search = '';
+    }
+    if (url.href === window.location.href) return;
+    try {
+      window.history.replaceState(window.history.state, '', url);
+    } catch {
+      // Limite d'appels atteinte : l'URL sera réécrite à la prochaine saisie.
+    }
+  };
+
+  const mettreAJour = () => {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(reecrireURL, DELAI_URL);
+  };
+  // Départ de la page juste après une frappe : l'URL est réécrite tout de suite, pour qu'un retour
+  // par « Précédent » (cache de navigation) ou un favori corresponde aux champs.
+  window.addEventListener('pagehide', reecrireURL);
+
+  for (const [cle, champ] of liste) {
+    champ.addEventListener(estCase(champ) ? 'change' : 'input', () => {
+      const g = groupes.findIndex((groupe) => groupe.includes(cle));
+      if (g !== -1) sources[g] = cle;
+      mettreAJour();
+    });
+  }
+
+  ajouterBoutonPartage(() => {
+    const url = urlActuelle();
+    url.hash = ''; // pas d'ancre (#contenu du lien d'évitement) dans le lien partagé
+    return url.href;
+  });
+  return { restaures };
+}
+
+/**
+ * Bouton « Copier le lien », placé sous le titre de la page. Le lien est construit au moment
+ * du clic à partir des champs : il est juste même si l'URL n'a pas encore été réécrite.
+ * Si la saisie est trop longue pour un lien, la copie échoue avec un message explicite.
+ * @param {() => string} url
+ */
+function ajouterBoutonPartage(url) {
+  const titre = document.querySelector('main h1');
+  if (!titre) return;
+  const bouton = boutonCopier(url, 'Lien vers ce résultat', 'Copier le lien');
+  bouton.setAttribute('aria-describedby', 'aide-partage');
+  const zone = creer('div', { class: 'partage' });
+  zone.append(bouton, creer('span', { class: 'aide', id: 'aide-partage' }, 'Le lien conserve vos saisies.'));
+  titre.after(zone);
+}

@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 /** Une entrée par page HTML : ajouter ici chaque nouvel outil. */
@@ -10,9 +11,59 @@ const pages = {
   ipv6: 'outils/ipv6.html',
 };
 
+/** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
+/** @type {Record<string, string>} */
+const raccourcis = {
+  'sous-reseau': 'Calculateur de sous-réseau',
+  convertisseur: 'Convertisseur',
+  vlsm: 'Découpage VLSM',
+  ipv6: 'Calculateur IPv6',
+};
+
 export default defineConfig({
   // Le site est publié sur https://<utilisateur>.github.io/site-outils-reseau/
   base: '/site-outils-reseau/',
+  plugins: [
+    VitePWA({
+      // Le service worker est enregistré par src/ui/shared/layout.js, commun à toutes les pages.
+      injectRegister: false,
+      // Nouvelle version activée dès qu'elle est téléchargée (skipWaiting + clientsClaim) :
+      // le site n'a pas d'état à préserver, la page suivante charge la nouvelle version.
+      registerType: 'autoUpdate',
+      // Les icônes du manifeste sont déjà couvertes par globPatterns : pas de doublons dans le cache.
+      includeManifestIcons: false,
+      manifest: {
+        name: 'Outils réseau',
+        short_name: 'Outils réseau',
+        description:
+          'Calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6 et convertisseur, utilisables hors ligne.',
+        lang: 'fr',
+        dir: 'ltr',
+        display: 'standalone',
+        theme_color: '#1f5fbf',
+        background_color: '#f5f7fb',
+        icons: [
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+        ],
+        shortcuts: Object.entries(pages)
+          .filter(([nom]) => nom !== 'accueil')
+          .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
+      },
+      workbox: {
+        // Tout le site (5 pages, scripts, styles, icônes) est mis en cache à l'installation.
+        globPatterns: ['**/*.{html,js,css,svg,png}'],
+        // Partage par URL : ?ip=… doit servir la page en cache. Par défaut, Workbox n'ignore que
+        // utm_* et fbclid, et une page avec d'autres paramètres échouerait hors ligne.
+        ignoreURLParametersMatching: [/.*/],
+        // Pas de repli sur index.html : une adresse inconnue doit rester une erreur 404.
+        navigateFallback: null,
+        cleanupOutdatedCaches: true,
+      },
+    }),
+  ],
   build: {
     rolldownOptions: {
       input: Object.fromEntries(

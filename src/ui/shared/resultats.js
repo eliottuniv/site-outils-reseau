@@ -71,15 +71,20 @@ export function boutonCopier(valeur, libelle, texte) {
       bouton.dataset.etat = 'copie';
       bouton.dataset.infobulle = 'Copié !';
       annoncer(`${libelle} copié dans le presse-papiers.`);
-    } catch {
+    } catch (erreur) {
+      // Une ErreurSaisie (ex. lien trop long) porte un message destiné à l'utilisateur.
+      const message = erreur instanceof ErreurSaisie ? erreur.message : 'La copie a échoué.';
       bouton.dataset.etat = 'echec';
-      bouton.dataset.infobulle = 'Échec de la copie';
-      annoncer('La copie a échoué.');
+      bouton.dataset.infobulle = erreur instanceof ErreurSaisie ? message : 'Échec de la copie';
+      annoncer(message);
     }
-    minuteur = setTimeout(() => {
-      delete bouton.dataset.etat;
-      bouton.dataset.infobulle = 'Copier';
-    }, 1600);
+    minuteur = setTimeout(
+      () => {
+        delete bouton.dataset.etat;
+        bouton.dataset.infobulle = 'Copier';
+      },
+      bouton.dataset.etat === 'echec' ? 4000 : 1600,
+    );
   });
   return bouton;
 }
@@ -96,7 +101,11 @@ export const DELAI_ERREUR = 500;
 function signalement(zoneErreur, champs) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let minuteur;
+  // Au chargement (ex. lien partagé avec une valeur invalide), rien n'est en cours de frappe :
+  // la première erreur est affichée sans attendre.
+  let premier = true;
   const effacer = () => {
+    premier = false;
     clearTimeout(minuteur);
     zoneErreur.textContent = '';
     for (const c of champs) c.removeAttribute('aria-invalid');
@@ -109,13 +118,15 @@ function signalement(zoneErreur, champs) {
      */
     signaler(message, fautif) {
       clearTimeout(minuteur);
+      const delai = premier ? 0 : DELAI_ERREUR;
+      premier = false;
       minuteur = setTimeout(() => {
         zoneErreur.textContent = message;
         for (const c of champs) {
           if (c === fautif) c.setAttribute('aria-invalid', 'true');
           else c.removeAttribute('aria-invalid');
         }
-      }, DELAI_ERREUR);
+      }, delai);
     },
   };
 }

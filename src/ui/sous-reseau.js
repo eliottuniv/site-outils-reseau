@@ -8,6 +8,7 @@ import {
 } from '../lib/ipv4.js';
 import { creer } from './shared/layout.js';
 import { afficherLignes, element, gestionSaisie } from './shared/resultats.js';
+import { partagerParURL } from './shared/url-state.js';
 
 const champ = element('saisie', HTMLInputElement);
 const corps = element('lignes', HTMLTableSectionElement);
@@ -85,6 +86,7 @@ function ligneBinaire(libelle, valeur, prefixe) {
   return ligne;
 }
 
+partagerParURL([['ip', champ]]);
 champ.addEventListener('input', () => executer(calculer));
 element('formulaire', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
 executer(calculer);

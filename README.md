@@ -9,6 +9,11 @@ Site statique d'outils réseau : tous les calculs se font dans le navigateur, au
 - **Découpage VLSM** : besoins triés par taille décroissante, réseau de départ normalisé, `/31` en option, espace libre restant, export CSV (protégé contre l'injection de formules) et Markdown.
 - **Calculateur IPv6** (BigInt, 128 bits) : forme compressée RFC 5952 et étendue, préfixe, plage, nombre d'adresses et de `/64`, type d'adresse (ULA, lien local, NAT64, documentation…), nom inverse `ip6.arpa`, MAC ↔ EUI-64.
 
+**Fonctions communes**
+
+- **Partage par URL** : les saisies sont reflétées dans l'URL (`outils/sous-reseau.html?ip=10.0.0.0/8`) et un bouton « Copier le lien » donne un lien qui restaure exactement le même résultat. Seules les valeurs modifiées sont écrites ; un état de plus de 6 000 caractères encodés n'est pas partagé (refus explicite plutôt qu'un lien tronqué).
+- **Hors ligne (PWA)** : après une première visite, tout le site est en cache (`vite-plugin-pwa`, Workbox) et fonctionne sans réseau, liens partagés compris ; il s'installe comme une application. Les nouvelles versions s'activent en arrière-plan et servent à la page suivante.
+
 ## Développement
 
 Prérequis : Node.js 24 ou plus récent.
@@ -18,8 +23,10 @@ npm install
 npm run dev        # serveur local avec rechargement automatique
 npm run check      # lint (Biome) + types (JSDoc, tsc) + tests (Vitest)
 npm run build      # site de production dans dist/
-npm run preview    # sert dist/ en local
+npm run preview    # sert dist/ en local (seul mode où le service worker est actif)
 ```
+
+Les icônes PNG de `public/` sont générées depuis le dessin du favicon par `node scripts/icones.js`, sans dépendance.
 
 ## Organisation
 
@@ -27,11 +34,12 @@ npm run preview    # sert dist/ en local
 index.html, outils/*.html   une page par outil
 src/lib/                    calculs purs, sans DOM, couverts par tests/
 src/ui/                     lecture des formulaires et affichage
-src/ui/shared/              en-tête, navigation, thème, icônes SVG, résultats, bouton « Copier »
+src/ui/shared/              en-tête, navigation, thème, service worker, icônes SVG, résultats,
+                            bouton « Copier », partage par URL (url-state.js)
 src/styles/main.css         styles : jetons light-dark(), thèmes, animations (prefers-reduced-motion)
 ```
 
-Pour ajouter un outil : une page dans `outils/`, un module dans `src/lib/` (avec ses tests), un module dans `src/ui/`, puis une entrée dans `vite.config.js` et dans `OUTILS` (`src/ui/shared/layout.js`).
+Pour ajouter un outil : une page dans `outils/`, un module dans `src/lib/` (avec ses tests), un module dans `src/ui/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `OUTILS` (`src/ui/shared/layout.js`).
 
 ## Déploiement
 

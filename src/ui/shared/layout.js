@@ -87,9 +87,12 @@ export function annoncer(message) {
   }, 50);
 }
 
-/** Normalise un chemin pour comparer la page courante aux liens (« / » et « /index.html »). */
+/**
+ * Normalise un chemin pour comparer la page courante aux liens : « / » et « /index.html »,
+ * ou « outils/vlsm » et « outils/vlsm.html » (GitHub Pages sert aussi les pages sans extension).
+ */
 function normaliser(/** @type {string} */ chemin) {
-  return chemin.replace(/index\.html$/, '');
+  return chemin.replace(/index\.html$/, '').replace(/\.html$/, '');
 }
 
 const courant = normaliser(window.location.pathname);
@@ -215,9 +218,39 @@ function decorerTitre() {
 function construirePied() {
   const pied = document.getElementById('pied');
   if (!pied) return;
-  pied.append(creer('p', {}, 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.'));
+  pied.append(
+    creer('p', {}, 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.'),
+    creer(
+      'p',
+      {},
+      'Le site fonctionne aussi hors ligne après une première visite, et s’installe comme une application.',
+    ),
+  );
+}
+
+/**
+ * Mode hors ligne : enregistre le service worker généré par vite-plugin-pwa (build seulement),
+ * qui met tout le site en cache. La page n'en dépend pas : un échec d'enregistrement est sans effet.
+ */
+function enregistrerServiceWorker() {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  const enregistrer = async () => {
+    try {
+      const enregistrement = await navigator.serviceWorker.register(`${BASE}sw.js`, { scope: BASE });
+      // Application installée restée ouverte : cherche une nouvelle version à chaque retour au premier
+      // plan. Elle s'installe en arrière-plan et sert à la page suivante, sans recharger celle-ci.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && navigator.onLine) enregistrement.update().catch(() => {});
+      });
+    } catch {
+      // Service worker refusé (navigation privée, réglages) : le site marche, sans hors ligne.
+    }
+  };
+  if (document.readyState === 'complete') enregistrer();
+  else window.addEventListener('load', enregistrer);
 }
 
 construireEntete();
 decorerTitre();
 construirePied();
+enregistrerServiceWorker();

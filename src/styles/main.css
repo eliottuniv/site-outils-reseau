@@ -438,8 +438,22 @@ button:active {
   height: 1.4rem;
 }
 
+/* Partage par URL : bouton « Copier le lien » sous le titre d'un outil. */
+.partage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+  margin: -0.25rem 0 1.25rem;
+}
+
+.partage .aide {
+  margin: 0;
+}
+
 main > .surtitre,
 main > h1,
+main > .partage,
 main > .chapeau {
   animation: apparaitre 0.5s var(--courbe) backwards;
 }
@@ -997,6 +1011,22 @@ textarea[aria-invalid="true"] {
 
 .copier:not(.icone-seule)[data-etat]::after {
   transform: translate(-50%, 0) scale(1);
+}
+
+.copier[data-etat="echec"]::after {
+  background: var(--erreur);
+}
+
+/* « Copier le lien » est juste sous le titre : l'infobulle passe à droite pour ne pas le masquer. */
+.partage .copier::after {
+  top: 50%;
+  bottom: auto;
+  left: calc(100% + 0.5rem);
+  transform: translate(-6px, -50%) scale(0.95);
+}
+
+.partage .copier[data-etat]::after {
+  transform: translate(0, -50%) scale(1);
 }
 
 /* ---------- Représentation binaire ------------------------------------------------------ */

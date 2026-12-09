@@ -3,6 +3,7 @@ import { calculerVLSM, cellules, parseBesoins, versCSV, versMarkdown } from '../
 import { icone } from './shared/icones.js';
 import { creer } from './shared/layout.js';
 import { boutonCopier, element, gestionSaisieMultiple, telecharger } from './shared/resultats.js';
+import { partagerParURL } from './shared/url-state.js';
 
 /** @typedef {import('../lib/vlsm.js').ResultatVLSM} ResultatVLSM */
 
@@ -113,6 +114,11 @@ element('exports', HTMLDivElement).replaceChildren(
   boutonTelecharger,
 );
 
+partagerParURL([
+  ['reseau', champReseau],
+  ['besoins', champBesoins],
+  ['slash31', option31],
+]);
 const recalculer = () => formulaire.executer(calculer);
 champReseau.addEventListener('input', recalculer);
 champBesoins.addEventListener('input', recalculer);

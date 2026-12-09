@@ -14,6 +14,7 @@ import {
   typeIPv6,
 } from '../lib/ipv6.js';
 import { afficherLignes, element, gestionSaisie, gestionSaisieMultiple } from './shared/resultats.js';
+import { partagerParURL } from './shared/url-state.js';
 
 /** Grand nombre avec séparateurs de milliers, suivi de sa puissance de 2. */
 const puissance = (/** @type {bigint} */ n, /** @type {number} */ exposant) =>
@@ -23,6 +24,12 @@ const puissance = (/** @type {bigint} */ n, /** @type {number} */ exposant) =>
 
 const champAdresse = element('adresse', HTMLInputElement);
 const noteAdresse = element('note-adresse', HTMLParagraphElement);
+partagerParURL([
+  ['ip', element('adresse', HTMLInputElement)],
+  ['mac', element('mac', HTMLInputElement)],
+  ['prefixe', element('prefixe-eui64', HTMLInputElement)],
+]);
+
 const executerAdresse = gestionSaisie(
   champAdresse,
   element('erreur-adresse', HTMLParagraphElement),
