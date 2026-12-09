@@ -238,3 +238,56 @@ describe('exports', () => {
     expect(md[3]).toMatch(/\| — \|$/);
   });
 });
+
+describe('cas limites (relecture Gemini)', () => {
+  it('accepte tous les séparateurs, avec ou sans espace', () => {
+    expect(parseBesoins('LAN:50\nWiFi=20\nDMZ,6\nSrv;3')).toEqual([
+      { nom: 'LAN', hotes: 50 },
+      { nom: 'WiFi', hotes: 20 },
+      { nom: 'DMZ', hotes: 6 },
+      { nom: 'Srv', hotes: 3 },
+    ]);
+  });
+
+  it('traite un séparateur sans nom (« : 50 ») comme un besoin anonyme, comme « 50 »', () => {
+    expect(parseBesoins(': 50')).toEqual([{ nom: 'Sous-réseau 1', hotes: 50 }]);
+  });
+
+  it('accepte exactement le maximum d’hôtes (2^32 - 2) et remplit tout le /0', () => {
+    expect(parseBesoins('Tout 4294967294')).toEqual([{ nom: 'Tout', hotes: 2 ** 32 - 2 }]);
+    const r = vlsm('0.0.0.0/0', 'Tout 4294967294');
+    expect(r.sousReseaux).toEqual(['Tout 0.0.0.0/0']);
+    expect(r.libre).toEqual([]);
+    expect(vlsm('0.0.0.0/0', 'A 2147483646\nB 2147483646').libre).toEqual([]);
+  });
+
+  it('découpe un /31 seulement si l’option est activée', () => {
+    expect(vlsm('10.0.0.0/31', 'lien 2', { autoriser31: true }).sousReseaux).toEqual(['lien 10.0.0.0/31']);
+    expect(() => vlsm('10.0.0.0/31', 'lien 2')).toThrow(/plus grand que le réseau/);
+    const fin = vlsm('255.255.255.254/31', 'lien 2', { autoriser31: true }).brut.sousReseaux[0];
+    expect(fin.dernierHote).toBe(2 ** 32 - 1);
+  });
+
+  it('neutralise toute cellule CSV commençant par un caractère dangereux, même hors saisie texte', () => {
+    const { adresse, prefixe } = parseAdresseEtMasque('192.168.1.0/24');
+    const noms = ['+1', '\tX', '\rX', '\n=1+1'];
+    const r = calculerVLSM(
+      adresse,
+      prefixe,
+      noms.map((nom) => ({ nom, hotes: 10 })),
+    );
+    for (const s of r.sousReseaux) {
+      const csv = versCSV({ ...r, sousReseaux: [s] })
+        .split('\r\n')
+        .slice(1)
+        .join('\r\n');
+      expect(csv.replace(/^"/, '').startsWith("'")).toBe(true);
+    }
+  });
+
+  it('échappe la barre oblique inverse en Markdown', () => {
+    const { adresse, prefixe } = parseAdresseEtMasque('192.168.1.0/24');
+    const r = calculerVLSM(adresse, prefixe, [{ nom: 'a|b', hotes: 10 }]);
+    expect(versMarkdown(r).split('\n')[2]).toMatch(/^\| a\\\\|b \|/);
+  });
+});

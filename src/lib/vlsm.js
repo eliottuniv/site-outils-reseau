@@ -236,7 +236,7 @@ export function cellules(s) {
  * @param {string} valeur
  */
 function celluleCSV(valeur) {
-  const sure = /^[=+\-@\t\r]/.test(valeur) ? `'${valeur}` : valeur;
+  const sure = /^[=+\-@\t\r\n]/.test(valeur) ? `'${valeur}` : valeur;
   return /[;"\r\n]/.test(sure) ? `"${sure.replaceAll('"', '""')}"` : sure;
 }
 

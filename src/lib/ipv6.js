@@ -224,6 +224,8 @@ const PLAGES_SPECIALES = [
   ['64:ff9b:1::', 48, 'Traduction NAT64 locale (RFC 8215)'],
   ['100::', 64, 'Poubelle (discard, RFC 6666)'],
   ['2001::', 32, 'Teredo'],
+  ['2001:2::', 48, 'Tests de performance (RFC 5180)'],
+  ['2001:20::', 28, 'ORCHIDv2 (RFC 7343)'],
   ['2001:db8::', 32, 'Documentation (RFC 3849)'],
   ['2002::', 16, '6to4'],
   ['3fff::', 20, 'Documentation (RFC 9637)'],
@@ -335,6 +337,7 @@ export function formatIdentifiant(identifiant) {
  * @returns {bigint}
  */
 export function adresseEUI64(adresse, prefixe, mac) {
+  verifierPrefixe(prefixe);
   if (prefixe > 64) {
     throw new ErreurSaisie(`L'EUI-64 exige un préfixe de 64 bits au plus : /${prefixe} est trop long.`);
   }

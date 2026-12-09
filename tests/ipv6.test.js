@@ -258,3 +258,50 @@ describe('MAC ↔ EUI-64', () => {
     expect(() => adresseEUI64(parseIPv6('2001:db8::'), 80, mac)).toThrow(ErreurSaisie);
   });
 });
+
+describe('cas limites (relecture Gemini)', () => {
+  it.each([
+    ['1:2:3:4:5::1.2.3.4', '1:2:3:4:5:0:102:304'], // 7 groupes avec « :: » : valide
+    ['::ffff:0.0.0.0', '::ffff:0.0.0.0'],
+    ['::192.0.2.1', '::c000:201'], // IPv4-compatible (obsolète) : pas de notation pointée
+    ['1::ffff:192.0.2.1', '1::ffff:c000:201'], // pas IPv4-mappée
+    ['1:2:3:4:5:6::', '1:2:3:4:5:6::'], // deux zéros finaux compressés
+    ['0:0:1:0:0:1:0:0', '::1:0:0:1:0:0'], // trois suites égales : la première
+  ])('%s → %s', (saisie, attendu) => {
+    expect(canonique(saisie)).toBe(attendu);
+  });
+
+  it.each([
+    ['1:2:3:4:5:6::1.2.3.4', '8 groupes avec « :: »'],
+    ['::1.2.3.4:5', 'IPv4 non finale'],
+    ['::01.02.03.04', 'zéros initiaux dans l’IPv4'],
+  ])('rejette « %s » (%s)', (texte) => {
+    expect(() => parseIPv6(texte)).toThrow(ErreurSaisie);
+  });
+
+  it('lit les préfixes aux bornes', () => {
+    expect(parseIPv6AvecPrefixe('::/0').prefixe).toBe(0);
+    expect(parseIPv6AvecPrefixe('::1/128').prefixe).toBe(128);
+    const { adresse, prefixe } = parseIPv6AvecPrefixe('2001:db8::/65');
+    expect(calculerPrefixeIPv6(adresse, prefixe).nbSousReseaux64).toBeNull();
+    expect(() => parseIPv6AvecPrefixe('/64')).toThrow(ErreurSaisie);
+  });
+
+  it.each([
+    ['64:ff9b:1::1', 'Traduction NAT64 locale (RFC 8215)'],
+    ['100::1', 'Poubelle (discard, RFC 6666)'],
+    ['fec0::1', 'Site local (obsolète)'],
+    ['fe7f::1', 'Réservée (IETF)'], // juste avant fe80::/10
+    ['2001:2::1', 'Tests de performance (RFC 5180)'],
+    ['2001:2:1::1', 'Unicast global'], // juste après 2001:2::/48
+    ['2001:20::1', 'ORCHIDv2 (RFC 7343)'],
+    ['2001:2f:ffff::1', 'ORCHIDv2 (RFC 7343)'],
+    ['2001:30::1', 'Unicast global'],
+  ])('%s : %s', (texte, attendu) => {
+    expect(typeIPv6(parseIPv6(texte))).toBe(attendu);
+  });
+
+  it.each([-1, 32.5, Number.NaN])('adresseEUI64 rejette le préfixe %d', (prefixe) => {
+    expect(() => adresseEUI64(parseIPv6('2001:db8::'), prefixe, parseMac('00:1a:2b:3c:4d:5e'))).toThrow(ErreurSaisie);
+  });
+});
