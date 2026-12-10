@@ -159,6 +159,7 @@ describe('pages du site', () => {
     'outils/ipv6.html',
     'outils/appartenance.html',
     'outils/agregation.html',
+    'outils/mon-ip.html',
   ];
   const metas = chemins.map((chemin) => lireMeta(readFileSync(resolve(racine, chemin), 'utf8')));
 
@@ -171,8 +172,8 @@ describe('pages du site', () => {
       expect(description.length).toBeLessThanOrEqual(170);
     }
   });
-  it('ont chacune trois questions fréquentes, sauf l’accueil', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3]);
+  it('ont chacune trois à cinq questions fréquentes, sauf l’accueil', () => {
+    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);

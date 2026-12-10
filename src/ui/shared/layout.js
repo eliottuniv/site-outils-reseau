@@ -17,6 +17,7 @@ const BASE = import.meta.env.BASE_URL;
  * @property {import('./icones.js').NomIcone} icone
  * @property {string} badge famille de l'outil, affichée en surtitre
  * @property {string[]} etiquettes notions couvertes, affichées sur la carte d'accueil
+ * @property {boolean} [externe] l'outil interroge un service externe (le pied de page le signale)
  */
 
 /** @type {Outil[]} Liens de navigation : ajouter ici chaque nouvel outil. */
@@ -74,6 +75,16 @@ export const OUTILS = [
     icone: 'agregation',
     badge: 'IPv4',
     etiquettes: ['Supernet', 'Résumé', 'CIDR'],
+  },
+  {
+    chemin: 'outils/mon-ip.html',
+    titre: 'Mon adresse IP publique',
+    court: 'Mon IP',
+    description: 'Votre adresse IP publique IPv4 et IPv6, avec l’opérateur, l’ASN et la localisation approximative.',
+    icone: 'mon-ip',
+    badge: 'IPv4 · IPv6',
+    etiquettes: ['IP publique', 'FAI', 'ASN'],
+    externe: true,
   },
 ];
 
@@ -247,7 +258,13 @@ function construirePied() {
   const pied = document.getElementById('pied');
   if (!pied) return;
   pied.append(
-    creer('p', {}, 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.'),
+    creer(
+      'p',
+      {},
+      outilCourant?.externe
+        ? 'Pour connaître votre adresse publique, cette page interroge ipify et ipwho.is ; les autres outils ne font aucun appel réseau.'
+        : 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.',
+    ),
     creer(
       'p',
       {},

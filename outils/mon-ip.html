@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#1f5fbf" />
+    <meta name="description" content="Quelle est mon adresse IP ? Affichez votre IP publique IPv4 et IPv6, votre opérateur (FAI), l’ASN et la localisation approximative, puis copiez-la en un clic." />
+    <title>Quelle est mon adresse IP ? IP publique IPv4 et IPv6 · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/mon-ip.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Mon adresse IP publique</h1>
+      <p class="chapeau">
+        Votre adresse IP publique est celle que voient les sites que vous visitez. La page la détecte
+        automatiquement, en IPv4 et en IPv6, avec l’opérateur et la localisation approximative qui lui sont associés.
+      </p>
+
+      <section id="resultat" class="mon-ip" aria-label="Vos adresses IP publiques" aria-busy="true">
+        <div class="ip-carte ip-principale">
+          <p class="ip-libelle" id="libelle-ipv4">Adresse IPv4 publique</p>
+          <p class="ip-valeur mono chargement" id="ipv4">Détection…</p>
+          <div class="boutons" id="actions-ipv4">
+            <button type="button" id="actualiser" class="actualiser">Actualiser</button>
+          </div>
+        </div>
+
+        <div class="ip-carte ip-secondaire">
+          <p class="ip-libelle" id="libelle-ipv6">Adresse IPv6 publique</p>
+          <p class="ip-valeur mono chargement" id="ipv6">Détection…</p>
+          <div class="boutons" id="actions-ipv6"></div>
+        </div>
+
+        <p class="erreur" id="erreur-adresse" aria-live="polite"></p>
+
+        <h2>Informations de connexion</h2>
+        <p class="verdict attention" id="erreur-infos" hidden></p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-mon-ip">
+            <caption class="visuellement-cache">Informations sur votre connexion</caption>
+            <tbody id="infos"></tbody>
+          </table>
+        </div>
+        <p class="aide" id="source">
+          Adresses fournies par <a href="https://www.ipify.org/" rel="noopener">ipify</a>, informations réseau par
+          <a href="https://ipwhois.io/" rel="noopener">ipwho.is</a>. Ces services reçoivent votre adresse IP, comme
+          tout site que vous visitez ; la page ne leur envoie ni cookie ni adresse de provenance.
+        </p>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre son adresse IP</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>IP publique et IP privée</h3>
+            <p>
+              L’adresse <strong>publique</strong> est unique sur Internet : elle est attribuée par votre fournisseur
+              d’accès à votre box, et c’est elle que voient les serveurs que vous contactez.
+            </p>
+            <p>
+              Les adresses <strong>privées</strong> (RFC 1918) ne servent qu’à l’intérieur d’un réseau local et ne
+              sont jamais routées sur Internet : <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> et
+              <code>192.168.0.0/16</code>. Votre ordinateur a donc souvent une adresse comme
+              <code>192.168.1.23</code>, différente de celle affichée ici.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Le rôle du NAT sur une box</h3>
+            <p>
+              Tous les appareils de la maison partagent la même IPv4 publique. La box fait de la traduction
+              d’adresses (<abbr title="Network Address Translation">NAT</abbr>) : elle remplace l’adresse privée de
+              chaque requête sortante par son adresse publique, et retient le port utilisé pour renvoyer la réponse
+              au bon appareil.
+            </p>
+            <pre class="formule">192.168.1.23:52344  →  box (NAT)  →  203.0.113.45:61002
+              réseau local              Internet</pre>
+          </article>
+        </div>
+
+        <h3>IP dynamique ou IP fixe ?</h3>
+        <ol class="etapes">
+          <li>
+            <strong>IP dynamique.</strong> L’opérateur peut changer l’adresse de la box, par exemple à son
+            redémarrage ou après une longue coupure. C’est le cas de nombreuses offres grand public et de la plupart
+            des connexions mobiles.
+          </li>
+          <li>
+            <strong>IP fixe.</strong> L’adresse reste la même dans le temps. Elle est utile pour héberger un service,
+            accéder à distance à son réseau ou être autorisé dans le pare-feu d’une entreprise. Beaucoup de
+            fournisseurs d’accès en France l’attribuent d’office ou sur demande.
+          </li>
+          <li>
+            <strong>IP partagée (CGNAT).</strong> Faute d’IPv4 disponibles, certains opérateurs placent plusieurs
+            clients derrière une même adresse publique. La box reçoit alors une adresse de la plage
+            <code>100.64.0.0/10</code> (RFC 6598), et les ports entrants ne peuvent pas être ouverts en IPv4.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Mon adresse IP révèle-t-elle mon adresse postale exacte ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non. Les bases de géolocalisation associent une adresse IP à une ville ou à une région, souvent celle
+                d’un équipement de l’opérateur, parfois à des dizaines de kilomètres. Seul votre fournisseur d’accès
+                sait quel abonné utilisait une adresse à un instant donné, et il ne le communique qu’aux autorités, sur réquisition.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Pourquoi ai-je deux adresses IP (IPv4 et IPv6) ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Votre connexion est en double pile : elle parle les deux versions du protocole. Les adresses IPv4,
+                limitées à environ 4,3 milliards, sont partagées par NAT ; en IPv6, chaque appareil reçoit sa propre
+                adresse publique. Le navigateur utilise IPv6 quand le site la propose, IPv4 sinon.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment changer mon adresse IP publique ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Avec une IP dynamique, redémarrer la box suffit parfois à en obtenir une nouvelle. Avec une IP fixe,
+                seul l’opérateur peut la changer. Un VPN ou un réseau comme Tor ne change pas votre adresse mais
+                la masque : les sites voient l’adresse du serveur de sortie. Changer de réseau (4G, Wi-Fi public)
+                donne aussi une autre adresse.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Pourquoi l’adresse IP de mon ordinateur est-elle différente ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Les commandes <code>ipconfig</code> (Windows) ou <code>ip addr</code> (Linux) affichent l’adresse
+                privée de l’ordinateur sur le réseau local, par exemple <code>192.168.1.23</code>. L’adresse publique
+                est celle de la box, vue depuis Internet, après la traduction d’adresses (NAT).
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Pourquoi l’adresse IPv6 n’est-elle pas détectée ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Votre fournisseur d’accès ou votre box n’active pas IPv6, ou il est désactivé sur l’ordinateur, ou
+                un VPN le bloque. La connexion fonctionne alors en IPv4 seulement, ce qui reste très courant. Une
+                IPv6 qui commence par <code>fe80:</code> est locale au lien et n’est jamais l’adresse publique.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

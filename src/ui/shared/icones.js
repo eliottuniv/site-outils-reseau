@@ -40,6 +40,11 @@ const FORMES = {
   ],
   // Trois routes qui convergent en une seule.
   agregation: [['path', { d: 'M3 5h4.5l5 7M3 19h4.5l5-7M3 12h18m-3-3 3 3-3 3' }]],
+  // Repère de localisation : « où suis-je sur Internet ? ».
+  'mon-ip': [
+    ['path', { d: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z' }],
+    ['circle', { cx: '12', cy: '10', r: '2.5' }],
+  ],
   copier: [
     ['rect', { x: '9', y: '9', width: '12', height: '12', rx: '2' }],
     ['path', { d: 'M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5' }],

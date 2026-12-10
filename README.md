@@ -1,6 +1,6 @@
 # Outils réseau
 
-Site statique d'outils réseau : tous les calculs se font dans le navigateur, aucune donnée n'est envoyée.
+Site statique d'outils réseau : tous les calculs se font dans le navigateur, aucune donnée n'est envoyée. Seule exception : la page « Mon adresse IP publique », qui doit interroger des services tiers pour connaître l'adresse du visiteur.
 
 **Outils disponibles**
 
@@ -10,6 +10,7 @@ Site statique d'outils réseau : tous les calculs se font dans le navigateur, au
 - **Calculateur IPv6** (BigInt, 128 bits) : forme compressée RFC 5952 et étendue, préfixe, plage, nombre d'adresses et de `/64`, type d'adresse (ULA, lien local, NAT64, documentation…), nom inverse `ip6.arpa`, MAC ↔ EUI-64.
 - **Appartenance et chevauchement** : à partir d'une liste de réseaux (un par ligne, nom facultatif, CIDR ou masque pointé, adresse seule = `/32`), indique quels réseaux contiennent une adresse et lequel l'emporte par correspondance la plus longue (comme une table de routage), signale si l'adresse est l'adresse réseau ou de diffusion, et détecte toutes les paires qui se chevauchent (inclusions et doublons) par un balayage en O(n log n), avec un rapport texte à copier.
 - **Agrégation de routes** (supernetting) : à partir de la même liste de préfixes, donne le **résumé exact** (le moins de blocs CIDR possible, couvrant exactement les mêmes adresses : union des plages puis découpage en blocs maximaux alignés), avec pour chaque bloc les préfixes qu'il regroupe et les préfixes redondants, et le **super-réseau minimal** (plus long préfixe commun), avec les adresses couvertes en trop détaillées en blocs CIDR. Listes copiables en CIDR ou en « adresse masque ».
+- **Mon adresse IP publique** : détecte au chargement l'IPv4 publique (api.ipify.org) et l'IPv6 publique (api64.ipify.org ; « Non détectée » sur un réseau IPv4 seulement), avec boutons « Copier » et « Actualiser », puis l'opérateur (FAI), l'ASN, la localisation approximative et le fuseau horaire (ipwho.is), et le User-Agent. Requêtes sans cookie ni référent, abandonnées après 5 s ; adresses reçues validées par les analyseurs IPv4/IPv6 du site ; un service bloqué (bloqueur de publicités), un délai dépassé ou l'absence de réseau donnent un message en français sans empêcher l'affichage de ce qui a été obtenu.
 
 **Fonctions communes**
 
