@@ -379,7 +379,10 @@ export const COURANTS = Object.freeze([
 /** Rangées de clavier AZERTY et QWERTY : « azerty », « qsdfgh » ou « asdf » se tapent sans réfléchir. */
 const RANGEES = ['azertyuiop', 'qsdfghjklm', 'wxcvbn', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
 
-/** Substitutions « leet » courantes : p@ssw0rd, s0l3il… */
+/**
+ * Substitutions « leet » courantes : p@ssw0rd, s0l3il… Le chiffre 1 remplace aussi bien un i qu'un l
+ * (« 1ion », « he11o ») : il est lu ici comme un i, et analyserMotDePasse essaie aussi la lecture en l.
+ */
 const LEET = /** @type {Record<string, string>} */ ({
   0: 'o',
   1: 'i',
@@ -519,6 +522,9 @@ export function analyserMotDePasse(texte) {
   // Substitutions « leet » et accents retirés, caractère par caractère pour garder les positions alignées
   // sur `car` : « Jàrdin » et « j@rdin » se lisent « jardin », « cœur » se lit « coeur ».
   const normalise = minuscule.map((c) => sansAccent(LEET[c] ?? c));
+  // Seconde lecture, où chaque 1 est un l : « 1ion » se lit « lion », « so1ei1 » se lit « soleil ».
+  // Un même mot mélangeant les deux lectures (« 1i1as ») n'est pas reconnu.
+  const normaliseL = car.includes('1') ? normalise.map((c, i) => (car[i] === '1' ? 'l' : c)) : null;
 
   // --- Mots du dictionnaire, repérés avant le découpage ---
   /** @type {{ debut: number, fin: number, cout: number, type: TypeMotif }[]} */
@@ -529,9 +535,12 @@ export function analyserMotDePasse(texte) {
     // Un morceau de 3 caractères peut suffire : « œuf » se lit « oeuf ».
     for (let fin = i + MOT_MIN - 1; fin <= Math.min(n, i + MOT_MAX); fin++) {
       const brut = minuscule.slice(i, fin).join('');
-      const cle = DICTIONNAIRE.has(brut) ? brut : normalise.slice(i, fin).join('');
-      const entree = DICTIONNAIRE.get(cle);
-      if (entree === undefined) continue;
+      // Première lecture reconnue : texte saisi, puis 1 lu comme i, puis 1 lu comme l.
+      const cle = [brut, normalise.slice(i, fin).join(''), normaliseL?.slice(i, fin).join('')].find(
+        (lecture) => lecture !== undefined && DICTIONNAIRE.has(lecture),
+      );
+      if (cle === undefined) continue;
+      const entree = /** @type {Entree} */ (DICTIONNAIRE.get(cle));
       // Orthographe correcte (« château ») ou sans ses accents (« chateau ») : aucune variante. Un bit pour
       // les majuscules, un pour les autres altérations (« leet », accent mal placé) : l'attaquant les essaie.
       const exact = brut === cle || brut === entree.forme;

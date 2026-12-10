@@ -592,3 +592,40 @@ describe('analyserMotDePasse : séparateurs, longues saisies et formes Unicode',
     expect(analyserMotDePasse('château'.normalize('NFD')).longueur).toBe(7);
   });
 });
+
+describe('analyserMotDePasse : le chiffre 1 lu comme i ou comme l', () => {
+  const coutMot = analyserMotDePasse('lion').entropie;
+
+  it('reconnaît 1 à la place d’un l, avec un bit de variante', () => {
+    for (const [saisie, mot] of [
+      ['1ion', 'lion'],
+      ['vi11e', 'ville'],
+      ['1i1as', 'lilas'],
+      ['1ampe', 'lampe'],
+    ]) {
+      const analyse = analyserMotDePasse(saisie);
+      expect(analyse.motifs, saisie).toEqual([{ type: 'mot', texte: saisie }]);
+      expect(analyse.entropie, saisie).toBeCloseTo(analyserMotDePasse(mot).entropie + 1, 10);
+    }
+    expect(analyserMotDePasse('1ion').entropie).toBeCloseTo(coutMot + 1, 10);
+  });
+
+  it('garde la lecture de 1 comme i', () => {
+    expect(analyserMotDePasse('m1el').motifs).toEqual([{ type: 'mot', texte: 'm1el' }]);
+    expect(analyserMotDePasse('P@ssw0rd').motifs[0].type).toBe('courant');
+  });
+
+  it('reconnaît un mot de passe courant écrit avec des 1 à la place des l', () => {
+    expect(analyserMotDePasse('so1ei1').motifs).toEqual([{ type: 'courant', texte: 'so1ei1' }]);
+  });
+
+  it('se combine avec les autres motifs et laisse intacts les 1 qui ne forment pas de mot', () => {
+    expect(analyserMotDePasse('1ampe2024').motifs).toEqual([
+      { type: 'mot', texte: '1ampe' },
+      { type: 'annee', texte: '2024' },
+    ]);
+    const aleatoire = analyserMotDePasse('x1q1z');
+    expect(aleatoire.motifs).toEqual([]);
+    expect(aleatoire.entropie).toBe(aleatoire.entropieBrute);
+  });
+});
