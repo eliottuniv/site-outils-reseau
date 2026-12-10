@@ -9,6 +9,7 @@ const pages = {
   convertisseur: 'outils/convertisseur.html',
   vlsm: 'outils/vlsm.html',
   ipv6: 'outils/ipv6.html',
+  appartenance: 'outils/appartenance.html',
 };
 
 /** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
@@ -18,6 +19,7 @@ const raccourcis = {
   convertisseur: 'Convertisseur',
   vlsm: 'Découpage VLSM',
   ipv6: 'Calculateur IPv6',
+  appartenance: 'Appartenance et chevauchement',
 };
 
 export default defineConfig({
@@ -36,7 +38,7 @@ export default defineConfig({
         name: 'Outils réseau',
         short_name: 'Outils réseau',
         description:
-          'Calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6 et convertisseur, utilisables hors ligne.',
+          'Calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6, appartenance et chevauchement de réseaux, convertisseur : utilisables hors ligne.',
         lang: 'fr',
         dir: 'ltr',
         display: 'standalone',
@@ -53,7 +55,7 @@ export default defineConfig({
           .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
       },
       workbox: {
-        // Tout le site (5 pages, scripts, styles, icônes) est mis en cache à l'installation.
+        // Tout le site (6 pages, scripts, styles, icônes) est mis en cache à l'installation.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
         // Partage par URL : ?ip=… doit servir la page en cache. Par défaut, Workbox n'ignore que
         // utm_* et fbclid, et une page avec d'autres paramètres échouerait hors ligne.

@@ -290,6 +290,7 @@ button:active {
 
 #navigation ul {
   display: flex;
+  flex-wrap: wrap; /* police très agrandie : les liens passent à la ligne plutôt que de déborder */
   gap: 0.25rem;
   margin: 0;
   padding: 0;
@@ -297,6 +298,7 @@ button:active {
 }
 
 #navigation a {
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.45rem;
@@ -359,8 +361,33 @@ button:active {
   z-index: 20;
 }
 
+/* Barre horizontale : libellés courts. Le menu déroulant (mobile) affiche les titres complets. */
+#navigation .libelle-long {
+  display: none;
+}
+
+/* Écran moyen : la navigation reste visible ; les icônes sont retirées pour gagner la place. */
+/* Seuils en em : ils suivent la taille de police choisie dans le navigateur, comme les libellés. */
+@media (48em < width < 55em) {
+  #entete {
+    column-gap: 0.75rem;
+  }
+
+  #navigation ul {
+    gap: 0.1rem;
+  }
+
+  #navigation a {
+    padding: 0.4rem 0.5rem;
+  }
+
+  #navigation a .icone {
+    display: none;
+  }
+}
+
 /* Navigation mobile : menu déroulant sous l'en-tête. */
-@media (max-width: 1040px) {
+@media (width <= 48em) {
   .bouton-menu {
     display: inline-flex;
     order: 1;
@@ -389,6 +416,14 @@ button:active {
   #navigation a {
     padding: 0.65rem 0.75rem;
     font-size: 1rem;
+  }
+
+  #navigation .libelle-court {
+    display: none;
+  }
+
+  #navigation .libelle-long {
+    display: inline;
   }
 }
 
@@ -870,6 +905,7 @@ textarea[aria-invalid="true"] {
   white-space: nowrap;
 }
 
+.resultats th.nombre,
 .resultats td.nombre {
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -881,11 +917,11 @@ textarea[aria-invalid="true"] {
 }
 
 @media (max-width: 600px) {
-  .resultats:not(.tableau-vlsm) th {
+  .resultats:not(.tableau-vlsm, .tableau-liste) th {
     white-space: normal;
   }
 
-  .resultats:not(.tableau-vlsm) td.mono {
+  .resultats:not(.tableau-vlsm, .tableau-liste) td.mono {
     white-space: normal;
     overflow-wrap: anywhere;
   }
@@ -1189,7 +1225,8 @@ figcaption {
   }
 }
 
-.tableau-vlsm thead th {
+.tableau-vlsm thead th,
+.tableau-liste thead th {
   font-size: 0.8rem;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -1198,7 +1235,8 @@ figcaption {
   background: var(--surface-2);
 }
 
-.tableau-vlsm tbody th {
+.tableau-vlsm tbody th,
+.tableau-liste tbody th {
   font-weight: 600;
   color: var(--texte);
 }
@@ -1230,6 +1268,63 @@ figcaption {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
+}
+
+/* ---------- Appartenance et chevauchement ------------------------------------------------ */
+
+/* Conclusion d'une vérification : le texte porte le sens, la couleur de la bordure le souligne. */
+.verdict {
+  margin: 0 0 1rem;
+  padding: 0.7rem 1rem;
+  font-weight: 500;
+  background: var(--surface-2);
+  border-left: 3px solid var(--bordure-forte);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
+
+.verdict.oui {
+  background: color-mix(in srgb, var(--succes) 9%, transparent);
+  border-left-color: var(--succes);
+}
+
+.verdict.invite {
+  font-weight: 400;
+  color: var(--texte-doux);
+  border-left-style: dashed;
+}
+
+.verdict.non {
+  border-left-color: var(--texte-doux);
+}
+
+.verdict.attention {
+  background: var(--hote-fond);
+  border-left-color: var(--hote);
+}
+
+.tableau-liste tbody tr.retenu {
+  background: var(--accent-doux);
+}
+
+.tableau-liste .badge {
+  margin-left: 0.35rem;
+  white-space: nowrap;
+}
+
+.tableau-liste .detail {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--texte-doux);
+}
+
+/* Note en tête de résultat (pas de titre visible au-dessus) : elle se détache du formulaire. */
+#resultat > .note:first-child {
+  margin-top: 1.5rem;
+}
+
+.tableau-defilant + .boutons {
+  margin-top: 1rem;
 }
 
 /* ---------- Animations ------------------------------------------------------------------- */

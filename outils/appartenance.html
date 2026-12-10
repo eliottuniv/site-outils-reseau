@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#1f5fbf" />
+    <meta name="description" content="Vérifiez si une adresse IPv4 appartient à un réseau CIDR et détectez les sous-réseaux qui se chevauchent dans un plan d’adressage." />
+    <title>Appartenance et chevauchement · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/appartenance.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Appartenance et chevauchement</h1>
+      <p class="chapeau">
+        Collez une liste de réseaux : l’outil repère ceux qui se chevauchent et indique lesquels contiennent une
+        adresse donnée, avec la correspondance la plus longue, comme le ferait une table de routage.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="reseaux">Réseaux</label>
+        <p class="aide" id="aide-reseaux">
+          Un réseau par ligne, précédé d’un nom facultatif : <code>LAN 10.0.0.0/16</code>,
+          <code>VPN : 10.8.0.0 255.255.255.0</code>. Une adresse seule vaut un /32 ; les lignes commençant par
+          <code>#</code> sont ignorées.
+        </p>
+        <textarea id="reseaux" name="reseaux" rows="7" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-reseaux">LAN siège 10.0.0.0/16
+Serveurs 10.0.20.0/24
+VPN 10.8.0.0/24
+Invités 192.168.10.0/24
+Labo 10.0.20.128/25</textarea>
+
+        <label for="adresse" class="espace">Adresse à tester (facultatif)</label>
+        <p class="aide" id="aide-adresse">Une adresse IPv4 seule, par exemple <code>10.0.20.130</code>.</p>
+        <input id="adresse" name="adresse" type="text" value="10.0.20.130" autocomplete="off"
+          spellcheck="false" autocapitalize="off" aria-describedby="aide-adresse" />
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-label="Résultat">
+        <p class="note" id="note" hidden></p>
+
+        <h2 id="titre-appartenance">Appartenance</h2>
+        <p id="verdict" class="verdict"></p>
+        <div class="tableau-defilant" id="zone-contenants">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache" id="legende-contenants"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Ligne</th>
+                <th scope="col">Nom</th>
+                <th scope="col">Réseau</th>
+                <th scope="col">Plage</th>
+                <th scope="col">Rôle de l’adresse</th>
+              </tr>
+            </thead>
+            <tbody id="contenants"></tbody>
+          </table>
+        </div>
+
+        <h2>Chevauchements</h2>
+        <p id="resume-chevauchements" class="verdict"></p>
+        <div class="tableau-defilant" id="zone-chevauchements">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Paires de réseaux qui se chevauchent</caption>
+            <thead>
+              <tr>
+                <th scope="col">Réseau englobant</th>
+                <th scope="col">Relation</th>
+                <th scope="col">Réseau inclus</th>
+              </tr>
+            </thead>
+            <tbody id="chevauchements"></tbody>
+          </table>
+        </div>
+        <div class="boutons" id="exports"></div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

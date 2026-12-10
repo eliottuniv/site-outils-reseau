@@ -2,7 +2,7 @@
   "name": "site-outils-reseau",
   "private": true,
   "version": "0.1.0",
-  "description": "Outils réseau en ligne : calculateur de sous-réseau IPv4, convertisseur de bases et de masques.",
+  "description": "Outils réseau en ligne : sous-réseau IPv4, VLSM, IPv6, appartenance et chevauchement de réseaux, convertisseur.",
   "type": "module",
   "scripts": {
     "dev": "vite",

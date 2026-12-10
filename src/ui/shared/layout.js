@@ -12,6 +12,7 @@ const BASE = import.meta.env.BASE_URL;
  * @typedef {object} Outil
  * @property {string} chemin
  * @property {string} titre
+ * @property {string} court libellé court de la barre de navigation horizontale
  * @property {string} description
  * @property {import('./icones.js').NomIcone} icone
  * @property {string} badge famille de l'outil, affichée en surtitre
@@ -23,6 +24,7 @@ export const OUTILS = [
   {
     chemin: 'outils/sous-reseau.html',
     titre: 'Calculateur de sous-réseau',
+    court: 'Sous-réseau',
     description: 'Réseau, diffusion, plage d’hôtes, masque inversé et type d’une adresse IPv4.',
     icone: 'sous-reseau',
     badge: 'IPv4',
@@ -31,6 +33,7 @@ export const OUTILS = [
   {
     chemin: 'outils/convertisseur.html',
     titre: 'Convertisseur',
+    court: 'Convertisseur',
     description: 'Décimal, binaire, hexadécimal ; masque ↔ préfixe CIDR ; adresse IPv4 en entier.',
     icone: 'convertisseur',
     badge: 'Bases',
@@ -39,6 +42,7 @@ export const OUTILS = [
   {
     chemin: 'outils/vlsm.html',
     titre: 'Découpage VLSM',
+    court: 'VLSM',
     description: 'Répartition d’un réseau IPv4 en sous-réseaux de tailles variables, export CSV et Markdown.',
     icone: 'vlsm',
     badge: 'IPv4',
@@ -47,10 +51,20 @@ export const OUTILS = [
   {
     chemin: 'outils/ipv6.html',
     titre: 'Calculateur IPv6',
+    court: 'IPv6',
     description: 'Forme compressée (RFC 5952) et étendue, préfixe, plage, type d’adresse, MAC ↔ EUI-64.',
     icone: 'ipv6',
     badge: 'IPv6',
     etiquettes: ['RFC 5952', 'EUI-64', 'PTR'],
+  },
+  {
+    chemin: 'outils/appartenance.html',
+    titre: 'Appartenance et chevauchement',
+    court: 'Appartenance',
+    description: 'Une adresse est-elle dans un réseau ? Quels réseaux d’une liste se chevauchent ?',
+    icone: 'appartenance',
+    badge: 'IPv4',
+    etiquettes: ['CIDR', 'Plus long préfixe', 'Doublons'],
   },
 ];
 
@@ -109,7 +123,12 @@ function construireEntete() {
   for (const outil of OUTILS) {
     const href = BASE + outil.chemin;
     const lien = creer('a', { href });
-    lien.append(icone(outil.icone), creer('span', {}, outil.titre));
+    // Libellé court dans la barre horizontale, titre complet dans le menu déroulant (voir main.css).
+    lien.append(
+      icone(outil.icone),
+      creer('span', { class: 'libelle-court' }, outil.court),
+      creer('span', { class: 'libelle-long' }, outil.titre),
+    );
     if (outil === outilCourant) lien.setAttribute('aria-current', 'page');
     const item = creer('li');
     item.append(lien);
