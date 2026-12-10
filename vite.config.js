@@ -17,6 +17,7 @@ const pages = {
   agregation: 'outils/agregation.html',
   'mon-ip': 'outils/mon-ip.html',
   'generateur-mot-de-passe': 'outils/generateur-mot-de-passe.html',
+  'dns-lookup': 'outils/dns-lookup.html',
 };
 
 /** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
@@ -30,6 +31,7 @@ const raccourcis = {
   agregation: 'Agrégation de routes',
   'mon-ip': 'Mon adresse IP publique',
   'generateur-mot-de-passe': 'Générateur de mots de passe',
+  'dns-lookup': 'Recherche DNS',
 };
 
 export default defineConfig({
@@ -49,7 +51,7 @@ export default defineConfig({
         name: 'Outils réseau',
         short_name: 'Outils réseau',
         description:
-          'Calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6, appartenance et chevauchement de réseaux, agrégation de routes, convertisseur, générateur de mots de passe : utilisables hors ligne. Affichage de votre adresse IP publique.',
+          'Calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6, appartenance et chevauchement de réseaux, agrégation de routes, convertisseur, générateur de mots de passe : utilisables hors ligne. Affichage de votre adresse IP publique et recherche DNS.',
         lang: 'fr',
         dir: 'ltr',
         display: 'standalone',
@@ -66,8 +68,9 @@ export default defineConfig({
           .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
       },
       workbox: {
-        // Tout le site (9 pages, scripts, styles, icônes) est mis en cache à l'installation. La page
-        // « Mon adresse IP » s'ouvre hors ligne, mais la détection demande le réseau (message dédié).
+        // Tout le site (10 pages, scripts, styles, icônes) est mis en cache à l'installation. Les pages
+        // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
+        // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
         // L'image de partage ne sert qu'aux réseaux sociaux : inutile de la mettre en cache.
         globIgnores: ['og-image.png'],

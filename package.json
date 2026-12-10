@@ -2,7 +2,7 @@
   "name": "site-outils-reseau",
   "private": true,
   "version": "0.1.0",
-  "description": "Outils réseau en ligne : sous-réseau IPv4, VLSM, IPv6, appartenance et chevauchement de réseaux, agrégation de routes, convertisseur, adresse IP publique, générateur de mots de passe.",
+  "description": "Outils réseau en ligne : sous-réseau IPv4, VLSM, IPv6, appartenance et chevauchement de réseaux, agrégation de routes, convertisseur, adresse IP publique, générateur de mots de passe, recherche DNS.",
   "type": "module",
   "scripts": {
     "dev": "vite",

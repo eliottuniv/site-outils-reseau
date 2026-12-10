@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#1f5fbf" />
+    <meta name="description" content="DNS lookup en ligne : enregistrements A, AAAA, CNAME, MX, TXT (SPF, DMARC, DKIM), NS, SOA, CAA et PTR d’un domaine ou d’une IP, par DNS-over-HTTPS." />
+    <title>DNS Lookup : enregistrements DNS d’un domaine · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/dns-lookup.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Recherche DNS</h1>
+      <p class="chapeau">
+        Interrogez les enregistrements DNS d’un nom de domaine (adresses, messagerie, SPF, DMARC, serveurs de noms…)
+        ou retrouvez le nom associé à une adresse IP. La requête part de votre navigateur, chiffrée, vers le
+        résolveur public de Cloudflare ou de Google (DNS-over-HTTPS).
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="nom">Nom de domaine ou adresse IP</label>
+        <p class="aide" id="aide-nom">
+          Par exemple <code>wikipedia.org</code>, <code>https://www.exemple.fr/page</code> ou <code>1.1.1.1</code> :
+          l’adresse web est nettoyée, une adresse IP donne une recherche inverse (PTR).
+        </p>
+        <div class="champ-avec-bouton">
+          <input id="nom" name="nom" type="text" value="" placeholder="exemple.fr" autocomplete="off"
+            spellcheck="false" autocapitalize="off" inputmode="url" enterkeyhint="search"
+            aria-describedby="aide-nom erreur" />
+          <button type="submit" id="rechercher" class="bouton-principal">Rechercher</button>
+        </div>
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+
+        <div class="reglages-dns">
+          <div>
+            <label for="type">Type d’enregistrement</label>
+            <select id="type" name="type">
+              <option value="tous" selected>Tous les principaux</option>
+              <option value="A">A (adresse IPv4)</option>
+              <option value="AAAA">AAAA (adresse IPv6)</option>
+              <option value="CNAME">CNAME (alias)</option>
+              <option value="MX">MX (messagerie)</option>
+              <option value="TXT">TXT (SPF, DMARC…)</option>
+              <option value="NS">NS (serveurs de noms)</option>
+              <option value="SOA">SOA (autorité de zone)</option>
+              <option value="CAA">CAA (certificats)</option>
+              <option value="PTR">PTR (nom inverse)</option>
+            </select>
+          </div>
+          <div>
+            <label for="resolveur">Résolveur</label>
+            <select id="resolveur" name="resolveur">
+              <option value="cloudflare" selected>Cloudflare (1.1.1.1)</option>
+              <option value="google">Google Public DNS</option>
+            </select>
+          </div>
+        </div>
+        <p class="aide">
+          « Tous les principaux » interroge en parallèle A, AAAA, CNAME, MX, NS, TXT et SOA. Si le résolveur choisi ne
+          répond pas, l’autre est essayé automatiquement.
+        </p>
+      </form>
+
+      <section id="resultat" aria-labelledby="titre-resultat" aria-busy="false">
+        <h2 id="titre-resultat">Résultat</h2>
+        <p class="verdict invite" id="statut">
+          Saisissez un nom de domaine ou une adresse IP, ou choisissez un exemple.
+        </p>
+        <div class="tableau-defilant" id="zone-tableau" hidden>
+          <table class="resultats tableau-dns">
+            <caption class="visuellement-cache" id="legende-dns">Enregistrements DNS</caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Nom</th>
+                <th scope="col">Valeur</th>
+                <th scope="col" class="nombre">TTL</th>
+                <th scope="col" class="action"><span class="visuellement-cache">Copier</span></th>
+              </tr>
+            </thead>
+            <tbody id="enregistrements"></tbody>
+          </table>
+        </div>
+        <div class="boutons" id="actions" hidden></div>
+        <ul class="remarques" id="remarques" hidden></ul>
+        <p class="aide" id="source">
+          Réponses fournies par <a href="https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/" rel="noopener">Cloudflare</a>
+          ou <a href="https://developers.google.com/speed/public-dns/docs/doh/json" rel="noopener">Google Public DNS</a>.
+          Le résolveur reçoit le nom recherché et votre adresse IP, comme pour toute requête DNS ; la page ne lui
+          envoie ni cookie ni adresse de provenance.
+        </p>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre le DNS</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>L’annuaire d’Internet</h3>
+            <p>
+              Le <abbr title="Domain Name System">DNS</abbr> traduit un nom lisible (<code>wikipedia.org</code>) en
+              informations utiles aux machines : adresses IP, serveurs de messagerie, clés de signature… C’est une
+              base de données répartie : chaque <strong>zone</strong> (<code>wikipedia.org</code>,
+              <code>fr</code>…) est publiée par ses propres serveurs, dits <strong>faisant autorité</strong>.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Comment se fait une résolution</h3>
+            <p>
+              Votre appareil interroge un <strong>résolveur récursif</strong> (celui de la box, de l’opérateur, ou
+              un résolveur public comme <code>1.1.1.1</code>). S’il n’a pas la réponse en cache, il la cherche de
+              proche en proche :
+            </p>
+            <pre class="formule">racine « . »  →  serveurs de « fr »  →  serveurs de « exemple.fr »
+« voyez fr »       « voyez exemple.fr »     « A 203.0.113.10 »</pre>
+            <p>
+              La réponse est gardée en cache pendant son <abbr title="Time To Live">TTL</abbr>, pour les visiteurs
+              suivants.
+            </p>
+          </article>
+        </div>
+
+        <h3>Les principaux types d’enregistrements</h3>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-types-dns">
+            <caption class="visuellement-cache">Types d’enregistrements DNS et leur rôle</caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th>
+                <th scope="col">Rôle</th>
+                <th scope="col">Exemple de valeur</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="A">A</span></th>
+                <td>Adresse IPv4 du nom.</td>
+                <td class="mono">203.0.113.10</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="AAAA">AAAA</span></th>
+                <td>Adresse IPv6 du nom.</td>
+                <td class="mono">2001:db8::10</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="CNAME">CNAME</span></th>
+                <td>Alias : le nom est un autre nom, dont on suit les enregistrements. Interdit à la racine d’une zone.</td>
+                <td class="mono">www.exemple.fr → exemple.fr</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="MX">MX</span></th>
+                <td>Serveurs qui reçoivent le courrier du domaine ; la priorité la plus basse est essayée d’abord.</td>
+                <td class="mono">10 mx1.exemple.fr</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="TXT">TXT</span></th>
+                <td>
+                  Texte libre : politique d’envoi de courrier (<strong>SPF</strong>), politique d’authentification
+                  (<strong>DMARC</strong>, sur <code>_dmarc.domaine</code>), clé de signature (<strong>DKIM</strong>, sur
+                  <code>sélecteur._domainkey.domaine</code>), preuves de propriété.
+                </td>
+                <td class="mono">v=spf1 include:_spf.exemple.fr -all</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="NS">NS</span></th>
+                <td>Serveurs faisant autorité pour la zone.</td>
+                <td class="mono">ns1.exemple.fr</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="SOA">SOA</span></th>
+                <td>
+                  Fiche de la zone : serveur primaire, contact, numéro de série, délais de synchronisation des serveurs
+                  secondaires et durée de cache des réponses négatives.
+                </td>
+                <td class="mono">ns1.exemple.fr hostmaster.exemple.fr 2026121001 …</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="CAA">CAA</span></th>
+                <td>Autorités de certification autorisées à émettre un certificat TLS pour le domaine (RFC 8659).</td>
+                <td class="mono">0 issue "letsencrypt.org"</td>
+              </tr>
+              <tr>
+                <th scope="row"><span class="type-dns" data-type="PTR">PTR</span></th>
+                <td>
+                  Recherche inverse : le nom associé à une adresse IP, publié sous <code>in-addr.arpa</code> (IPv4,
+                  octets à l’envers) ou <code>ip6.arpa</code> (IPv6, chiffres hexadécimaux à l’envers).
+                </td>
+                <td class="mono">1.1.1.1.in-addr.arpa → one.one.one.one</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>TTL et propagation DNS</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Le TTL est une durée de cache.</strong> Chaque réponse porte un <abbr title="Time To Live">TTL</abbr>
+            en secondes : les résolveurs peuvent la réutiliser jusqu’à son expiration sans redemander. Le TTL affiché
+            ici est celui qui reste dans le cache du résolveur, il diminue donc d’une requête à l’autre.
+          </li>
+          <li>
+            <strong>La « propagation » n’est que l’expiration des caches.</strong> Une modification est visible tout de
+            suite sur les serveurs faisant autorité ; les résolveurs qui avaient l’ancienne valeur la gardent jusqu’à la
+            fin de son TTL. Avec un TTL de 86 400 s, certains visiteurs peuvent voir l’ancienne adresse pendant un jour.
+          </li>
+          <li>
+            <strong>Préparer un changement.</strong> Baissez le TTL (par exemple à 300 s) au moins un ancien TTL avant
+            la modification, changez la valeur, puis remontez le TTL une fois la bascule terminée.
+          </li>
+          <li>
+            <strong>Le cache négatif.</strong> Un nom inexistant (NXDOMAIN) est lui aussi mis en cache, pendant la
+            durée indiquée par le dernier champ du SOA : créer un enregistrement juste après l’avoir cherché peut donc
+            demander un peu de patience.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Que signifient NOERROR, NXDOMAIN et SERVFAIL ?</summary>
+            <div class="faq-reponse">
+              <p>
+                <strong>NOERROR</strong> : la requête a abouti, même si le type demandé n’existe pas pour ce nom
+                (réponse vide). <strong>NXDOMAIN</strong> : le nom lui-même n’existe pas. <strong>SERVFAIL</strong> :
+                le résolveur n’a pas pu obtenir de réponse fiable, parce que les serveurs du domaine ne répondent pas ou
+                que la signature DNSSEC est invalide.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Pourquoi les résultats diffèrent-ils entre Cloudflare, Google et mon ordinateur ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Chaque résolveur a son propre cache : après une modification, l’un peut encore servir l’ancienne
+                valeur. Les grands sites répondent aussi différemment selon la localisation du résolveur, pour diriger
+                chacun vers le serveur le plus proche. Enfin, un réseau d’entreprise peut avoir des noms internes
+                invisibles depuis Internet.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment vérifier les enregistrements SPF, DKIM et DMARC d’un domaine ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le SPF est un TXT du domaine lui-même, commençant par <code>v=spf1</code>. Le DMARC est un TXT de
+                <code>_dmarc.domaine</code>. Le DKIM est un TXT de <code>sélecteur._domainkey.domaine</code>, le
+                sélecteur étant choisi par l’expéditeur (il figure dans l’en-tête <code>DKIM-Signature</code> d’un
+                message, paramètre <code>s=</code>). L’outil signale ces trois types d’enregistrement.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Qu’est-ce que le DNS-over-HTTPS et pourquoi l’utiliser ici ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le DNS classique circule en clair sur le port 53, qu’une page web ne peut pas utiliser. Le
+                DNS-over-HTTPS (RFC 8484) transporte les mêmes requêtes dans une connexion HTTPS chiffrée : le
+                navigateur peut donc interroger un résolveur directement, sans serveur intermédiaire, et personne sur
+                le réseau local ne voit le nom recherché.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Combien de temps faut-il pour qu’une modification DNS soit visible ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Au plus le TTL de l’ancien enregistrement : quelques minutes avec un TTL de 300 s, jusqu’à un jour ou
+                deux pour un TTL long ou un changement de serveurs de noms (les NS des domaines de premier niveau ont
+                souvent un TTL de 48 h). Cherchez le nom ici avec les deux résolveurs : s’ils renvoient la nouvelle
+                valeur, la modification est bien publiée.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

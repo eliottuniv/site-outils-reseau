@@ -5,7 +5,7 @@
 
 import { annoncer, creer } from './layout.js';
 
-/** @typedef {HTMLInputElement | HTMLTextAreaElement} Champ */
+/** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Champ */
 
 /**
  * @typedef {object} Exemple

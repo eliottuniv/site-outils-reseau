@@ -161,6 +161,7 @@ describe('pages du site', () => {
     'outils/agregation.html',
     'outils/mon-ip.html',
     'outils/generateur-mot-de-passe.html',
+    'outils/dns-lookup.html',
   ];
   const metas = chemins.map((chemin) => lireMeta(readFileSync(resolve(racine, chemin), 'utf8')));
 
@@ -174,7 +175,7 @@ describe('pages du site', () => {
     }
   });
   it('ont chacune trois à cinq questions fréquentes, sauf l’accueil', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5, 5]);
+    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5, 5, 5]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);

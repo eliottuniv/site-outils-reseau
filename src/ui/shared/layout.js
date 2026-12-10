@@ -17,7 +17,7 @@ const BASE = import.meta.env.BASE_URL;
  * @property {import('./icones.js').NomIcone} icone
  * @property {string} badge famille de l'outil, affichée en surtitre
  * @property {string[]} etiquettes notions couvertes, affichées sur la carte d'accueil
- * @property {boolean} [externe] l'outil interroge un service externe (le pied de page le signale)
+ * @property {string} [externe] l'outil interroge un service externe : phrase qui le signale dans le pied de page
  */
 
 /** @type {Outil[]} Liens de navigation : ajouter ici chaque nouvel outil. */
@@ -84,7 +84,7 @@ export const OUTILS = [
     icone: 'mon-ip',
     badge: 'IPv4 · IPv6',
     etiquettes: ['IP publique', 'FAI', 'ASN'],
-    externe: true,
+    externe: 'Pour connaître votre adresse publique, cette page interroge ipify et ipwho.is.',
   },
   {
     chemin: 'outils/generateur-mot-de-passe.html',
@@ -94,6 +94,16 @@ export const OUTILS = [
     icone: 'cadenas',
     badge: 'Sécurité',
     etiquettes: ['Entropie', 'Phrase secrète', '100 % local'],
+  },
+  {
+    chemin: 'outils/dns-lookup.html',
+    titre: 'Recherche DNS',
+    court: 'DNS',
+    description: 'Enregistrements A, AAAA, MX, TXT, NS, SOA, CAA et PTR d’un domaine, par DNS-over-HTTPS.',
+    icone: 'dns',
+    badge: 'DNS',
+    etiquettes: ['MX', 'SPF · DMARC', 'PTR'],
+    externe: 'Pour interroger le DNS, cette page envoie le nom recherché à Cloudflare ou à Google (DNS-over-HTTPS).',
   },
 ];
 
@@ -270,9 +280,7 @@ function construirePied() {
     creer(
       'p',
       {},
-      outilCourant?.externe
-        ? 'Pour connaître votre adresse publique, cette page interroge ipify et ipwho.is ; les autres outils ne font aucun appel réseau.'
-        : 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.',
+      outilCourant?.externe ?? 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.',
     ),
     creer(
       'p',

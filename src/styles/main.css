@@ -368,11 +368,12 @@ button:active {
 }
 
 /* Barre horizontale : la navigation tient sur une ligne sans les icônes (gardées dans le menu mobile,
-   les cartes de l'accueil et les titres). Avec 8 outils, la barre avec icônes demanderait environ
-   1 140px, plus que la largeur maximale du contenu (66rem, soit 1 016px utiles) ; sans icônes, environ
-   880px avec le nom du site, 770px sans.
+   les cartes de l'accueil et les titres). Avec 9 outils, la barre avec icônes dépasserait la largeur
+   maximale du contenu (66rem, soit 1 016px utiles) ; sans icônes, elle demande environ 964px avec le
+   nom du site, 860px sans (mesuré avec Chromium, police par défaut) ; les seuils gardent environ
+   4 % de marge pour les polices système plus larges.
    Seuils en em : ils suivent la taille de police choisie dans le navigateur, comme les libellés. */
-@media (width > 52em) {
+@media (width > 56em) {
   #entete {
     column-gap: 0.75rem;
   }
@@ -391,7 +392,7 @@ button:active {
 }
 
 /* Juste au-dessus du menu burger : le logo garde son icône, son nom reste lu par les lecteurs d'écran. */
-@media (52em < width < 58em) {
+@media (56em < width < 62em) {
   .logo span {
     position: absolute;
     width: 1px;
@@ -403,7 +404,7 @@ button:active {
 }
 
 /* Navigation mobile : menu déroulant sous l'en-tête. */
-@media (width <= 52em) {
+@media (width <= 56em) {
   .bouton-menu {
     display: inline-flex;
     order: 1;
@@ -777,7 +778,8 @@ main > .chapeau {
 
 input[type="text"],
 input[type="password"],
-textarea {
+textarea,
+select {
   display: block;
   width: 100%;
   max-width: 40rem;
@@ -801,13 +803,15 @@ textarea {
 
 input[type="text"]:hover,
 input[type="password"]:hover,
-textarea:hover {
+textarea:hover,
+select:hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--bordure-champ));
 }
 
 input[type="text"]:focus,
 input[type="password"]:focus,
-textarea:focus {
+textarea:focus,
+select:focus {
   outline: 2px solid transparent; /* visible en mode contraste élevé */
   background: var(--surface);
   border-color: var(--accent);
@@ -2028,3 +2032,269 @@ input[type="range"] {
 }
 
 /* biome-ignore-end lint/complexity/noImportantStyles: fin de la plage. */
+
+/* ---------- Recherche DNS ----------------------------------------------------------------- */
+
+select {
+  max-width: 100%;
+  padding-right: 2.2rem;
+  font: inherit;
+  font-size: 1rem;
+  cursor: pointer;
+  appearance: none;
+  /* Chevron dessiné en CSS : il suit la couleur du texte dans les deux thèmes. */
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--texte-doux) 50%),
+    linear-gradient(135deg, var(--texte-doux) 50%, transparent 50%);
+  background-position:
+    right 1.05rem center,
+    right 0.75rem center;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+}
+
+select option {
+  color: var(--texte);
+  background: var(--surface);
+}
+
+.bouton-principal {
+  font-weight: 600;
+  color: var(--accent-texte);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.bouton-principal:hover {
+  color: var(--accent-texte);
+  background: color-mix(in srgb, var(--accent) 86%, var(--texte));
+  border-color: color-mix(in srgb, var(--accent) 86%, var(--texte));
+}
+
+.reglages-dns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin-top: 0.4rem;
+}
+
+.reglages-dns label {
+  margin-bottom: 0.35rem;
+}
+
+.reglages-dns select {
+  min-width: 14rem;
+}
+
+.reglages-dns + .aide {
+  margin-top: 0.6rem;
+}
+
+#remarques {
+  margin-bottom: 1rem;
+}
+
+.tableau-defilant + .boutons + .remarques:not([hidden]) {
+  margin-top: 1rem;
+}
+
+/* Pastille du type : une teinte par type, lisible dans les deux thèmes. */
+.type-dns {
+  --teinte: var(--texte-doux);
+  display: inline-block;
+  min-width: 3.6rem;
+  padding: 0.15rem 0.5rem;
+  font-family: var(--police-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--teinte);
+  background: color-mix(in srgb, var(--teinte) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--teinte) 35%, transparent);
+  border-radius: 999px;
+}
+
+.type-dns[data-type="A"] {
+  --teinte: var(--reseau);
+}
+
+.type-dns[data-type="AAAA"] {
+  --teinte: light-dark(#086a76, #4fd1c5);
+}
+
+.type-dns[data-type="CNAME"] {
+  --teinte: light-dark(#7a3fc4, #c4a2ff);
+}
+
+.type-dns[data-type="MX"] {
+  --teinte: var(--hote);
+}
+
+.type-dns[data-type="TXT"] {
+  --teinte: var(--succes);
+}
+
+.type-dns[data-type="NS"] {
+  --teinte: light-dark(#b0256b, #ff94c8);
+}
+
+.type-dns[data-type="CAA"] {
+  --teinte: var(--erreur);
+}
+
+.type-dns[data-type="PTR"] {
+  --teinte: light-dark(#3f51b5, #a5b4ff);
+}
+
+.tableau-dns td {
+  vertical-align: middle;
+}
+
+.tableau-dns .nom-dns {
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.tableau-dns .valeur-dns {
+  min-width: 14rem;
+  overflow-wrap: anywhere;
+}
+
+.tableau-dns .valeur-dns .mono {
+  font-size: 0.95rem;
+}
+
+.tableau-dns .ttl {
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.priorite-mx,
+.categorie-txt {
+  display: inline-block;
+  margin-right: 0.5rem;
+  padding: 0.05rem 0.45rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent);
+  background: var(--accent-doux);
+  border-radius: var(--rayon);
+}
+
+.champs-soa {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.15rem 1rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.champs-soa dt {
+  color: var(--texte-doux);
+}
+
+.champs-soa dd {
+  margin: 0;
+}
+
+/* Petit écran : chaque enregistrement devient une carte (type, TTL et copie en haut, valeur dessous). */
+@media (max-width: 600px) {
+  .tableau-dns,
+  .tableau-dns tbody,
+  .tableau-dns tr,
+  .tableau-dns td {
+    display: block;
+  }
+
+  .tableau-dns thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .tableau-dns tbody tr {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "type ttl copier"
+      "nom nom nom"
+      "valeur valeur valeur";
+    align-items: center;
+    gap: 0.35rem 0.6rem;
+    padding: 0.75rem 0.9rem;
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  .tableau-dns tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .resultats.tableau-dns td {
+    padding: 0;
+    border: none;
+  }
+
+  .tableau-dns td:first-child {
+    grid-area: type;
+  }
+
+  .tableau-dns .ttl {
+    grid-area: ttl;
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+    text-align: left;
+  }
+
+  .tableau-dns .action {
+    grid-area: copier;
+    width: auto;
+  }
+
+  .tableau-dns .nom-dns {
+    grid-area: nom;
+    font-size: 0.8rem;
+  }
+
+  .tableau-dns .valeur-dns {
+    grid-area: valeur;
+    min-width: 0;
+  }
+
+  .resultats.tableau-dns .valeur-dns .mono {
+    white-space: normal;
+  }
+
+  .champs-soa {
+    grid-template-columns: 1fr;
+  }
+
+  .champs-soa dd {
+    margin-bottom: 0.3rem;
+  }
+}
+
+/* Guide : tableau des types, du texte qui se replie (pas de défilement horizontal sur mobile). */
+.tableau-types-dns th,
+.tableau-types-dns td {
+  vertical-align: top;
+}
+
+.tableau-types-dns td {
+  overflow-wrap: anywhere;
+}
+
+.resultats.tableau-types-dns td.mono {
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .resultats.tableau-types-dns th,
+  .resultats.tableau-types-dns td {
+    padding: 0.55rem 0.6rem;
+  }
+}

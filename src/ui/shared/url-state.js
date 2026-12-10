@@ -9,7 +9,7 @@ import { COCHE, ecrireEtat, lireEtat } from '../../lib/partage.js';
 import { creer } from './layout.js';
 import { boutonCopier } from './resultats.js';
 
-/** @typedef {HTMLInputElement | HTMLTextAreaElement} Champ */
+/** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Champ */
 
 /**
  * Délai avant de réécrire l'URL : les navigateurs limitent le nombre d'appels à
@@ -20,8 +20,12 @@ const DELAI_URL = 300;
 const estCase = (/** @type {Champ} */ c) => c instanceof HTMLInputElement && c.type === 'checkbox';
 const valeurDe = (/** @type {Champ} */ c) =>
   estCase(c) ? (/** @type {HTMLInputElement} */ (c).checked ? COCHE : '') : c.value;
-const defautDe = (/** @type {Champ} */ c) =>
-  estCase(c) ? (/** @type {HTMLInputElement} */ (c).defaultChecked ? COCHE : '') : c.defaultValue;
+/** Valeur par défaut : pour une liste, l'option marquée « selected » dans le HTML, sinon la première. */
+const defautDe = (/** @type {Champ} */ c) => {
+  if (c instanceof HTMLSelectElement)
+    return ([...c.options].find((o) => o.defaultSelected) ?? c.options[0])?.value ?? '';
+  return estCase(c) ? (/** @type {HTMLInputElement} */ (c).defaultChecked ? COCHE : '') : c.defaultValue;
+};
 
 /**
  * Relie des champs à l'URL. À appeler avant le premier calcul de la page, pour que celui-ci
@@ -57,6 +61,7 @@ export function partagerParURL(liste, { groupes = [], aide = 'Le lien conserve v
     }
     const champ = /** @type {Champ} */ (champs.get(cle));
     if (estCase(champ)) /** @type {HTMLInputElement} */ (champ).checked = valeur === COCHE;
+    else if (champ instanceof HTMLSelectElement && ![...champ.options].some((o) => o.value === valeur)) continue;
     else champ.value = valeur;
     restaures.add(cle);
   }
