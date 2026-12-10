@@ -6,6 +6,7 @@ import {
   contient,
   MAX_CHEVAUCHEMENTS,
   MAX_RESEAUX,
+  noteNormalisation,
   parseAdresseSeule,
   parseReseaux,
   rapportChevauchements,
@@ -297,5 +298,27 @@ describe('chevauchements', () => {
     const r = chevauchements(parseReseaux(['10.0.0.0/8', ...lignes.slice(1)].join('\n')));
     expect(r.total).toBe(MAX_RESEAUX - 1);
     expect(performance.now() - debut).toBeLessThan(500);
+  });
+});
+
+describe('noteNormalisation', () => {
+  it('ne dit rien si toutes les adresses sont des adresses réseau', () => {
+    expect(noteNormalisation(parseReseaux('10.0.0.0/8\n10.0.0.1'))).toBeNull();
+  });
+
+  it('cite une ligne ramenée à son bloc, au singulier', () => {
+    expect(noteNormalisation(parseReseaux('10.0.0.0/8\nLAN 192.168.1.42/24'))).toBe(
+      'Cette adresse n’est pas une adresse réseau et a été ramenée au bloc qui la contient : ligne 2 : 192.168.1.42/24 → 192.168.1.0/24.',
+    );
+  });
+
+  it('cite les premières lignes et compte les autres, au pluriel', () => {
+    const texte = Array.from({ length: 8 }, (_, i) => `10.0.${i}.1/24`).join('\n');
+    const note = noteNormalisation(parseReseaux(texte), 2);
+    expect(note).toMatch(
+      /^Ces adresses ne sont pas des adresses réseau et ont été ramenées chacune au bloc qui la contient : /,
+    );
+    expect(note).toContain('ligne 1 : 10.0.0.1/24 → 10.0.0.0/24 ; ligne 2 : 10.0.1.1/24 → 10.0.1.0/24 ; et 6 autres.');
+    expect(noteNormalisation(parseReseaux('10.0.0.1/24\n10.0.1.1/24'), 1)).toMatch(/ ; et 1 autre\.$/);
   });
 });

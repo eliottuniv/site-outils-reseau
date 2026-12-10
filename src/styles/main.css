@@ -700,12 +700,12 @@ main > .chapeau {
 }
 
 .etiquettes {
-  padding-right: 2.2rem;
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
   margin: auto 0 0;
-  padding-top: 0.5rem;
+  /* Pas de retrait à gauche (valeur par défaut d’une liste) ; à droite, la place de la flèche. */
+  padding: 0.5rem 2.2rem 0 0;
   list-style: none;
 }
 
@@ -1325,6 +1325,20 @@ figcaption {
 
 .tableau-defilant + .boutons {
   margin-top: 1rem;
+}
+
+/* ---------- Agrégation de routes ---------------------------------------------------------- */
+
+/* Note et boutons sous un tableau ou une liste de blocs, même quand la note est masquée. */
+.tableau-defilant + .note,
+.tableau-defilant + .note[hidden] + .boutons,
+.liste-blocs + .boutons {
+  margin-top: 1rem;
+}
+
+/* La liste des préfixes regroupés passe à la ligne sans écraser sa colonne : sur mobile, le tableau défile. */
+.tableau-agregation td:last-child {
+  min-width: 16rem;
 }
 
 /* ---------- Animations ------------------------------------------------------------------- */

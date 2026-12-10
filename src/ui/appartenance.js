@@ -2,14 +2,15 @@ import {
   appartenance,
   chevauchements,
   cidr,
+  noteNormalisation,
   parseAdresseSeule,
   parseReseaux,
   rapportChevauchements,
   roleAdresse,
 } from '../lib/appartenance.js';
 import { formatIPv4 } from '../lib/ipv4.js';
-import { annoncer, creer } from './shared/layout.js';
-import { boutonCopier, element, gestionSaisieMultiple } from './shared/resultats.js';
+import { creer } from './shared/layout.js';
+import { annonceDifferee, boutonCopier, element, gestionSaisieMultiple } from './shared/resultats.js';
 import { partagerParURL } from './shared/url-state.js';
 
 /** @typedef {import('../lib/appartenance.js').Reseau} Reseau */
@@ -32,9 +33,6 @@ const formulaire = gestionSaisieMultiple(
   element('resultat', HTMLElement),
 );
 
-/** Nombre de lignes normalisées citées dans la note ; les autres sont seulement comptées. */
-const MAX_LIGNES_NOTE = 5;
-
 const ROLES = { reseau: 'Adresse réseau', diffusion: 'Adresse de diffusion', hote: 'Hôte' };
 
 const pluriel = (/** @type {number} */ n, /** @type {string} */ mot) =>
@@ -43,30 +41,7 @@ const pluriel = (/** @type {number} */ n, /** @type {string} */ mot) =>
 /** @type {ResultatChevauchements | null} */
 let dernierResultat = null;
 
-/**
- * Délai avant d'annoncer les conclusions aux lecteurs d'écran : le calcul suit chaque frappe,
- * l'annonce attend une pause pour ne pas interrompre la saisie.
- */
-const DELAI_ANNONCE = 1000;
-/** @type {ReturnType<typeof setTimeout> | undefined} */
-let minuteurAnnonce;
-/** @type {string | null} dernières conclusions annoncées ; null au chargement, où la page est lue en entier */
-let derniereAnnonce = null;
-
-/** Annonce les verdicts après une pause dans la frappe, s'ils ont changé depuis la dernière annonce. */
-function programmerAnnonce() {
-  clearTimeout(minuteurAnnonce);
-  const message = `${verdict.textContent} ${resumeChevauchements.textContent}`;
-  if (derniereAnnonce === null) {
-    derniereAnnonce = message;
-    return;
-  }
-  minuteurAnnonce = setTimeout(() => {
-    if (message === derniereAnnonce) return;
-    derniereAnnonce = message;
-    annoncer(message);
-  }, DELAI_ANNONCE);
-}
+const annonce = annonceDifferee();
 
 function calculer() {
   const reseaux = formulaire.lire(champReseaux, () => parseReseaux(champReseaux.value));
@@ -77,7 +52,7 @@ function calculer() {
   afficherAppartenance(adresse, reseaux);
   dernierResultat = chevauchements(reseaux);
   afficherChevauchements(dernierResultat, reseaux.length);
-  programmerAnnonce();
+  annonce.programmer(`${verdict.textContent} ${resumeChevauchements.textContent}`);
 }
 
 /**
@@ -85,17 +60,9 @@ function calculer() {
  * @param {Reseau[]} reseaux
  */
 function afficherNote(reseaux) {
-  const normalises = reseaux.filter((r) => r.saisie !== null);
-  note.hidden = normalises.length === 0;
-  if (note.hidden) return;
-  const exemples = normalises
-    .slice(0, MAX_LIGNES_NOTE)
-    .map((r) => `ligne ${r.ligne} : ${formatIPv4(/** @type {number} */ (r.saisie))}/${r.prefixe} → ${cidr(r)}`);
-  const reste = normalises.length - exemples.length;
-  note.textContent =
-    `${normalises.length > 1 ? 'Ces adresses ne sont pas des adresses réseau' : 'Cette adresse n’est pas une adresse réseau'} ` +
-    `et ${normalises.length > 1 ? 'ont été ramenées' : 'a été ramenée'} au bloc qui la contient : ${exemples.join(' ; ')}` +
-    `${reste > 0 ? ` ; et ${pluriel(reste, 'autre')}` : ''}.`;
+  const texte = noteNormalisation(reseaux);
+  note.hidden = texte === null;
+  note.textContent = texte ?? '';
 }
 
 /**
@@ -214,9 +181,12 @@ partagerParURL([
   ['ip', champAdresse],
 ]);
 // Une saisie en cours annule l'annonce en attente : elle pourrait ne plus correspondre (ex. erreur).
+const resultat = element('resultat', HTMLElement);
 const recalculer = () => {
-  clearTimeout(minuteurAnnonce);
+  annonce.annuler();
   formulaire.executer(calculer);
+  // Saisie invalide (résultat masqué) : le prochain résultat valide sera annoncé, même identique.
+  if (resultat.hidden) annonce.invalider();
 };
 champReseaux.addEventListener('input', recalculer);
 champAdresse.addEventListener('input', recalculer);

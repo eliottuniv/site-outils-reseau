@@ -9,6 +9,7 @@ Site statique d'outils réseau : tous les calculs se font dans le navigateur, au
 - **Découpage VLSM** : besoins triés par taille décroissante, réseau de départ normalisé, `/31` en option, espace libre restant, export CSV (protégé contre l'injection de formules) et Markdown.
 - **Calculateur IPv6** (BigInt, 128 bits) : forme compressée RFC 5952 et étendue, préfixe, plage, nombre d'adresses et de `/64`, type d'adresse (ULA, lien local, NAT64, documentation…), nom inverse `ip6.arpa`, MAC ↔ EUI-64.
 - **Appartenance et chevauchement** : à partir d'une liste de réseaux (un par ligne, nom facultatif, CIDR ou masque pointé, adresse seule = `/32`), indique quels réseaux contiennent une adresse et lequel l'emporte par correspondance la plus longue (comme une table de routage), signale si l'adresse est l'adresse réseau ou de diffusion, et détecte toutes les paires qui se chevauchent (inclusions et doublons) par un balayage en O(n log n), avec un rapport texte à copier.
+- **Agrégation de routes** (supernetting) : à partir de la même liste de préfixes, donne le **résumé exact** (le moins de blocs CIDR possible, couvrant exactement les mêmes adresses : union des plages puis découpage en blocs maximaux alignés), avec pour chaque bloc les préfixes qu'il regroupe et les préfixes redondants, et le **super-réseau minimal** (plus long préfixe commun), avec les adresses couvertes en trop détaillées en blocs CIDR. Listes copiables en CIDR ou en « adresse masque ».
 
 **Fonctions communes**
 

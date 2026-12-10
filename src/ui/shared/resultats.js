@@ -241,3 +241,49 @@ export function element(id, type) {
   if (!(el instanceof type)) throw new Error(`Élément #${id} introuvable ou de mauvais type.`);
   return el;
 }
+
+/**
+ * Délai avant d'annoncer les conclusions d'un outil aux lecteurs d'écran : le calcul suit chaque
+ * frappe, l'annonce attend une pause pour ne pas interrompre la saisie.
+ */
+export const DELAI_ANNONCE = 1000;
+
+/**
+ * Annonce différée des conclusions d'un outil (verdicts) : après une pause de DELAI_ANNONCE dans la
+ * frappe, et seulement si elles ont changé depuis la dernière annonce. Rien n'est annoncé au
+ * premier calcul réussi du chargement, où la page est lue en entier.
+ */
+export function annonceDifferee() {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let minuteur;
+  /** @type {string | null} dernières conclusions annoncées ; null avant le premier calcul */
+  let derniere = null;
+  return {
+    /** @param {string} message conclusions actuelles */
+    programmer(message) {
+      clearTimeout(minuteur);
+      if (derniere === null) {
+        derniere = message;
+        return;
+      }
+      minuteur = setTimeout(() => {
+        if (message === derniere) return;
+        derniere = message;
+        annoncer(message);
+      }, DELAI_ANNONCE);
+    },
+    /** Annule l'annonce en attente : une nouvelle saisie peut la rendre fausse (ex. erreur). */
+    annuler() {
+      clearTimeout(minuteur);
+    },
+    /**
+     * À appeler quand la saisie est invalide (résultat masqué) : le prochain résultat sera annoncé,
+     * même s'il est identique au précédent, et même si la page s'est ouverte sur une erreur
+     * (lien partagé invalide) : ce n'est plus le chargement.
+     */
+    invalider() {
+      clearTimeout(minuteur);
+      derniere = '';
+    },
+  };
+}

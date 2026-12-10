@@ -66,6 +66,15 @@ export const OUTILS = [
     badge: 'IPv4',
     etiquettes: ['CIDR', 'Plus long préfixe', 'Doublons'],
   },
+  {
+    chemin: 'outils/agregation.html',
+    titre: 'Agrégation de routes',
+    court: 'Agrégation',
+    description: 'Résumé de plusieurs préfixes IPv4 : blocs CIDR exacts et super-réseau minimal.',
+    icone: 'agregation',
+    badge: 'IPv4',
+    etiquettes: ['Supernet', 'Résumé', 'CIDR'],
+  },
 ];
 
 /**

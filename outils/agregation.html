@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#1f5fbf" />
+    <meta name="description" content="Agrégez des routes IPv4 : résumé CIDR exact le plus court et super-réseau minimal d’une liste de préfixes, avec les adresses couvertes en trop." />
+    <title>Agrégation de routes · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/agregation.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Agrégation de routes</h1>
+      <p class="chapeau">
+        Regroupez plusieurs préfixes IPv4 en résumés CIDR : le résumé exact, le plus court possible sans couvrir
+        une adresse de plus, et le super-réseau unique le plus petit qui les contient tous.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="reseaux">Préfixes à agréger</label>
+        <p class="aide" id="aide-reseaux">
+          Un préfixe par ligne, précédé d’un nom facultatif : <code>Agence Lyon 172.16.0.0/24</code>,
+          <code>10.8.0.0 255.255.255.0</code>. Une adresse seule vaut un <code>/32</code> ; les lignes commençant par
+          <code>#</code> sont ignorées.
+        </p>
+        <textarea id="reseaux" name="reseaux" rows="7" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-reseaux">Agence Lyon 172.16.0.0/24
+Agence Lille 172.16.1.0/24
+Agence Nantes 172.16.2.0/24
+Agence Brest 172.16.3.0/24
+Serveurs 172.16.4.0/25</textarea>
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-label="Résultat">
+        <p class="note" id="note" hidden></p>
+
+        <h2>Résumé exact</h2>
+        <p id="verdict-exact" class="verdict"></p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-agregation">
+            <caption class="visuellement-cache">Blocs du résumé exact</caption>
+            <thead>
+              <tr>
+                <th scope="col">Bloc</th>
+                <th scope="col">Masque</th>
+                <th scope="col">Plage</th>
+                <th scope="col" class="nombre">Adresses</th>
+                <th scope="col">Préfixes regroupés</th>
+              </tr>
+            </thead>
+            <tbody id="blocs-exacts"></tbody>
+          </table>
+        </div>
+        <p class="note" id="redondants" hidden></p>
+        <div class="boutons" id="exports-exact"></div>
+
+        <h2>Super-réseau minimal</h2>
+        <p id="verdict-super" class="verdict"></p>
+        <div class="tableau-defilant">
+          <table class="resultats">
+            <caption class="visuellement-cache">Super-réseau minimal</caption>
+            <tbody id="super-reseau"></tbody>
+          </table>
+        </div>
+        <div id="zone-en-trop">
+          <h3 id="titre-en-trop">Adresses couvertes en trop</h3>
+          <p class="aide" id="resume-en-trop"></p>
+          <ul class="liste-blocs mono" id="blocs-en-trop" aria-labelledby="titre-en-trop"></ul>
+          <div class="boutons" id="exports-en-trop"></div>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

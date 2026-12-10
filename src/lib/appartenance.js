@@ -287,3 +287,25 @@ export function rapportChevauchements({ paires, total }) {
   if (total > paires.length) lignes.push(`… et ${total - paires.length} autres chevauchements.`);
   return lignes.join('\n');
 }
+
+/**
+ * Note sur les lignes dont l'adresse n'était pas l'adresse réseau et qui ont été ramenées à leur bloc :
+ * les `max` premières sont citées, les autres seulement comptées. null si aucune ligne n'est concernée.
+ * @param {Reseau[]} reseaux
+ * @param {number} [max]
+ * @returns {string | null}
+ */
+export function noteNormalisation(reseaux, max = 5) {
+  const normalises = reseaux.filter((r) => r.saisie !== null);
+  if (normalises.length === 0) return null;
+  const exemples = normalises
+    .slice(0, max)
+    .map((r) => `ligne ${r.ligne} : ${formatIPv4(/** @type {number} */ (r.saisie))}/${r.prefixe} → ${cidr(r)}`);
+  const reste = normalises.length - exemples.length;
+  const plusieurs = normalises.length > 1;
+  return (
+    `${plusieurs ? 'Ces adresses ne sont pas des adresses réseau' : 'Cette adresse n’est pas une adresse réseau'} ` +
+    `et ${plusieurs ? 'ont été ramenées chacune' : 'a été ramenée'} au bloc qui la contient : ${exemples.join(' ; ')}` +
+    `${reste > 0 ? ` ; et ${reste.toLocaleString('fr-FR')} ${reste > 1 ? 'autres' : 'autre'}` : ''}.`
+  );
+}
