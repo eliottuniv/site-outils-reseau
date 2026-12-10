@@ -258,6 +258,9 @@ function boutonTheme() {
     racine.style.setProperty('--vt-y', `${top + height / 2}px`);
     document.startViewTransition(() => appliquer(theme));
   });
+  // Sans thème mémorisé, la page suit le système : s'il change (passage automatique au sombre le
+  // soir), l'état annoncé du bouton et son infobulle doivent suivre.
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', actualiser);
   actualiser();
   return bouton;
 }

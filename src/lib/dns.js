@@ -115,7 +115,9 @@ const MOTIF_ETIQUETTE = /^[a-z0-9_](?:[a-z0-9_-]*[a-z0-9_])?$/;
  * @throws {ErreurSaisie}
  */
 export function lireSaisie(texte) {
-  let reste = texte.replace(/\s+/g, '');
+  // NFKC : chiffres et ponctuation « pleine chasse » (« １.１.１.１ ») ramenés à l'ASCII, comme le fait
+  // la conversion IDNA des noms ; sans cela, une adresse IP ainsi écrite serait prise pour un nom.
+  let reste = texte.normalize('NFKC').replace(/\s+/g, '');
   if (reste === '') throw new ErreurSaisie('Saisissez un nom de domaine ou une adresse IP.');
 
   // Schéma (https://, ftp://…), puis tout ce qui suit le nom : chemin, requête, ancre.

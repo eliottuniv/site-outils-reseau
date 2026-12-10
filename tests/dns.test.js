@@ -169,6 +169,9 @@ describe('lireSaisie', () => {
       inverse: { adresse: '192.168.10.77', version: 4 },
     });
     expect(lireSaisie('http://8.8.4.4:53/').nom).toBe('4.4.8.8.in-addr.arpa');
+    // Chiffres pleine chasse (claviers japonais, chinois) : toujours une adresse IP.
+    expect(lireSaisie('１.１.１.１').nom).toBe('1.1.1.1.in-addr.arpa');
+    expect(lireSaisie('ＥＸＥＭＰＬＥ．ｆｒ').nom).toBe('exemple.fr');
     // Point final d'un nom absolu : toujours une adresse IP.
     expect(lireSaisie('1.1.1.1.')).toEqual({
       nom: '1.1.1.1.in-addr.arpa',
