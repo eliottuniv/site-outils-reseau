@@ -1,6 +1,7 @@
 import { listeBlocs, masquePointe, pourcentage, resumeExact, superReseau } from '../lib/agregation.js';
 import { cidr, designation, noteNormalisation, parseReseaux } from '../lib/appartenance.js';
 import { formatIPv4, prefixeVersMasque } from '../lib/ipv4.js';
+import { ajouterExemples } from './shared/exemples.js';
 import { creer } from './shared/layout.js';
 import { afficherLignes, annonceDifferee, boutonCopier, element, gestionSaisieMultiple } from './shared/resultats.js';
 import { partagerParURL } from './shared/url-state.js';
@@ -208,7 +209,7 @@ element('exports-en-trop', HTMLDivElement).replaceChildren(
   ),
 );
 
-partagerParURL([['reseaux', champReseaux]]);
+const { synchroniser } = partagerParURL([['reseaux', champReseaux]]);
 const resultat = element('resultat', HTMLElement);
 const recalculer = () => {
   annonce.annuler();
@@ -217,5 +218,20 @@ const recalculer = () => {
   if (resultat.hidden) annonce.invalider();
 };
 champReseaux.addEventListener('input', recalculer);
+ajouterExemples(
+  element('formulaire', HTMLFormElement),
+  [
+    {
+      libelle: 'Quatre /24 contigus',
+      valeurs: [[champReseaux, '172.16.0.0/24\n172.16.1.0/24\n172.16.2.0/24\n172.16.3.0/24']],
+    },
+    { libelle: 'Préfixes non alignés', valeurs: [[champReseaux, '10.0.1.0/24\n10.0.2.0/24']] },
+    {
+      libelle: 'Avec redondances',
+      valeurs: [[champReseaux, '192.168.0.0/24\n192.168.1.0/24\n192.168.1.128/25\n192.168.2.0/23']],
+    },
+  ],
+  synchroniser,
+);
 element('formulaire', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
 recalculer();

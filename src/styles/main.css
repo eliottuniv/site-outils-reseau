@@ -1341,6 +1341,206 @@ figcaption {
   min-width: 16rem;
 }
 
+/* ---------- Exemples pré-remplis --------------------------------------------------------- */
+
+.exemples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 1.1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px dashed var(--bordure);
+}
+
+.exemples-titre {
+  margin-right: 0.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+
+.exemples .exemple {
+  padding: 0.3rem 0.8rem;
+  font-size: 0.85rem;
+  color: var(--accent);
+  background: var(--accent-doux);
+  border-color: transparent;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.exemples .exemple:hover {
+  background: var(--accent-doux);
+  border-color: var(--accent);
+}
+
+/* ---------- Guide pédagogique et FAQ ----------------------------------------------------- */
+
+.guide {
+  margin-top: 4rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.guide > h2 {
+  margin-top: 0;
+  font-size: 1.45rem;
+}
+
+.guide p,
+.guide li {
+  max-width: 75ch;
+  line-height: 1.65;
+}
+
+.guide-grille {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
+.guide-carte {
+  padding: 1.1rem 1.3rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-1);
+}
+
+.guide-carte h3 {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+.guide-carte p {
+  margin: 0.5rem 0;
+}
+
+.formule {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  font-family: var(--police-mono);
+  font-size: 0.85rem;
+  font-variant-ligatures: none;
+  line-height: 1.6;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
+
+/* Étapes numérotées dans une pastille, reliées par un trait vertical. */
+.etapes {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+}
+
+.etapes li {
+  position: relative;
+  padding: 0 0 1rem 2.6rem;
+  counter-increment: etape;
+}
+
+.etapes li::before {
+  content: counter(etape);
+  position: absolute;
+  top: 0.1rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-texte);
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+.etapes li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 2rem;
+  bottom: 0.1rem;
+  left: calc(0.85rem - 1px);
+  width: 2px;
+  background: var(--bordure-forte);
+}
+
+.faq {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.faq-question {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  transition: border-color var(--duree);
+}
+
+.faq-question[open],
+.faq-question:hover {
+  border-color: var(--bordure-forte);
+}
+
+.faq-question summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--rayon);
+}
+
+.faq-question summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron dessiné par deux bordures, tourné à l'ouverture. */
+.faq-question summary::after {
+  content: "";
+  flex-shrink: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin-top: -0.25rem;
+  border-right: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(45deg);
+  transition: transform var(--duree) var(--courbe);
+}
+
+.faq-question[open] summary::after {
+  margin-top: 0.25rem;
+  transform: rotate(-135deg);
+}
+
+.faq-reponse {
+  padding: 0 1.1rem 0.9rem;
+}
+
+.faq-reponse p {
+  margin: 0;
+}
+
+.faq-question[open] .faq-reponse {
+  animation: apparaitre-reponse 0.25s var(--courbe);
+}
+
+@keyframes apparaitre-reponse {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
 /* ---------- Animations ------------------------------------------------------------------- */
 
 @keyframes apparaitre {

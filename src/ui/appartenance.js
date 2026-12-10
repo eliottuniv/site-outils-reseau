@@ -9,6 +9,7 @@ import {
   roleAdresse,
 } from '../lib/appartenance.js';
 import { formatIPv4 } from '../lib/ipv4.js';
+import { ajouterExemples } from './shared/exemples.js';
 import { creer } from './shared/layout.js';
 import { annonceDifferee, boutonCopier, element, gestionSaisieMultiple } from './shared/resultats.js';
 import { partagerParURL } from './shared/url-state.js';
@@ -18,6 +19,7 @@ import { partagerParURL } from './shared/url-state.js';
 
 const champReseaux = element('reseaux', HTMLTextAreaElement);
 const champAdresse = element('adresse', HTMLInputElement);
+const formulaireHTML = element('formulaire', HTMLFormElement);
 const note = element('note', HTMLParagraphElement);
 const verdict = element('verdict', HTMLParagraphElement);
 const zoneContenants = element('zone-contenants', HTMLDivElement);
@@ -176,7 +178,7 @@ element('exports', HTMLDivElement).replaceChildren(
   ),
 );
 
-partagerParURL([
+const { synchroniser } = partagerParURL([
   ['reseaux', champReseaux],
   ['ip', champAdresse],
 ]);
@@ -190,5 +192,32 @@ const recalculer = () => {
 };
 champReseaux.addEventListener('input', recalculer);
 champAdresse.addEventListener('input', recalculer);
-element('formulaire', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
+ajouterExemples(
+  formulaireHTML,
+  [
+    {
+      libelle: 'Plus long préfixe',
+      valeurs: [
+        [champReseaux, 'Défaut 0.0.0.0/0\nOpérateur 10.0.0.0/8\nSite 10.1.0.0/16\nVLAN 10.1.5.0/24'],
+        [champAdresse, '10.1.5.42'],
+      ],
+    },
+    {
+      libelle: 'Doublons et inclusions',
+      valeurs: [
+        [champReseaux, 'VPN A 172.16.0.0/16\nVPN B 172.16.0.0 255.255.0.0\nBureau 172.16.8.0/22\nDMZ 192.168.50.0/24'],
+        [champAdresse, '172.16.9.1'],
+      ],
+    },
+    {
+      libelle: 'Aucun chevauchement',
+      valeurs: [
+        [champReseaux, 'Paris 10.1.0.0/16\nLyon 10.2.0.0/16\nLille 10.3.0.0/16'],
+        [champAdresse, '10.4.0.1'],
+      ],
+    },
+  ],
+  synchroniser,
+);
+formulaireHTML.addEventListener('submit', (e) => e.preventDefault());
 recalculer();

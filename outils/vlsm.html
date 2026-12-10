@@ -7,8 +7,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" content="#1f5fbf" />
-    <meta name="description" content="Calculateur VLSM : découpez un réseau IPv4 en sous-réseaux de tailles variables, avec export CSV et Markdown." />
-    <title>Découpage VLSM · Outils réseau</title>
+    <meta name="description" content="Découpez un réseau IPv4 en sous-réseaux de tailles variables (VLSM) : masques, plages, diffusion, espace libre, export CSV et Markdown. Méthode et exemple." />
+    <title>Calculateur VLSM : découpage en sous-réseaux · Outils réseau</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
@@ -85,6 +85,92 @@ Liaison routeurs 2</textarea>
 
         <h2>Exporter</h2>
         <div class="boutons" id="exports"></div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre le découpage VLSM</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Le principe</h3>
+            <p>
+              VLSM (<em>Variable Length Subnet Mask</em>) consiste à découper un réseau en sous-réseaux de tailles
+              différentes, chacun ajusté à son besoin : un /25 pour 100 postes, un /30 pour une liaison entre
+              deux routeurs.
+            </p>
+            <p>
+              Avec un masque unique pour tous (FLSM), chaque sous-réseau aurait la taille du plus grand : la
+              liaison de 2 routeurs gaspillerait alors une centaine d’adresses.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>La méthode</h3>
+            <p>Pour chaque besoin de <em>h</em> hôtes, on cherche le plus petit bloc qui convient :</p>
+            <pre class="formule">taille = plus petite puissance de 2 ≥ h + 2
+préfixe = 32 − log2(taille)</pre>
+            <p>
+              On trie ensuite les besoins du plus grand au plus petit et on place les blocs les uns après les
+              autres, à partir du début du réseau.
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : 192.168.1.0/24</h3>
+        <p>Quatre besoins : 100, 50 et 20 hôtes, plus une liaison de 2 routeurs.</p>
+        <ol class="etapes">
+          <li>
+            <strong>100 hôtes.</strong> 102 adresses nécessaires, donc un bloc de 128 (/25) :
+            <code>192.168.1.0/25</code>, hôtes .1 à .126.
+          </li>
+          <li>
+            <strong>50 hôtes.</strong> Bloc de 64 (/26), placé juste après : <code>192.168.1.128/26</code>, hôtes
+            .129 à .190.
+          </li>
+          <li>
+            <strong>20 hôtes.</strong> Bloc de 32 (/27) : <code>192.168.1.192/27</code>, hôtes .193 à .222.
+          </li>
+          <li>
+            <strong>2 hôtes.</strong> Bloc de 4 (/30) : <code>192.168.1.224/30</code>, hôtes .225 et .226.
+          </li>
+          <li>
+            <strong>Reste.</strong> 228 adresses sur 256 sont allouées ; l’espace libre se décompose en
+            <code>192.168.1.228/30</code>, <code>192.168.1.232/29</code> et <code>192.168.1.240/28</code>.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Pourquoi trier les besoins du plus grand au plus petit ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Un bloc de taille 2^k doit commencer sur un multiple de 2^k. En plaçant d’abord les plus grands
+                blocs, chaque bloc suivant tombe naturellement sur une frontière alignée : aucun trou n’apparaît.
+                Dans l’ordre inverse, un /30 placé en premier obligerait le /25 suivant à sauter jusqu’à .128.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Faut-il compter la passerelle dans le nombre d’hôtes ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Oui : l’interface du routeur occupe une adresse du sous-réseau, comme les imprimantes, bornes Wi-Fi
+                et équipements de supervision. Indiquez aussi le besoin futur plutôt que l’actuel : agrandir un
+                sous-réseau plus tard oblige souvent à renuméroter.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quand utiliser un /31 plutôt qu’un /30 ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Sur une liaison point à point entre deux routeurs, la RFC 3021 permet un /31 : 2 adresses, toutes
+                deux utilisables, sans adresse réseau ni de diffusion. On économise ainsi la moitié des adresses
+                par rapport à un /30, à condition que les deux équipements le prennent en charge. Dans cet outil,
+                cochez l’option « Utiliser des /31 » pour l’activer.
+              </p>
+            </div>
+          </details>
+        </div>
       </section>
     </main>
     <footer id="pied"></footer>

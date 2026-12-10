@@ -362,7 +362,8 @@ describe('propriétés sur des listes générées', () => {
         }
       }
     }
-  });
+    // Jusqu'à 65 536 adresses énumérées par essai : environ 7 s sur une machine lente (5 s par défaut).
+  }, 30_000);
 });
 
 describe('masquePointe et listeBlocs', () => {

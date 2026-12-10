@@ -7,8 +7,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" content="#1f5fbf" />
-    <meta name="description" content="Convertisseur réseau : décimal, binaire et hexadécimal ; masque ↔ préfixe CIDR ; adresse IPv4 en entier." />
-    <title>Convertisseur · Outils réseau</title>
+    <meta name="description" content="Convertissez décimal, binaire et hexadécimal, un masque en préfixe CIDR (et l’inverse) et une adresse IPv4 en entier. Méthode de conversion expliquée." />
+    <title>Convertisseur binaire, hexadécimal et masque CIDR · Outils réseau</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
@@ -68,6 +68,85 @@
             <caption class="visuellement-cache">Écritures de l’adresse</caption>
             <tbody id="lignes-adresse"></tbody>
           </table>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre les conversions</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Le principe</h3>
+            <p>
+              Un même nombre s’écrit dans plusieurs bases. En binaire (base 2), chaque chiffre vaut une puissance
+              de 2 ; en hexadécimal (base 16), on compte de 0 à 9 puis de A à F.
+            </p>
+            <p>
+              Un chiffre hexadécimal représente exactement 4 bits, et un octet (8 bits) s’écrit avec 2 chiffres
+              hexadécimaux, de <code>00</code> à <code>FF</code>. C’est pourquoi le réseau mêle ces trois
+              écritures : décimal pour l’IPv4, binaire pour les masques, hexadécimal pour l’IPv6 et les MAC.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>La méthode</h3>
+            <p>Pour un octet, on décompose en puissances de 2, du plus grand au plus petit :</p>
+            <pre class="formule">poids : 128 64 32 16 8 4 2 1
+192   =   1  1  0  0 0 0 0 0</pre>
+            <p>Une adresse IPv4 <code>a.b.c.d</code> correspond à l’entier :</p>
+            <pre class="formule">a × 2^24 + b × 2^16 + c × 2^8 + d</pre>
+            <p>Un préfixe <code>/n</code> s’obtient en comptant les bits à 1 du masque.</p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : 192.168.1.10</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Premier octet.</strong> 192 = 128 + 64, soit <code>11000000</code> en binaire. Coupé en deux
+            groupes de 4 bits, <code>1100</code> = C et <code>0000</code> = 0 : <code>C0</code> en hexadécimal.
+          </li>
+          <li>
+            <strong>Autres octets.</strong> 168 = <code>A8</code>, 1 = <code>01</code>, 10 = <code>0A</code> :
+            l’adresse vaut <code>0xC0A8010A</code>.
+          </li>
+          <li>
+            <strong>Entier.</strong> 192 × 16 777 216 + 168 × 65 536 + 1 × 256 + 10 = <code>3232235786</code>.
+          </li>
+          <li>
+            <strong>Masque.</strong> <code>/26</code> = 8 + 8 + 8 + 2 bits à 1 ; le dernier octet vaut
+            <code>11000000</code> = 192, d’où <code>255.255.255.192</code>.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Quelles valeurs un octet de masque peut-il prendre ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Les bits à 1 d’un masque sont contigus, à gauche. Un octet de masque ne peut donc valoir que 0, 128,
+                192, 224, 240, 248, 252, 254 ou 255. Un masque comme <code>255.0.255.0</code> n’est pas valide.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>À quoi sert l’hexadécimal en réseau ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Il condense le binaire : 4 bits par chiffre. On le retrouve dans les adresses IPv6 (8 groupes de
+                4 chiffres), les adresses MAC (6 octets), les captures de paquets et les champs d’en-tête comme
+                l’EtherType (<code>0x0800</code> pour IPv4).
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Pourquoi convertir une adresse IPv4 en entier ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Sous forme d’entier, une plage d’adresses devient un simple intervalle : on compare, trie ou stocke
+                les adresses en base de données très facilement. Attention aux entiers signés de 32 bits : les
+                adresses à partir de <code>128.0.0.0</code> dépassent 2 147 483 647 et deviennent négatives.
+              </p>
+            </div>
+          </details>
         </div>
       </section>
     </main>

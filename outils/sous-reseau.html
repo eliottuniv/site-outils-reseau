@@ -7,8 +7,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" content="#1f5fbf" />
-    <meta name="description" content="Calculateur de sous-réseau IPv4 : adresse réseau, diffusion, plage d’hôtes, masque inversé, type d’adresse et représentation binaire." />
-    <title>Calculateur de sous-réseau IPv4 · Outils réseau</title>
+    <meta name="description" content="Calculez l’adresse réseau, la diffusion, la plage d’hôtes, le masque, le wildcard et le binaire d’une adresse IPv4 en notation CIDR. Méthode, exemple et FAQ." />
+    <title>Calculateur de sous-réseau IPv4 et CIDR · Outils réseau</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
@@ -47,6 +47,93 @@
             <span class="pastille hote" aria-hidden="true"></span> partie hôte
           </figcaption>
         </figure>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre le calcul de sous-réseau</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Le principe</h3>
+            <p>
+              Une adresse IPv4 est un nombre de 32 bits, écrit en quatre octets décimaux. Le préfixe CIDR
+              <code>/n</code> indique que les <em>n</em> premiers bits identifient le réseau ; les
+              <em>32 − n</em> bits restants numérotent les machines (la partie hôte).
+            </p>
+            <p>
+              Toutes les adresses qui partagent la même partie réseau forment un sous-réseau. La première, dont
+              la partie hôte ne contient que des 0, est l’adresse réseau ; la dernière, qui n’en contient que des
+              1, est l’adresse de diffusion (broadcast).
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>La méthode</h3>
+            <p>Le masque contient <em>n</em> bits à 1 puis <em>32 − n</em> bits à 0. On en déduit :</p>
+            <pre class="formule">réseau    = adresse ET masque
+wildcard  = NON masque
+diffusion = réseau OU wildcard
+adresses  = 2^(32 − n)
+hôtes     = 2^(32 − n) − 2</pre>
+            <p>Le calcul se fait octet par octet : seul l’octet où le masque n’est ni 255 ni 0 demande du binaire.</p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : 192.168.10.77/26</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Masque.</strong> 26 bits à 1 : trois octets pleins (24 bits) et 2 bits dans le dernier, soit
+            <code>11000000</code> = 192. Le masque est <code>255.255.255.192</code>.
+          </li>
+          <li>
+            <strong>Adresse réseau.</strong> Dans le dernier octet, 77 = <code>01001101</code>.
+            <code>01001101</code> ET <code>11000000</code> = <code>01000000</code> = 64 : le réseau est
+            <code>192.168.10.64/26</code>.
+          </li>
+          <li>
+            <strong>Diffusion.</strong> Le wildcard vaut <code>0.0.0.63</code> ; 64 + 63 = 127, d’où
+            <code>192.168.10.127</code>.
+          </li>
+          <li>
+            <strong>Hôtes.</strong> 2^6 = 64 adresses, dont 62 utilisables, de <code>192.168.10.65</code> à
+            <code>192.168.10.126</code>.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Pourquoi retire-t-on 2 adresses au nombre d’hôtes ?</summary>
+            <div class="faq-reponse">
+              <p>
+                La première adresse du bloc désigne le réseau lui-même et la dernière sert à la diffusion : aucune
+                des deux ne peut être attribuée à une machine. Un /24 compte donc 256 adresses et 254 hôtes. Deux
+                exceptions : un /31 offre 2 hôtes sur une liaison point à point (RFC 3021) et un /32 désigne un
+                hôte unique.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quelle différence entre le masque et le masque inversé (wildcard) ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le wildcard est le complément du masque : chaque octet vaut 255 moins l’octet du masque, donc
+                <code>0.0.0.63</code> pour <code>255.255.255.192</code>. Les bits à 0 doivent correspondre, les bits
+                à 1 sont libres. On l’utilise dans les listes de contrôle d’accès (ACL) et la commande
+                <code>network</code> d’OSPF sur les routeurs Cisco.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Qu’est-ce qu’une adresse IPv4 privée ?</summary>
+            <div class="faq-reponse">
+              <p>
+                La RFC 1918 réserve trois plages aux réseaux internes : <code>10.0.0.0/8</code>,
+                <code>172.16.0.0/12</code> et <code>192.168.0.0/16</code>. Elles ne sont pas routées sur Internet :
+                une box ou un pare-feu les traduit (NAT) vers une adresse publique. La plage
+                <code>100.64.0.0/10</code> (RFC 6598) joue le même rôle chez les opérateurs (CGNAT).
+              </p>
+            </div>
+          </details>
+        </div>
       </section>
     </main>
     <footer id="pied"></footer>

@@ -1,5 +1,6 @@
 import { convertirAdresse, convertirMasque, parseNombre, versToutesBases } from '../lib/conversion.js';
 import { ErreurSaisie } from '../lib/ipv4.js';
+import { ajouterExemples } from './shared/exemples.js';
 import { afficherLignes, element, gestionSaisie } from './shared/resultats.js';
 import { partagerParURL } from './shared/url-state.js';
 
@@ -19,9 +20,12 @@ const champMasque = element('masque', HTMLInputElement);
 const champAdresse = element('adresse', HTMLInputElement);
 
 // Partage par URL : un seul des trois champs de base est écrit, celui que l'utilisateur a modifié.
-const { restaures } = partagerParURL([...Object.entries(champsBases), ['masque', champMasque], ['ip', champAdresse]], {
-  groupes: [['dec', 'bin', 'hex']],
-});
+const { restaures, synchroniser } = partagerParURL(
+  [...Object.entries(champsBases), ['masque', champMasque], ['ip', champAdresse]],
+  {
+    groupes: [['dec', 'bin', 'hex']],
+  },
+);
 
 /** @param {Base} source le champ que l'utilisateur vient de modifier */
 function synchroniserBases(source) {
@@ -50,6 +54,15 @@ for (const [base, champ] of Object.entries(champsBases)) {
   champ.addEventListener('input', () => synchroniserBases(/** @type {Base} */ (base)));
 }
 synchroniserBases(/** @type {Base[]} */ (['bin', 'hex']).find((b) => restaures.has(b)) ?? 'dec');
+ajouterExemples(
+  element('formulaire-bases', HTMLFormElement),
+  [
+    { libelle: 'Octet plein 255', valeurs: [[champsBases.dec, '255']] },
+    { libelle: 'Binaire 11000000', valeurs: [[champsBases.bin, '11000000']] },
+    { libelle: 'Hexadécimal C0A8', valeurs: [[champsBases.hex, 'C0A8']] },
+  ],
+  synchroniser,
+);
 
 // --- Masque ↔ préfixe -------------------------------------------------------------------------
 
@@ -71,6 +84,14 @@ function calculerMasque() {
 }
 
 champMasque.addEventListener('input', () => executerMasque(calculerMasque));
+ajouterExemples(
+  element('formulaire-masque', HTMLFormElement),
+  [
+    { libelle: 'Masque 255.255.240.0', valeurs: [[champMasque, '255.255.240.0']] },
+    { libelle: 'Préfixe /30', valeurs: [[champMasque, '/30']] },
+  ],
+  synchroniser,
+);
 executerMasque(calculerMasque);
 
 // --- Adresse IPv4 en nombre -------------------------------------------------------------------
@@ -91,6 +112,14 @@ function calculerAdresse() {
 }
 
 champAdresse.addEventListener('input', () => executerAdresse(calculerAdresse));
+ajouterExemples(
+  element('formulaire-adresse', HTMLFormElement),
+  [
+    { libelle: '10.0.0.1', valeurs: [[champAdresse, '10.0.0.1']] },
+    { libelle: 'Diffusion 255.255.255.255', valeurs: [[champAdresse, '255.255.255.255']] },
+  ],
+  synchroniser,
+);
 executerAdresse(calculerAdresse);
 
 // Aucun formulaire n'est envoyé : la touche Entrée ne doit pas recharger la page.

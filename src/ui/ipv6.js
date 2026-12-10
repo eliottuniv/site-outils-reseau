@@ -13,6 +13,7 @@ import {
   parseMac,
   typeIPv6,
 } from '../lib/ipv6.js';
+import { ajouterExemples } from './shared/exemples.js';
 import { afficherLignes, element, gestionSaisie, gestionSaisieMultiple } from './shared/resultats.js';
 import { partagerParURL } from './shared/url-state.js';
 
@@ -24,7 +25,7 @@ const puissance = (/** @type {bigint} */ n, /** @type {number} */ exposant) =>
 
 const champAdresse = element('adresse', HTMLInputElement);
 const noteAdresse = element('note-adresse', HTMLParagraphElement);
-partagerParURL([
+const { synchroniser } = partagerParURL([
   ['ip', element('adresse', HTMLInputElement)],
   ['mac', element('mac', HTMLInputElement)],
   ['prefixe', element('prefixe-eui64', HTMLInputElement)],
@@ -67,6 +68,15 @@ function calculerAdresse() {
 }
 
 champAdresse.addEventListener('input', () => executerAdresse(calculerAdresse));
+ajouterExemples(
+  element('formulaire-adresse', HTMLFormElement),
+  [
+    { libelle: 'Forme étendue', valeurs: [[champAdresse, '2001:0db8:0000:0000:0008:0800:200c:417a/64']] },
+    { libelle: 'Lien local', valeurs: [[champAdresse, 'fe80::1ff:fe23:4567:890a']] },
+    { libelle: 'ULA en /48', valeurs: [[champAdresse, 'fd12:3456:789a::/48']] },
+  ],
+  synchroniser,
+);
 element('formulaire-adresse', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
 executerAdresse(calculerAdresse);
 
@@ -101,5 +111,25 @@ function calculerEUI64() {
 const recalculerEUI = () => formulaireEUI.executer(calculerEUI64);
 champMac.addEventListener('input', recalculerEUI);
 champPrefixe.addEventListener('input', recalculerEUI);
+ajouterExemples(
+  element('formulaire-eui64', HTMLFormElement),
+  [
+    {
+      libelle: 'Notation Cisco',
+      valeurs: [
+        [champMac, '001a.2b3c.4d5e'],
+        [champPrefixe, '2001:db8:cafe:1::/64'],
+      ],
+    },
+    {
+      libelle: 'Sans préfixe',
+      valeurs: [
+        [champMac, '52-54-00-12-34-56'],
+        [champPrefixe, ''],
+      ],
+    },
+  ],
+  synchroniser,
+);
 element('formulaire-eui64', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
 recalculerEUI();

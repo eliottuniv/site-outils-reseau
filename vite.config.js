@@ -1,6 +1,10 @@
 import { resolve } from 'node:path';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { referencement } from './scripts/seo.js';
+
+/** Adresse publique du site : URL canoniques, Open Graph, sitemap.xml et robots.txt. */
+const SITE = 'https://eliottuniv.github.io/site-outils-reseau/';
 
 /** Une entrée par page HTML : ajouter ici chaque nouvel outil. */
 const pages = {
@@ -25,9 +29,10 @@ const raccourcis = {
 };
 
 export default defineConfig({
-  // Le site est publié sur https://<utilisateur>.github.io/site-outils-reseau/
-  base: '/site-outils-reseau/',
+  // Le site est publié sur https://eliottuniv.github.io/site-outils-reseau/
+  base: new URL(SITE).pathname,
   plugins: [
+    referencement({ site: SITE, nomSite: 'Outils réseau', pages: Object.values(pages) }),
     VitePWA({
       // Le service worker est enregistré par src/ui/shared/layout.js, commun à toutes les pages.
       injectRegister: false,

@@ -6,6 +6,7 @@ import {
   parseAdresseEtMasque,
   typeAdresse,
 } from '../lib/ipv4.js';
+import { ajouterExemples } from './shared/exemples.js';
 import { creer } from './shared/layout.js';
 import { afficherLignes, element, gestionSaisie } from './shared/resultats.js';
 import { partagerParURL } from './shared/url-state.js';
@@ -86,7 +87,16 @@ function ligneBinaire(libelle, valeur, prefixe) {
   return ligne;
 }
 
-partagerParURL([['ip', champ]]);
+const { synchroniser } = partagerParURL([['ip', champ]]);
+ajouterExemples(
+  element('formulaire', HTMLFormElement),
+  [
+    { libelle: 'LAN en /26', valeurs: [[champ, '192.168.10.77/26']] },
+    { libelle: 'Masque pointé /20', valeurs: [[champ, '172.16.45.200 255.255.240.0']] },
+    { libelle: 'Liaison /31', valeurs: [[champ, '10.0.0.0/31']] },
+  ],
+  synchroniser,
+);
 champ.addEventListener('input', () => executer(calculer));
 element('formulaire', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
 executer(calculer);

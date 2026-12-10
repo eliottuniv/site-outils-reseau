@@ -7,8 +7,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" content="#1f5fbf" />
-    <meta name="description" content="Vérifiez si une adresse IPv4 appartient à un réseau CIDR et détectez les sous-réseaux qui se chevauchent dans un plan d’adressage." />
-    <title>Appartenance et chevauchement · Outils réseau</title>
+    <meta name="description" content="Testez si une adresse IPv4 appartient à un réseau CIDR, trouvez la correspondance la plus longue et détectez les réseaux qui se chevauchent dans une liste." />
+    <title>Vérifier si une IP appartient à un réseau CIDR · Outils réseau</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
@@ -81,6 +81,88 @@ Labo 10.0.20.128/25</textarea>
           </table>
         </div>
         <div class="boutons" id="exports"></div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre l’appartenance et les chevauchements</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Le principe</h3>
+            <p>
+              Une adresse appartient au réseau <code>R/n</code> si ses <em>n</em> premiers bits sont identiques à
+              ceux de <em>R</em>. Deux réseaux se chevauchent s’ils ont au moins une adresse en commun.
+            </p>
+            <p>
+              Avec des blocs CIDR, un chevauchement partiel est impossible : soit les deux blocs sont disjoints,
+              soit le plus petit est entièrement inclus dans le plus grand.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>La méthode</h3>
+            <pre class="formule">IP ∈ R/n  ⇔  (IP ET masque/n) = R
+A/a ⊇ B/b  ⇔  a ≤ b et (B ET masque/a) = A</pre>
+            <p>
+              Si plusieurs réseaux contiennent l’adresse, un routeur retient celui dont le préfixe est le plus
+              long, donc le plus précis : c’est la correspondance la plus longue (<em>longest prefix match</em>).
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : l’adresse 10.0.20.130</h3>
+        <p>
+          La liste contient <code>10.0.0.0/16</code>, <code>10.0.20.0/24</code>, <code>10.0.20.128/25</code>,
+          <code>10.8.0.0/24</code> et <code>192.168.10.0/24</code>.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Appartenance.</strong> 10.0.20.130 commence par 10.0 : il est dans le /16. Ses trois premiers
+            octets sont 10.0.20 : il est dans le /24. Son dernier octet, 130, est entre 128 et 255 : il est dans le
+            /25.
+          </li>
+          <li>
+            <strong>Correspondance la plus longue.</strong> Des trois réseaux, le <code>/25</code> est le plus
+            précis : c’est lui qu’un routeur utiliserait.
+          </li>
+          <li>
+            <strong>Chevauchements.</strong> Le /16 contient le /24 et le /25, et le /24 contient le /25 : trois
+            paires. <code>10.8.0.0/24</code> et <code>192.168.10.0/24</code> ne chevauchent rien.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Pourquoi un chevauchement de réseaux pose-t-il problème ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Deux sites reliés par un VPN avec le même plan d’adressage ne peuvent pas se joindre sans NAT ; un
+                cloud refuse d’interconnecter deux réseaux virtuels qui se chevauchent ; une route trop large peut
+                capter le trafic d’un autre site. Un chevauchement peut aussi être voulu, comme une route plus
+                précise à l’intérieur d’un résumé.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Qu’est-ce que la correspondance la plus longue ?</summary>
+            <div class="faq-reponse">
+              <p>
+                C’est la règle de choix d’une table de routage : parmi les routes qui contiennent la destination,
+                celle au préfixe le plus long l’emporte. La route par défaut <code>0.0.0.0/0</code> contient toutes
+                les adresses, mais elle n’est utilisée qu’en dernier recours.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Une adresse saisie sans masque est-elle acceptée ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Oui, dans la liste elle vaut un <code>/32</code> : un bloc d’une seule adresse. Une adresse qui n’est
+                pas l’adresse réseau de son bloc, comme <code>10.0.20.5/24</code>, est ramenée à
+                <code>10.0.20.0/24</code> et l’outil le signale.
+              </p>
+            </div>
+          </details>
+        </div>
       </section>
     </main>
     <footer id="pied"></footer>

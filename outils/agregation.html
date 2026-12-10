@@ -7,8 +7,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" content="#1f5fbf" />
-    <meta name="description" content="Agrégez des routes IPv4 : résumé CIDR exact le plus court et super-réseau minimal d’une liste de préfixes, avec les adresses couvertes en trop." />
-    <title>Agrégation de routes · Outils réseau</title>
+    <meta name="description" content="Résumez plusieurs préfixes IPv4 : agrégation CIDR exacte et super-réseau minimal, avec les adresses couvertes en trop. Méthode, exemple et FAQ." />
+    <title>Agrégation de routes et calcul de supernet · Outils réseau</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
@@ -27,7 +27,7 @@
         <label for="reseaux">Préfixes à agréger</label>
         <p class="aide" id="aide-reseaux">
           Un préfixe par ligne, précédé d’un nom facultatif : <code>Agence Lyon 172.16.0.0/24</code>,
-          <code>10.8.0.0 255.255.255.0</code>. Une adresse seule vaut un <code>/32</code> ; les lignes commençant par
+          <code>10.8.0.0 255.255.255.0</code>. Une adresse seule vaut un <code>/32</code> ; les lignes commençant par
           <code>#</code> sont ignorées.
         </p>
         <textarea id="reseaux" name="reseaux" rows="7" autocomplete="off" spellcheck="false"
@@ -75,6 +75,94 @@ Serveurs 172.16.4.0/25</textarea>
           <p class="aide" id="resume-en-trop"></p>
           <ul class="liste-blocs mono" id="blocs-en-trop" aria-labelledby="titre-en-trop"></ul>
           <div class="boutons" id="exports-en-trop"></div>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre l’agrégation de routes</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Le principe</h3>
+            <p>
+              Agréger des routes (ou les résumer, <em>supernetting</em>) consiste à annoncer un seul préfixe à la
+              place de plusieurs. Les tables de routage sont plus petites et une panne dans un sous-réseau ne se
+              propage pas à tout le réseau.
+            </p>
+            <p>
+              Le <strong>résumé exact</strong> couvre exactement les mêmes adresses ; le
+              <strong>super-réseau</strong> les réunit en un seul bloc, quitte à en couvrir d’autres.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>La méthode</h3>
+            <p>Deux blocs de même taille fusionnent s’ils sont voisins et que le premier est aligné :</p>
+            <pre class="formule">A/n + (A + 2^(32 − n))/n = A/(n − 1)
+si A est un multiple de 2^(33 − n)</pre>
+            <p>
+              Le super-réseau minimal s’obtient en comptant les bits de tête communs à la première et à la
+              dernière adresse : ce nombre est son préfixe.
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : cinq agences en 172.16.0.0</h3>
+        <p>
+          Préfixes : <code>172.16.0.0/24</code>, <code>172.16.1.0/24</code>, <code>172.16.2.0/24</code>,
+          <code>172.16.3.0/24</code> et <code>172.16.4.0/25</code>.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Fusions.</strong> .0/24 et .1/24 donnent <code>172.16.0.0/23</code> ; .2/24 et .3/24 donnent
+            <code>172.16.2.0/23</code> ; les deux /23 donnent <code>172.16.0.0/22</code>.
+          </li>
+          <li>
+            <strong>Résumé exact.</strong> Le /25 suit immédiatement le /22, mais leur réunion (1 152 adresses)
+            n’est pas un bloc CIDR : le résumé exact compte deux blocs, <code>172.16.0.0/22</code> et <code>172.16.4.0/25</code>.
+          </li>
+          <li>
+            <strong>Super-réseau.</strong> Le troisième octet va de 0 (<code>00000000</code>) à 4
+            (<code>00000100</code>) : ses 5 premiers bits sont communs. 16 + 5 = 21, d’où
+            <code>172.16.0.0/21</code>.
+          </li>
+          <li>
+            <strong>Coût.</strong> Le /21 compte 2 048 adresses pour 1 152 utiles : 896 adresses (43,75 %) sont
+            couvertes en trop.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Pourquoi 10.0.1.0/24 et 10.0.2.0/24 ne forment-ils pas un /23 ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Un /23 commence toujours sur un troisième octet pair : <code>10.0.0.0/23</code> couvre .0 et .1,
+                <code>10.0.2.0/23</code> couvre .2 et .3. Les blocs .1 et .2 sont voisins mais pas alignés : le
+                plus petit bloc qui les contient est <code>10.0.0.0/22</code>, avec 512 adresses en trop.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Faut-il annoncer le résumé exact ou le super-réseau ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le résumé exact ne couvre aucune adresse de plus, mais peut compter plusieurs routes. Le
+                super-réseau n’en compte qu’une, mais attire aussi le trafic destiné aux adresses en trop. Si ces
+                adresses sont utilisées ailleurs, le trafic part dans la mauvaise direction ; sinon, une route
+                vers <code>Null0</code> évite les boucles.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Où configure-t-on un résumé de routes ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Sur le routeur en bordure de la zone à résumer. Sur un routeur Cisco : <code>area 1 range</code>
+                sur un routeur de bordure OSPF, <code>ip summary-address eigrp</code> sur une interface EIGRP,
+                <code>aggregate-address</code> en BGP. Une route statique vers le résumé fonctionne aussi.
+              </p>
+            </div>
+          </details>
         </div>
       </section>
     </main>

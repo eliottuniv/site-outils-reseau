@@ -7,8 +7,8 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" content="#1f5fbf" />
-    <meta name="description" content="Calculateur IPv6 : forme compressée (RFC 5952) et étendue, préfixe, plage, type d’adresse, ip6.arpa, MAC ↔ EUI-64." />
-    <title>Calculateur IPv6 · Outils réseau</title>
+    <meta name="description" content="Compressez ou développez une adresse IPv6 (RFC 5952), calculez le préfixe, la plage et le type d’adresse, et dérivez l’EUI-64 d’une adresse MAC." />
+    <title>Calculateur IPv6 : compression, préfixe, EUI-64 · Outils réseau</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
     </script>
@@ -66,6 +66,88 @@
             <caption class="visuellement-cache">Adresses dérivées de la MAC</caption>
             <tbody id="lignes-eui64"></tbody>
           </table>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre l’adressage IPv6</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Le principe</h3>
+            <p>
+              Une adresse IPv6 compte 128 bits, écrits en 8 groupes de 4 chiffres hexadécimaux séparés par
+              <code>:</code>. Comme en IPv4, le préfixe <code>/n</code> désigne la partie réseau.
+            </p>
+            <p>
+              Un réseau local utilise presque toujours un <code>/64</code> : les 64 premiers bits identifient le
+              sous-réseau, les 64 derniers l’interface, que l’équipement peut générer lui-même (SLAAC).
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>La méthode</h3>
+            <p>La forme compressée (RFC 5952) applique trois règles :</p>
+            <pre class="formule">1. zéros de tête retirés : 0db8 → db8
+2. plus longue suite de groupes nuls → ::
+3. chiffres en minuscules</pre>
+            <p>
+              Le <code>::</code> n’apparaît qu’une fois et ne remplace jamais un groupe nul isolé. Un préfixe
+              <code>/n</code> contient 2^(128 − n) adresses.
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : compression et EUI-64</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Adresse de départ.</strong> <code>2001:0DB8:0000:0000:0008:0800:200C:417A</code>.
+          </li>
+          <li>
+            <strong>Zéros de tête.</strong> <code>2001:db8:0:0:8:800:200c:417a</code>.
+          </li>
+          <li>
+            <strong>Suite de zéros.</strong> Les groupes 3 et 4 sont nuls : <code>2001:db8::8:800:200c:417a</code>.
+          </li>
+          <li>
+            <strong>EUI-64.</strong> La MAC <code>00:1a:2b:3c:4d:5e</code> est coupée en deux, <code>ff:fe</code>
+            est inséré au milieu et le 7<sup>e</sup> bit est inversé (00 → 02) : identifiant
+            <code>021a:2bff:fe3c:4d5e</code>, soit <code>2001:db8:1:2:21a:2bff:fe3c:4d5e</code> dans le préfixe
+            <code>2001:db8:1:2::/64</code>.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Peut-on utiliser « :: » deux fois dans une adresse ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non. Le <code>::</code> remplace un nombre variable de groupes nuls : avec deux occurrences, on ne
+                saurait plus combien de groupes chacun représente. Dans <code>2001:0:0:1:0:0:0:1</code>, seule la
+                plus longue suite est compressée : <code>2001:0:0:1::1</code>.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Pourquoi chaque réseau local reçoit-il un /64 ?</summary>
+            <div class="faq-reponse">
+              <p>
+                L’autoconfiguration sans état (SLAAC) et la plupart des identifiants d’interface supposent 64 bits
+                pour la partie hôte (RFC 4291). Un préfixe plus long casse SLAAC. Les liaisons point à point entre
+                routeurs font exception : un <code>/127</code> y est recommandé (RFC 6164).
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quelle différence entre adresse lien local, ULA et globale ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Une adresse lien local (<code>fe80::/10</code>) existe sur chaque interface et ne franchit jamais un
+                routeur. Une ULA (<code>fc00::/7</code>, en pratique <code>fd00::/8</code>) sert aux réseaux
+                internes, comme les adresses privées IPv4. Une adresse globale (<code>2000::/3</code>) est routable
+                sur Internet.
+              </p>
+            </div>
+          </details>
         </div>
       </section>
     </main>

@@ -1,5 +1,6 @@
 import { formatIPv4, parseAdresseEtMasque } from '../lib/ipv4.js';
 import { calculerVLSM, cellules, parseBesoins, versCSV, versMarkdown } from '../lib/vlsm.js';
+import { ajouterExemples } from './shared/exemples.js';
 import { icone } from './shared/icones.js';
 import { creer } from './shared/layout.js';
 import { boutonCopier, element, gestionSaisieMultiple, telecharger } from './shared/resultats.js';
@@ -114,7 +115,7 @@ element('exports', HTMLDivElement).replaceChildren(
   boutonTelecharger,
 );
 
-partagerParURL([
+const { synchroniser } = partagerParURL([
   ['reseau', champReseau],
   ['besoins', champBesoins],
   ['slash31', option31],
@@ -123,5 +124,35 @@ const recalculer = () => formulaire.executer(calculer);
 champReseau.addEventListener('input', recalculer);
 champBesoins.addEventListener('input', recalculer);
 option31.addEventListener('change', recalculer);
+ajouterExemples(
+  element('formulaire', HTMLFormElement),
+  [
+    {
+      libelle: 'PME en /24',
+      valeurs: [
+        [champReseau, '192.168.10.0/24'],
+        [champBesoins, 'Bureaux 60\nProduction 28\nVoIP 12\nWAN 2'],
+        [option31, false],
+      ],
+    },
+    {
+      libelle: 'Campus en /16',
+      valeurs: [
+        [champReseau, '10.10.0.0/16'],
+        [champBesoins, 'Étudiants 4000\nWi-Fi 2000\nPersonnel 1000\nServeurs 250\nGestion 50'],
+        [option31, false],
+      ],
+    },
+    {
+      libelle: 'Liaisons en /31',
+      valeurs: [
+        [champReseau, '172.16.0.0/27'],
+        [champBesoins, 'LAN 10\nRouteur A-B 2\nRouteur B-C 2\nRouteur C-A 2'],
+        [option31, true],
+      ],
+    },
+  ],
+  synchroniser,
+);
 element('formulaire', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
 recalculer();

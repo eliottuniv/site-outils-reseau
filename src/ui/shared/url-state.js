@@ -31,7 +31,8 @@ const defautDe = (/** @type {Champ} */ c) =>
  * seul le dernier modifié est écrit dans l'URL, et seul le premier présent dans l'URL est restauré.
  * @param {[string, Champ][]} liste paires clé dans l'URL → champ, dans l'ordre voulu dans l'URL
  * @param {{ groupes?: string[][] }} [options]
- * @returns {{ restaures: Set<string> }} clés restaurées depuis l'URL
+ * @returns {{ restaures: Set<string>, synchroniser: () => void }} clés restaurées depuis l'URL, et
+ *   fonction qui réécrit l'URL tout de suite (sans attendre la fin de la frappe)
  */
 export function partagerParURL(liste, { groupes = [] } = {}) {
   const champs = new Map(liste);
@@ -120,7 +121,7 @@ export function partagerParURL(liste, { groupes = [] } = {}) {
     url.hash = ''; // pas d'ancre (#contenu du lien d'évitement) dans le lien partagé
     return url.href;
   });
-  return { restaures };
+  return { restaures, synchroniser: reecrireURL };
 }
 
 /**
