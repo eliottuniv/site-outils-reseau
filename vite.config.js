@@ -64,6 +64,8 @@ export default defineConfig({
       workbox: {
         // Tout le site (7 pages, scripts, styles, icônes) est mis en cache à l'installation.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
+        // L'image de partage ne sert qu'aux réseaux sociaux : inutile de la mettre en cache.
+        globIgnores: ['og-image.png'],
         // Partage par URL : ?ip=… doit servir la page en cache. Par défaut, Workbox n'ignore que
         // utm_* et fbclid, et une page avec d'autres paramètres échouerait hors ligne.
         ignoreURLParametersMatching: [/.*/],

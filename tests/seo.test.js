@@ -13,7 +13,8 @@ import {
 } from '../scripts/seo.js';
 
 const SITE = 'https://exemple.github.io/site/';
-const OPTIONS = { site: SITE, nomSite: 'Outils réseau', image: `${SITE}logo.png`, imageAlt: 'Logo' };
+const IMAGE = { url: `${SITE}og.png`, largeur: 1200, hauteur: 630, alt: 'Aperçu' };
+const OPTIONS = { site: SITE, nomSite: 'Outils réseau', image: IMAGE };
 
 const page = (corps = '') => `<!doctype html><html><head>
 <meta name="description" content="Calcul d’un &quot;réseau&quot;." />
@@ -116,10 +117,18 @@ describe('balisesHead', () => {
     const html = balisesHead(lireMeta(page()), `${SITE}outils/x.html`, { ...OPTIONS, accueil: false });
     expect(html).toContain(`<link rel="canonical" href="${SITE}outils/x.html" />`);
     expect(html).toContain('<meta property="og:description" content="Calcul d’un &quot;réseau&quot;." />');
-    expect(html).toContain(`<meta property="og:image" content="${SITE}logo.png" />`);
-    expect(html).toContain('<meta name="twitter:card" content="summary" />');
+    expect(html).toContain(`<meta property="og:image" content="${SITE}og.png" />`);
+    expect(html).toContain('<meta property="og:image:width" content="1200" />');
+    expect(html).toContain('<meta property="og:image:height" content="630" />');
+    expect(html).toContain('<meta property="og:image:alt" content="Aperçu" />');
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
     expect(html).toContain('<script type="application/ld+json">');
   });
+});
+
+it('choisit la petite carte Twitter pour une image carrée', () => {
+  const carree = { ...OPTIONS, image: { ...IMAGE, largeur: 512, hauteur: 512 }, accueil: true };
+  expect(balisesHead(lireMeta(page()), SITE, carree)).toContain('<meta name="twitter:card" content="summary" />');
 });
 
 describe('sitemap et robots', () => {
@@ -136,6 +145,12 @@ describe('sitemap et robots', () => {
 
 describe('pages du site', () => {
   const racine = resolve(import.meta.dirname, '..');
+
+  it('ont une image de partage de 1200 × 630 dans public/', () => {
+    const png = readFileSync(resolve(racine, 'public/og-image.png'));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+  });
   const chemins = [
     'index.html',
     'outils/sous-reseau.html',

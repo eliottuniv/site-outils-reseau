@@ -1,0 +1,231 @@
+<!doctype html>
+<!-- Modèle de l'image Open Graph (1200 × 630), rendu en PNG par scripts/image-og.js. -->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Image Open Graph · Outils réseau</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+
+      body {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1fr 470px;
+        align-items: center;
+        gap: 56px;
+        padding: 64px 72px;
+        font-family: "Inter", system-ui, "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
+        color: #e6ebf3;
+        background: #0a0e16;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* Grille technique estompée et halo d'accent, comme sur le site. */
+      body::before,
+      body::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+      }
+
+      body {
+        isolation: isolate;
+      }
+
+      body::before {
+        background-image:
+          linear-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgb(148 163 184 / 0.08) 1px, transparent 1px);
+        background-size: 40px 40px;
+        background-position: -1px -1px;
+        mask-image: radial-gradient(ellipse 85% 90% at 30% 20%, #000 30%, transparent 100%);
+      }
+
+      body::after {
+        background:
+          radial-gradient(620px 420px at 12% -10%, rgb(120 169 255 / 0.28), transparent 70%),
+          radial-gradient(520px 380px at 100% 110%, rgb(79 209 197 / 0.16), transparent 70%);
+      }
+
+      .mono {
+        font-family: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+        font-variant-ligatures: none;
+        font-feature-settings: "zero" 1;
+      }
+
+      .marque {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 30px;
+      }
+
+      .marque svg {
+        width: 64px;
+        height: 64px;
+        border-radius: 14px;
+        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 10px 30px rgb(31 95 191 / 0.5);
+      }
+
+      .surtitre {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #78a9ff;
+      }
+
+      h1 {
+        font-size: 84px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+
+      .chapeau {
+        margin-top: 22px;
+        font-size: 28px;
+        line-height: 1.35;
+        color: #b4c0d3;
+      }
+
+      .outils {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 34px;
+        padding: 0;
+        list-style: none;
+      }
+
+      .outils li {
+        padding: 8px 16px;
+        font-size: 19px;
+        font-weight: 600;
+        color: #cfe0ff;
+        background: rgb(120 169 255 / 0.12);
+        border: 1px solid rgb(120 169 255 / 0.3);
+        border-radius: 999px;
+      }
+
+      /* Carte de démonstration : un calcul de sous-réseau. */
+      .carte {
+        padding: 30px 32px;
+        background: rgb(17 23 34 / 0.92);
+        border: 1px solid #2a3850;
+        border-radius: 22px;
+        box-shadow: 0 30px 60px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(120 169 255 / 0.08), 0 0 60px rgb(120 169 255 / 0.12);
+      }
+
+      .saisie {
+        padding: 14px 18px;
+        font-size: 30px;
+        font-weight: 600;
+        background: #0a0e16;
+        border: 2px solid #78a9ff;
+        border-radius: 12px;
+      }
+
+      .binaire {
+        margin: 20px 0 22px;
+        font-size: 15.5px;
+        letter-spacing: 0.02em;
+        white-space: nowrap;
+      }
+
+      .binaire .r {
+        color: #8fbaff;
+      }
+
+      .binaire .h {
+        color: #ffb870;
+      }
+
+      .binaire .p {
+        color: #5b6d8c;
+      }
+
+      dl {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: baseline;
+        row-gap: 12px;
+        column-gap: 20px;
+        font-size: 21px;
+      }
+
+      dt {
+        color: #9aa8bd;
+      }
+
+      dd {
+        text-align: right;
+        font-weight: 600;
+      }
+
+      .url {
+        position: absolute;
+        bottom: 34px;
+        left: 72px;
+        font-size: 19px;
+        color: #7f8ea6;
+      }
+
+      .url strong {
+        color: #4fd1c5;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="marque">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="6" fill="#1f5fbf" />
+          <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16 9v6M9 22v-4h14v4M16 15v3" /></g>
+          <g fill="#fff"><circle cx="16" cy="7.5" r="3" /><circle cx="9" cy="24.5" r="3" /><circle cx="23" cy="24.5" r="3" /></g>
+        </svg>
+        <span class="surtitre">Boîte à outils d’adressage IP</span>
+      </div>
+      <h1>Outils réseau</h1>
+      <p class="chapeau">Calculateurs IPv4 et IPv6 gratuits, expliqués pas à pas, dans votre navigateur.</p>
+      <ul class="outils">
+        <li>Sous-réseau</li>
+        <li>VLSM</li>
+        <li>IPv6</li>
+        <li>Agrégation</li>
+        <li>Chevauchements</li>
+        <li>Conversions</li>
+      </ul>
+    </main>
+
+    <div class="carte" aria-hidden="true">
+      <div class="saisie mono">192.168.10.77/26</div>
+      <!-- 26 bits réseau (bleu), 6 bits hôte (orange). -->
+      <p class="binaire mono"><span class="r">11000000</span><span class="p">.</span><span class="r">10101000</span><span class="p">.</span><span class="r">00001010</span><span class="p">.</span><span class="r">01</span><span class="h">001101</span></p>
+      <dl>
+        <dt>Masque</dt>
+        <dd class="mono">255.255.255.192</dd>
+        <dt>Réseau</dt>
+        <dd class="mono">192.168.10.64</dd>
+        <dt>Diffusion</dt>
+        <dd class="mono">192.168.10.127</dd>
+        <dt>Hôtes</dt>
+        <dd class="mono">62</dd>
+      </dl>
+    </div>
+
+    <p class="url">eliottuniv.github.io/<strong>site-outils-reseau</strong></p>
+  </body>
+</html>

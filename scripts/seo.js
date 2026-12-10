@@ -13,6 +13,14 @@
  */
 
 /**
+ * @typedef {object} Image image de partage (Open Graph, Twitter)
+ * @property {string} url URL absolue
+ * @property {number} largeur
+ * @property {number} hauteur
+ * @property {string} alt
+ */
+
+/**
  * @typedef {object} MetaPage
  * @property {string} titre
  * @property {string} description
@@ -154,10 +162,10 @@ export function donneesStructurees(meta, url, { site, nomSite, accueil }) {
  * Balises à ajouter dans le <head> d'une page.
  * @param {MetaPage} meta
  * @param {string} url
- * @param {{ site: string, nomSite: string, image: string, imageAlt: string, accueil: boolean }} options
+ * @param {{ site: string, nomSite: string, image: Image, accueil: boolean }} options
  */
 export function balisesHead(meta, url, options) {
-  const { nomSite, image, imageAlt, accueil } = options;
+  const { nomSite, image, accueil } = options;
   const meta_ = (/** @type {string} */ propriete, /** @type {string} */ valeur, cle = 'property') =>
     `<meta ${cle}="${propriete}" content="${attribut(valeur)}" />`;
   return [
@@ -168,14 +176,17 @@ export function balisesHead(meta, url, options) {
     meta_('og:title', meta.titre),
     meta_('og:description', meta.description),
     meta_('og:url', url),
-    meta_('og:image', image),
-    meta_('og:image:width', '512'),
-    meta_('og:image:height', '512'),
-    meta_('og:image:alt', imageAlt),
-    meta_('twitter:card', 'summary', 'name'),
+    meta_('og:image', image.url),
+    meta_('og:image:type', 'image/png'),
+    meta_('og:image:width', String(image.largeur)),
+    meta_('og:image:height', String(image.hauteur)),
+    meta_('og:image:alt', image.alt),
+    // Grande carte pour une image paysage (1,91:1), petite vignette pour une icône carrée.
+    meta_('twitter:card', image.largeur > image.hauteur ? 'summary_large_image' : 'summary', 'name'),
     meta_('twitter:title', meta.titre, 'name'),
     meta_('twitter:description', meta.description, 'name'),
-    meta_('twitter:image', image, 'name'),
+    meta_('twitter:image', image.url, 'name'),
+    meta_('twitter:image:alt', image.alt, 'name'),
     `<script type="application/ld+json">${jsonLD(donneesStructurees(meta, url, { ...options, accueil }))}</script>`,
   ].join('\n    ');
 }
@@ -202,8 +213,14 @@ export function robots(urlSitemap) {
  * @returns {import('vite').Plugin}
  */
 export function referencement({ site, nomSite, pages }) {
-  const image = new URL('pwa-512x512.png', site).href;
-  const imageAlt = `Logo ${nomSite}`;
+  /** @type {Image} */
+  const image = {
+    // Générée par scripts/image-og.js à partir de scripts/image-og.html.
+    url: new URL('og-image.png', site).href,
+    largeur: 1200,
+    hauteur: 630,
+    alt: `${nomSite} : calculateurs IPv4 et IPv6 gratuits. Exemple de calcul du sous-réseau 192.168.10.77/26.`,
+  };
   return {
     name: 'referencement',
     transformIndexHtml: {
@@ -213,7 +230,7 @@ export function referencement({ site, nomSite, pages }) {
         const chemin = path.split('?')[0];
         const accueil = chemin === '/' || chemin === '/index.html';
         const url = urlPage(site, accueil ? 'index.html' : chemin);
-        const balises = balisesHead(lireMeta(html), url, { site, nomSite, image, imageAlt, accueil });
+        const balises = balisesHead(lireMeta(html), url, { site, nomSite, image, accueil });
         return html.replace('</head>', `  ${balises}\n  </head>`);
       },
     },

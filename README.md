@@ -30,6 +30,8 @@ npm run preview    # sert dist/ en local (seul mode où le service worker est ac
 
 Les icônes PNG de `public/` sont générées depuis le dessin du favicon par `node scripts/icones.js`, sans dépendance.
 
+L’image de partage `public/og-image.png` (1200 × 630, Open Graph et Twitter) est rendue par Chrome headless depuis le modèle `scripts/image-og.html` : `node scripts/image-og.js` (variable `CHROME` si Chrome n’est pas à son emplacement habituel).
+
 ## Organisation
 
 ```
