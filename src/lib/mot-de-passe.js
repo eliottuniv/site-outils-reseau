@@ -12,6 +12,7 @@
  */
 
 import { ErreurSaisie } from './ipv4.js';
+import { MOTS_ACCENTUES } from './mots-accentues.js';
 import { MOTS } from './mots-francais.js';
 
 // --- Paramètres ---------------------------------------------------------------------------------
@@ -393,8 +394,11 @@ const LEET = /** @type {Record<string, string>} */ ({
 
 /** Coût (en bits) d'un mot de passe courant : log2 de la taille de la liste. */
 const COUT_COURANT = Math.log2(COURANTS.length);
-/** Coût d'un mot du dictionnaire français. */
-const COUT_MOT = Math.log2(MOTS.length);
+/**
+ * Coût d'un mot du dictionnaire français : log2 de la taille du dictionnaire de détection (liste de
+ * génération et mots accentués).
+ */
+const COUT_MOT = Math.log2(MOTS.length + MOTS_ACCENTUES.length);
 /** Coût d'une rangée de clavier : choix de la rangée, du sens et du point de départ. */
 const COUT_RANGEE = Math.log2(RANGEES.length * 2 * 10);
 /** Coût d'une année de 1900 à 2099. */
@@ -404,11 +408,36 @@ const SEPARATEURS = ' -_.,;:+/';
 /** Longueur minimale d'un mot du dictionnaire reconnu dans un mot de passe. */
 const MOT_MIN = 4;
 
+/**
+ * Forme sans accent : « château » → « chateau », « cœur » → « coeur » (les ligatures œ et æ, que la
+ * décomposition NFD ne sépare pas, sont écrites en deux lettres).
+ * @param {string} texte
+ */
+export function sansAccent(texte) {
+  return texte
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae');
+}
+
+/**
+ * @typedef {object} Entree mot du dictionnaire de détection
+ * @property {number} cout en bits
+ * @property {string} forme orthographe correcte (« château ») ; la clé est sa forme sans accent
+ */
+
 const ENSEMBLE_COURANTS = new Set(COURANTS);
-/** Mot → coût. Un mot présent dans les deux listes prend le coût, plus faible, d'un mot de passe courant. */
+/**
+ * Forme sans accent → entrée. Un mot présent dans plusieurs listes prend le coût, plus faible, d'un mot
+ * de passe courant.
+ * @type {Map<string, Entree>}
+ */
 const DICTIONNAIRE = new Map([
-  ...MOTS.filter((m) => m.length >= MOT_MIN).map((m) => /** @type {[string, number]} */ ([m, COUT_MOT])),
-  ...COURANTS.map((m) => /** @type {[string, number]} */ ([m, COUT_COURANT])),
+  ...[...MOTS, ...MOTS_ACCENTUES]
+    .filter((m) => sansAccent(m).length >= MOT_MIN)
+    .map((m) => /** @type {[string, Entree]} */ ([sansAccent(m), { cout: COUT_MOT, forme: m }])),
+  ...COURANTS.map((m) => /** @type {[string, Entree]} */ ([m, { cout: COUT_COURANT, forme: m }])),
 ]);
 const MOT_MAX = Math.max(...[...DICTIONNAIRE.keys()].map((m) => m.length));
 
@@ -477,8 +506,8 @@ export function analyserMotDePasse(texte) {
   const coutCaractere = Math.log2(alphabet);
   const minuscule = car.map((c) => c.toLowerCase());
   // Substitutions « leet » et accents retirés, caractère par caractère pour garder les positions alignées
-  // sur `car` : « Jàrdin » et « j@rdin » se lisent « jardin ».
-  const normalise = minuscule.map((c) => (LEET[c] ?? c).normalize('NFD').replace(/\p{Diacritic}/gu, ''));
+  // sur `car` : « Jàrdin » et « j@rdin » se lisent « jardin », « cœur » se lit « coeur ».
+  const normalise = minuscule.map((c) => sansAccent(LEET[c] ?? c));
 
   /** @type {{ cout: number, debut: number, motif: Motif | null }[]} meilleur découpage de car[0..i[ */
   const meilleur = [{ cout: 0, debut: 0, motif: null }];
@@ -501,16 +530,19 @@ export function analyserMotDePasse(texte) {
     proposer(i, i + 1, repete ? 1 : coutCaractere, repete ? 'separateur' : null);
 
     // Mots courants et mots du dictionnaire.
-    for (let fin = i + MOT_MIN; fin <= Math.min(n, i + MOT_MAX); fin++) {
+    // Un morceau de 3 caractères peut suffire : « œuf » se lit « oeuf ».
+    for (let fin = i + MOT_MIN - 1; fin <= Math.min(n, i + MOT_MAX); fin++) {
       const brut = minuscule.slice(i, fin).join('');
-      const exact = DICTIONNAIRE.has(brut);
-      const cle = exact ? brut : normalise.slice(i, fin).join('');
-      const cout = DICTIONNAIRE.get(cle);
-      if (cout === undefined) continue;
-      // Un bit pour les majuscules, un pour les substitutions : l'attaquant essaie ces variantes.
-      const majuscules = car.slice(i, fin).some((c) => familleDe(c) === 'majuscules');
+      const cle = DICTIONNAIRE.has(brut) ? brut : normalise.slice(i, fin).join('');
+      const entree = DICTIONNAIRE.get(cle);
+      if (entree === undefined) continue;
+      // Orthographe correcte (« château ») ou sans ses accents (« chateau ») : aucune variante. Un bit pour
+      // les majuscules, un pour les autres altérations (« leet », accent mal placé) : l'attaquant les essaie.
+      const exact = brut === cle || brut === entree.forme;
+      // Toute lettre qui a une minuscule distincte, accentuée comprise (« É »).
+      const majuscules = car.slice(i, fin).some((c) => c !== c.toLowerCase());
       const variantes = (majuscules ? 1 : 0) + (exact ? 0 : 1);
-      proposer(i, fin, cout + variantes, ENSEMBLE_COURANTS.has(cle) ? 'courant' : 'mot');
+      proposer(i, fin, entree.cout + variantes, ENSEMBLE_COURANTS.has(cle) ? 'courant' : 'mot');
     }
 
     // Répétitions (« aaa ») et suites (« abc », « 987 ») d'au moins 3 caractères.

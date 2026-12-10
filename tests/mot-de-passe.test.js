@@ -21,8 +21,10 @@ import {
   nombreDeMotsDePasse,
   OPTIONS_DEFAUT,
   SEPARATEUR,
+  sansAccent,
   tempsDeCassage,
 } from '../src/lib/mot-de-passe.js';
+import { MOTS_ACCENTUES } from '../src/lib/mots-accentues.js';
 import { MOTS } from '../src/lib/mots-francais.js';
 
 /** @typedef {import('../src/lib/mot-de-passe.js').Options} Options */
@@ -472,6 +474,73 @@ describe('analyserMotDePasse', () => {
     // Majuscule accentuée et suite du mot de passe : positions toujours alignées sur le texte saisi.
     expect(analyserMotDePasse('ÉTOILEjardîn1987').motifs.slice(-2)).toEqual([
       { type: 'mot', texte: 'jardîn' },
+      { type: 'annee', texte: '1987' },
+    ]);
+  });
+});
+
+describe('dictionnaire de mots accentués (testeur seulement)', () => {
+  it('sansAccent retire les diacritiques et sépare les ligatures', () => {
+    expect(sansAccent('château')).toBe('chateau');
+    expect(sansAccent('Éléphant')).toBe('Elephant');
+    expect(sansAccent('cœur')).toBe('coeur');
+    expect(sansAccent('ex æquo')).toBe('ex aequo');
+    expect(sansAccent('maïs, garçon, août')).toBe('mais, garcon, aout');
+    expect(sansAccent('jardin')).toBe('jardin');
+  });
+
+  it('compte plus de 500 mots accentués, distincts entre eux et de la liste de génération', () => {
+    expect(MOTS_ACCENTUES.length).toBeGreaterThan(500);
+    const cles = MOTS_ACCENTUES.map(sansAccent);
+    expect(new Set(cles).size).toBe(cles.length);
+    const generation = new Set(MOTS);
+    for (const [i, mot] of MOTS_ACCENTUES.entries()) {
+      // Chaque mot porte au moins un accent ou une ligature, sinon il aurait sa place dans MOTS.
+      expect(mot).toMatch(/^[a-zàâäçéèêëîïôöùûüÿœæ]+$/);
+      expect(mot).toMatch(/[^a-z]/);
+      expect(cles[i].length).toBeGreaterThanOrEqual(4);
+      expect(generation.has(cles[i]), mot).toBe(false);
+    }
+  });
+
+  it('ne sert jamais à générer une phrase secrète', () => {
+    const accentues = new Set(MOTS_ACCENTUES);
+    const source = sourceDeterministe(17);
+    for (let i = 0; i < 500; i++) {
+      for (const mot of genererPhrase(8, source).split(SEPARATEUR)) expect(accentues.has(mot)).toBe(false);
+    }
+  });
+
+  it('reconnaît un mot accentué, avec ou sans ses accents, au même coût', () => {
+    for (const [avec, sans] of [
+      ['château', 'chateau'],
+      ['éléphant', 'elephant'],
+      ['cœur', 'coeur'],
+      ['forêt', 'foret'],
+    ]) {
+      const a = analyserMotDePasse(avec);
+      const b = analyserMotDePasse(sans);
+      expect(a.motifs, avec).toEqual([{ type: 'mot', texte: avec }]);
+      expect(b.motifs, sans).toEqual([{ type: 'mot', texte: sans }]);
+      expect(a.entropie).toBeCloseTo(b.entropie, 10);
+      expect(niveauForce(a.entropie).nom).toBe('Faible');
+    }
+  });
+
+  it('compte un bit pour une majuscule accentuée et un pour une substitution', () => {
+    const base = analyserMotDePasse('éléphant').entropie;
+    expect(analyserMotDePasse('Éléphant').entropie).toBeCloseTo(base + 1, 10);
+    expect(analyserMotDePasse('ch@teau').entropie).toBeCloseTo(analyserMotDePasse('chateau').entropie + 1, 10);
+  });
+
+  it('lit une ligature comme deux lettres sans décaler la suite du mot de passe', () => {
+    expect(analyserMotDePasse('œuf2024').motifs).toEqual([
+      { type: 'mot', texte: 'œuf' },
+      { type: 'annee', texte: '2024' },
+    ]);
+    expect(analyserMotDePasse('Château-Forêt-1987').motifs.filter((m) => m.type !== 'separateur')).toEqual([
+      { type: 'mot', texte: 'Château' },
+      { type: 'mot', texte: 'Forêt' },
       { type: 'annee', texte: '1987' },
     ]);
   });
