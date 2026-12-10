@@ -6,6 +6,7 @@ import {
   genererMotDePasse,
   genererPhrase,
   jeuxDeCaracteres,
+  LONGUEUR_ANALYSE_MAX,
   niveauForce,
   tempsDeCassage,
 } from '../lib/mot-de-passe.js';
@@ -388,6 +389,7 @@ function analyser() {
 
   const visible = champTest.type === 'text';
   const remarques = [...new Set(analyse.motifs.map((m) => expliquer(m, visible)).filter((r) => r !== null))];
+  if (analyse.tronque) remarques.push(`Seuls les ${LONGUEUR_ANALYSE_MAX} premiers caractères sont analysés.`);
   if (analyse.longueur < 12) remarques.push('Moins de 12 caractères : allongez-le, c’est le plus efficace.');
   if (analyse.familles.length === 1 && analyse.longueur < 20) {
     remarques.push('Une seule famille de caractères : mélangez lettres, chiffres et symboles, ou allongez-le.');

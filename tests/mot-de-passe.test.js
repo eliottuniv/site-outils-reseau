@@ -12,6 +12,7 @@ import {
   genererMotDePasse,
   genererPhrase,
   jeuxDeCaracteres,
+  LONGUEUR_ANALYSE_MAX,
   LONGUEUR_MAX,
   LONGUEUR_MIN,
   log2Grand,
@@ -391,6 +392,7 @@ describe('analyserMotDePasse', () => {
   it('renvoie une entropie nulle pour un champ vide', () => {
     expect(analyserMotDePasse('')).toEqual({
       longueur: 0,
+      tronque: false,
       familles: [],
       alphabet: 0,
       entropieBrute: 0,
@@ -543,5 +545,50 @@ describe('dictionnaire de mots accentués (testeur seulement)', () => {
       { type: 'mot', texte: 'Forêt' },
       { type: 'annee', texte: '1987' },
     ]);
+  });
+});
+
+describe('analyserMotDePasse : séparateurs, longues saisies et formes Unicode', () => {
+  const types = (/** @type {string} */ mdp) => analyserMotDePasse(mdp).motifs.map((m) => m.type);
+
+  it('ne réduit un séparateur répété qu’entre des mots, pas dans un mot de passe aléatoire', () => {
+    expect(types('aB3.xQ7.zR9.')).not.toContain('separateur');
+    expect(types('k-9x-P2-m')).not.toContain('separateur');
+    expect(types('soleil-jardin-piano').filter((t) => t === 'separateur')).toHaveLength(1);
+    expect(types('maison-jardin-tigre-piano').filter((t) => t === 'separateur')).toHaveLength(2);
+  });
+
+  it('juge « Très fort » presque tous les mots de passe de 16 caractères sortis du générateur', () => {
+    const source = sourceDeterministe(2024);
+    let declasses = 0;
+    for (let i = 0; i < 3000; i++) {
+      const analyse = analyserMotDePasse(genererMotDePasse(16, OPTIONS_DEFAUT, source));
+      expect(analyse.motifs.map((m) => m.type)).not.toContain('separateur');
+      if (niveauForce(analyse.entropie).rang < 3) declasses++;
+    }
+    // Avant correction : 11 % ; il ne reste que de rares vraies suites ou répétitions (« abc », « 999 »).
+    expect(declasses / 3000).toBeLessThan(0.01);
+  });
+
+  it('analyse au plus LONGUEUR_ANALYSE_MAX caractères, en un temps bref même sur une saisie énorme', () => {
+    for (const texte of ['a'.repeat(100_000), '-'.repeat(100_000), 'ab'.repeat(50_000), 'jardin-'.repeat(20_000)]) {
+      const debut = performance.now();
+      const analyse = analyserMotDePasse(texte);
+      expect(performance.now() - debut).toBeLessThan(500);
+      expect(analyse.tronque).toBe(true);
+      expect(analyse.longueur).toBe(LONGUEUR_ANALYSE_MAX);
+    }
+    const juste = analyserMotDePasse('x'.repeat(LONGUEUR_ANALYSE_MAX));
+    expect(juste.tronque).toBe(false);
+    expect(juste.longueur).toBe(LONGUEUR_ANALYSE_MAX);
+  });
+
+  it('traite une saisie décomposée (NFD) comme sa forme composée', () => {
+    for (const mot of ['château', 'Éléphant', 'Qx7#kP2mé', 'forêt1987']) {
+      const decompose = mot.normalize('NFD');
+      expect(decompose).not.toBe(mot);
+      expect(analyserMotDePasse(decompose)).toEqual(analyserMotDePasse(mot));
+    }
+    expect(analyserMotDePasse('château'.normalize('NFD')).longueur).toBe(7);
   });
 });

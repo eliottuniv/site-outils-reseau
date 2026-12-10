@@ -265,8 +265,8 @@ export function niveauForce(bits) {
 }
 
 /**
- * Vitesse d'attaque supposée : cent milliards d'essais par seconde, l'ordre de grandeur d'un
- * attaquant équipé de quelques cartes graphiques face à une empreinte rapide (MD5, NTLM) volée.
+ * Vitesse d'attaque supposée : cent milliards d'essais par seconde, l'ordre de grandeur d'une seule
+ * carte graphique récente face à une empreinte rapide (MD5, NTLM) volée.
  */
 export const ESSAIS_PAR_SECONDE = 1e11;
 
@@ -474,8 +474,15 @@ function familleDe(c) {
  */
 
 /**
+ * Nombre maximal de caractères analysés. Au-delà, l'analyse porte sur le début du mot de passe
+ * (Analyse.tronque) : le calcul reste instantané même si l'on colle un texte entier dans le champ.
+ */
+export const LONGUEUR_ANALYSE_MAX = 256;
+
+/**
  * @typedef {object} Analyse
- * @property {number} longueur nombre de caractères (un émoji compte pour un)
+ * @property {number} longueur nombre de caractères analysés (un émoji ou une lettre accentuée compte pour un)
+ * @property {boolean} tronque vrai si le mot de passe dépassait LONGUEUR_ANALYSE_MAX caractères
  * @property {FamilleSaisie[]} familles familles présentes
  * @property {number} alphabet taille de l'alphabet supposé (somme des familles présentes)
  * @property {number} entropieBrute longueur × log2(alphabet) : entropie si tout était tiré au hasard
@@ -488,20 +495,24 @@ function familleDe(c) {
  *
  * Le mot de passe est découpé en morceaux (programmation dynamique) de façon à minimiser le coût
  * total pour un attaquant. Un morceau est soit un caractère isolé (log2 de l'alphabet), soit un
- * motif : mot de passe courant, mot du dictionnaire (majuscules et substitutions « leet » comprises),
- * répétition (« aaaa »), suite (« abcd », « 4321 »), rangée de clavier (« azerty »), année
- * (« 1987 »), ou symbole déjà utilisé plus tôt (séparateur répété).
+ * motif : mot de passe courant, mot du dictionnaire (majuscules, accents et substitutions « leet »
+ * comprises), répétition (« aaaa »), suite (« abcd », « 4321 »), rangée de clavier (« azerty »), année
+ * (« 1987 »), ou séparateur répété entre deux mots (le second « - » de « soleil-jardin-piano »).
  * @param {string} texte
  * @returns {Analyse}
  */
 export function analyserMotDePasse(texte) {
-  const car = Array.from(texte);
+  // Forme composée (NFC) : un « â » saisi en deux points de code (a + accent, fréquent sous macOS ou
+  // dans un texte collé) compte pour un seul caractère, comme à l'écran.
+  const tout = Array.from(texte.normalize('NFC'));
+  const tronque = tout.length > LONGUEUR_ANALYSE_MAX;
+  const car = tronque ? tout.slice(0, LONGUEUR_ANALYSE_MAX) : tout;
   const n = car.length;
   const familles = /** @type {FamilleSaisie[]} */ (Object.keys(TAILLES)).filter((f) =>
     car.some((c) => familleDe(c) === f),
   );
   const alphabet = familles.reduce((somme, f) => somme + TAILLES[f], 0);
-  if (n === 0) return { longueur: 0, familles, alphabet, entropieBrute: 0, entropie: 0, motifs: [] };
+  if (n === 0) return { longueur: 0, tronque, familles, alphabet, entropieBrute: 0, entropie: 0, motifs: [] };
 
   const coutCaractere = Math.log2(alphabet);
   const minuscule = car.map((c) => c.toLowerCase());
@@ -509,27 +520,12 @@ export function analyserMotDePasse(texte) {
   // sur `car` : « Jàrdin » et « j@rdin » se lisent « jardin », « cœur » se lit « coeur ».
   const normalise = minuscule.map((c) => sansAccent(LEET[c] ?? c));
 
-  /** @type {{ cout: number, debut: number, motif: Motif | null }[]} meilleur découpage de car[0..i[ */
-  const meilleur = [{ cout: 0, debut: 0, motif: null }];
-  for (let i = 1; i <= n; i++) meilleur.push({ cout: Number.POSITIVE_INFINITY, debut: 0, motif: null });
-
-  /**
-   * Propose le morceau car[debut..fin[ au coût donné.
-   * @param {number} debut @param {number} fin @param {number} cout @param {TypeMotif | null} type
-   */
-  const proposer = (debut, fin, cout, type) => {
-    const total = meilleur[debut].cout + cout;
-    if (total < meilleur[fin].cout) {
-      meilleur[fin] = { cout: total, debut, motif: type ? { type, texte: car.slice(debut, fin).join('') } : null };
-    }
-  };
-
+  // --- Mots du dictionnaire, repérés avant le découpage ---
+  /** @type {{ debut: number, fin: number, cout: number, type: TypeMotif }[]} */
+  const mots = [];
+  /** finDeMot[j] : un mot du dictionnaire se termine juste avant la position j. */
+  const finDeMot = new Array(n + 1).fill(false);
   for (let i = 0; i < n; i++) {
-    // Caractère isolé ; un séparateur déjà utilisé plus tôt (« soleil-jardin-… ») ne coûte qu'un bit.
-    const repete = SEPARATEURS.includes(car[i]) && car.slice(0, i).includes(car[i]);
-    proposer(i, i + 1, repete ? 1 : coutCaractere, repete ? 'separateur' : null);
-
-    // Mots courants et mots du dictionnaire.
     // Un morceau de 3 caractères peut suffire : « œuf » se lit « oeuf ».
     for (let fin = i + MOT_MIN - 1; fin <= Math.min(n, i + MOT_MAX); fin++) {
       const brut = minuscule.slice(i, fin).join('');
@@ -542,26 +538,63 @@ export function analyserMotDePasse(texte) {
       // Toute lettre qui a une minuscule distincte, accentuée comprise (« É »).
       const majuscules = car.slice(i, fin).some((c) => c !== c.toLowerCase());
       const variantes = (majuscules ? 1 : 0) + (exact ? 0 : 1);
-      proposer(i, fin, entree.cout + variantes, ENSEMBLE_COURANTS.has(cle) ? 'courant' : 'mot');
+      mots.push({ debut: i, fin, cout: entree.cout + variantes, type: ENSEMBLE_COURANTS.has(cle) ? 'courant' : 'mot' });
+      finDeMot[fin] = true;
+    }
+  }
+
+  // --- Longueur des répétitions (pas 0) et des suites (pas ±1) qui commencent à chaque position ---
+  const code = car.map((c) => /** @type {number} */ (c.codePointAt(0)));
+  const famille = car.map(familleDe);
+  /** @type {Map<number, number[]>} pas → longueur du motif commençant en i (1 s'il n'y en a pas) */
+  const series = new Map(
+    [0, 1, -1].map((pas) => {
+      const longueurs = new Array(n).fill(1);
+      for (let i = n - 2; i >= 0; i--) {
+        if (famille[i + 1] === famille[i] && code[i + 1] - code[i] === pas) longueurs[i] = longueurs[i + 1] + 1;
+      }
+      return [pas, longueurs];
+    }),
+  );
+
+  // --- Découpage au moindre coût ---
+  /**
+   * Meilleur découpage de car[0..i[ : coût, début du dernier morceau et type de ce morceau.
+   * @type {{ cout: number, debut: number, type: TypeMotif | null }[]}
+   */
+  const meilleur = [{ cout: 0, debut: 0, type: null }];
+  for (let i = 1; i <= n; i++) meilleur.push({ cout: Number.POSITIVE_INFINITY, debut: 0, type: null });
+
+  /**
+   * Propose le morceau car[debut..fin[ au coût donné.
+   * @param {number} debut @param {number} fin @param {number} cout @param {TypeMotif | null} type
+   */
+  const proposer = (debut, fin, cout, type) => {
+    const total = meilleur[debut].cout + cout;
+    if (total < meilleur[fin].cout) meilleur[fin] = { cout: total, debut, type };
+  };
+
+  /** Séparateurs déjà rencontrés avant la position courante. */
+  const vus = new Set();
+  let prochainMot = 0;
+  for (let i = 0; i < n; i++) {
+    // Caractère isolé. Un séparateur déjà utilisé, placé juste après un mot (« soleil-jardin-… »), ne
+    // coûte qu'un bit ; ailleurs (« k.9x.P »), c'est un caractère comme un autre.
+    const separateur = SEPARATEURS.includes(car[i]);
+    const repete = separateur && vus.has(car[i]) && finDeMot[i];
+    proposer(i, i + 1, repete ? 1 : coutCaractere, repete ? 'separateur' : null);
+    if (separateur) vus.add(car[i]);
+
+    // Mots courants et mots du dictionnaire qui commencent ici (liste triée par début).
+    for (; prochainMot < mots.length && mots[prochainMot].debut === i; prochainMot++) {
+      const { fin, cout, type } = mots[prochainMot];
+      proposer(i, fin, cout, type);
     }
 
     // Répétitions (« aaa ») et suites (« abc », « 987 ») d'au moins 3 caractères.
-    for (const pas of [0, 1, -1]) {
-      let fin = i + 1;
-      while (
-        fin < n &&
-        familleDe(car[fin]) === familleDe(car[i]) &&
-        /** @type {number} */ (car[fin].codePointAt(0)) - /** @type {number} */ (car[fin - 1].codePointAt(0)) === pas
-      ) {
-        fin++;
-        if (fin - i >= 3) {
-          proposer(
-            i,
-            fin,
-            coutCaractere + Math.log2(fin - i) + (pas === 0 ? 0 : 1),
-            pas === 0 ? 'repetition' : 'suite',
-          );
-        }
+    for (const [pas, longueurs] of series) {
+      for (let fin = i + 3; fin <= i + longueurs[i]; fin++) {
+        proposer(i, fin, coutCaractere + Math.log2(fin - i) + (pas === 0 ? 0 : 1), pas === 0 ? 'repetition' : 'suite');
       }
     }
 
@@ -580,12 +613,20 @@ export function analyserMotDePasse(texte) {
   /** @type {Motif[]} */
   const motifs = [];
   for (let fin = n; fin > 0; fin = meilleur[fin].debut) {
-    const { motif } = meilleur[fin];
-    if (motif) motifs.unshift(motif);
+    const { debut, type } = meilleur[fin];
+    if (type) motifs.unshift({ type, texte: car.slice(debut, fin).join('') });
   }
 
   const entropieBrute = n * coutCaractere;
   const entropie = Math.min(meilleur[n].cout, entropieBrute);
   // Si la force brute est plus rapide que le découpage, les motifs n'y changent rien.
-  return { longueur: n, familles, alphabet, entropieBrute, entropie, motifs: entropie < entropieBrute ? motifs : [] };
+  return {
+    longueur: n,
+    tronque,
+    familles,
+    alphabet,
+    entropieBrute,
+    entropie,
+    motifs: entropie < entropieBrute ? motifs : [],
+  };
 }
