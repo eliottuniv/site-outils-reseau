@@ -206,6 +206,15 @@ function verifierNbMots(nbMots) {
 }
 
 /**
+ * Une liste d'un seul mot (ou vide) ne produit aucun hasard : entropie nulle, ou tirage impossible.
+ * @param {readonly string[]} mots
+ * @throws {RangeError} si la liste compte moins de 2 mots
+ */
+function verifierListe(mots) {
+  if (mots.length < 2) throw new RangeError(`Liste de mots trop courte : ${mots.length} mot(s), 2 au moins.`);
+}
+
+/**
  * Phrase secrète : mots tirés indépendamment et uniformément dans la liste (un mot peut revenir),
  * séparés par un tiret.
  * @param {number} nbMots de NB_MOTS_MIN à NB_MOTS_MAX
@@ -213,6 +222,7 @@ function verifierNbMots(nbMots) {
  * @param {readonly string[]} [mots]
  */
 export function genererPhrase(nbMots, source = sourceCrypto, mots = MOTS) {
+  verifierListe(mots);
   verifierNbMots(nbMots);
   return Array.from({ length: nbMots }, () => mots[entierAleatoire(mots.length, source)]).join(SEPARATEUR);
 }
@@ -223,6 +233,7 @@ export function genererPhrase(nbMots, source = sourceCrypto, mots = MOTS) {
  * @param {readonly string[]} [mots]
  */
 export function entropiePhrase(nbMots, mots = MOTS) {
+  verifierListe(mots);
   verifierNbMots(nbMots);
   return nbMots * Math.log2(mots.length);
 }
@@ -293,11 +304,14 @@ export function formaterDuree(secondes) {
   if (secondes < AN) return `${Math.floor(secondes / MOIS)} mois`;
   const ans = secondes / AN;
   if (ans < 1e6) return accorder(Math.floor(ans), 'an');
-  if (ans >= 1e12) return 'plus de mille milliards d’années';
-  const [diviseur, unite] = ans >= 1e9 ? [1e9, 'milliard'] : [1e6, 'million'];
-  // Deux chiffres significatifs : « 4,2 millions », « 37 millions », « 120 millions ».
-  const valeur = Number((ans / diviseur).toPrecision(2));
-  return `${valeur.toLocaleString('fr-FR')} ${valeur >= 2 ? `${unite}s` : unite} d’années`;
+  // Deux chiffres significatifs : « 4,2 millions », « 37 millions », « 120 millions ». L'unité est choisie
+  // après l'arrondi : 999,6 millions s'arrondit à 1 000 et s'écrit donc « 1 milliard », pas « 1 000 millions ».
+  const millions = Number((ans / 1e6).toPrecision(2));
+  if (millions < 1000) return `${millions.toLocaleString('fr-FR')} ${millions >= 2 ? 'millions' : 'million'} d’années`;
+  // Au moins 1 : de 995 à 999 millions, ans / 1e9 vaut 0,995… et s'arrondirait à « 0,99 milliard ».
+  const milliards = Math.max(1, Number((ans / 1e9).toPrecision(2)));
+  if (milliards >= 1000) return 'plus de mille milliards d’années';
+  return `${milliards.toLocaleString('fr-FR')} ${milliards >= 2 ? 'milliards' : 'milliard'} d’années`;
 }
 
 // --- Analyse d'un mot de passe saisi -----------------------------------------------------------
@@ -462,7 +476,9 @@ export function analyserMotDePasse(texte) {
 
   const coutCaractere = Math.log2(alphabet);
   const minuscule = car.map((c) => c.toLowerCase());
-  const normalise = minuscule.map((c) => LEET[c] ?? c);
+  // Substitutions « leet » et accents retirés, caractère par caractère pour garder les positions alignées
+  // sur `car` : « Jàrdin » et « j@rdin » se lisent « jardin ».
+  const normalise = minuscule.map((c) => (LEET[c] ?? c).normalize('NFD').replace(/\p{Diacritic}/gu, ''));
 
   /** @type {{ cout: number, debut: number, motif: Motif | null }[]} meilleur découpage de car[0..i[ */
   const meilleur = [{ cout: 0, debut: 0, motif: null }];

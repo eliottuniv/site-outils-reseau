@@ -298,6 +298,16 @@ describe('phrases secrètes', () => {
     }
   });
 
+  it('refusent une liste de moins de 2 mots, qui ne produirait aucun hasard', () => {
+    for (const liste of [[], ['seul']]) {
+      expect(() => genererPhrase(4, sourceDeterministe(1), liste)).toThrow(RangeError);
+      expect(() => entropiePhrase(4, liste)).toThrow(RangeError);
+    }
+    // Deux mots suffisent : 1 bit par mot.
+    expect(entropiePhrase(4, ['pile', 'face'])).toBe(4);
+    expect(genererPhrase(4, sourceDeterministe(1), ['pile', 'face'])).toMatch(/^(pile|face)(-(pile|face)){3}$/);
+  });
+
   it('ont une entropie de nbMots × log2(taille de la liste)', () => {
     expect(entropiePhrase(6)).toBeCloseTo(6 * Math.log2(MOTS.length), 10);
     expect(entropiePhrase(4, ['a', 'b', 'c', 'd'])).toBe(8);
@@ -346,6 +356,20 @@ describe('force et temps de cassage', () => {
     expect(formaterDuree(3.7e10 * 365.25 * 86400)).toBe('37 milliards d’années');
     expect(formaterDuree(1e13 * 365.25 * 86400)).toBe('plus de mille milliards d’années');
     expect(formaterDuree(Number.POSITIVE_INFINITY)).toBe('plus de mille milliards d’années');
+  });
+
+  it('change d’unité quand l’arrondi atteint 1 000 (jamais « 1 000 millions » ni « 1 000 milliards »)', () => {
+    const ans = (/** @type {number} */ n) => n * 365.25 * 86400;
+    expect(formaterDuree(ans(994e6))).toBe('990 millions d’années');
+    expect(formaterDuree(ans(995e6))).toBe('1 milliard d’années');
+    expect(formaterDuree(ans(999.9e6))).toBe('1 milliard d’années');
+    expect(formaterDuree(ans(1e9))).toBe('1 milliard d’années');
+    expect(formaterDuree(ans(994e9))).toBe('990 milliards d’années');
+    expect(formaterDuree(ans(995e9))).toBe('plus de mille milliards d’années');
+    expect(formaterDuree(ans(999.9e9))).toBe('plus de mille milliards d’années');
+    // Balayage : entre un million et mille milliards d'années, jamais « 1 000 millions », « 1 000 milliards »
+    // ni « 0,99 milliard » : la valeur affichée reste dans [1, 1 000[ pour son unité.
+    for (let n = 1e6; n < 1e12; n *= 1.001) expect(formaterDuree(ans(n))).not.toMatch(/^(1 000|0,)/);
   });
 
   it('donne des ordres de grandeur cohérents avec le guide de la page', () => {
@@ -436,5 +460,19 @@ describe('analyserMotDePasse', () => {
   it('est insensible à la casse pour le dictionnaire, avec un bit de plus pour les majuscules', () => {
     const minuscules = analyserMotDePasse('jardin').entropie;
     expect(analyserMotDePasse('JARDIN').entropie).toBeCloseTo(minuscules + 1, 10);
+  });
+
+  it('reconnaît un mot de la liste écrit avec des accents, comme une variante (+1 bit)', () => {
+    const sansAccent = analyserMotDePasse('jardin');
+    for (const mdp of ['jàrdin', 'jardîn', 'màïsön']) {
+      const a = analyserMotDePasse(mdp);
+      expect(a.motifs, mdp).toEqual([{ type: 'mot', texte: mdp }]);
+    }
+    expect(analyserMotDePasse('jàrdin').entropie).toBeCloseTo(sansAccent.entropie + 1, 10);
+    // Majuscule accentuée et suite du mot de passe : positions toujours alignées sur le texte saisi.
+    expect(analyserMotDePasse('ÉTOILEjardîn1987').motifs.slice(-2)).toEqual([
+      { type: 'mot', texte: 'jardîn' },
+      { type: 'annee', texte: '1987' },
+    ]);
   });
 });
