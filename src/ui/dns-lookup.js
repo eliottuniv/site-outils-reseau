@@ -256,7 +256,9 @@ function afficherResultat(r, choix) {
   if (r.echecsReseau.length > 0) {
     notes.push(`Aucune réponse pour ${r.echecsReseau.map((e) => e.type).join(', ')} : résultat peut-être incomplet.`);
   }
-  if (s.code === 0 && r.types.includes('CNAME') && enregistrements.some((e) => e.type === 'CNAME')) {
+  // Un alias apparaît quel que soit le type demandé (« MX de www.exemple.fr » renvoie le CNAME, puis
+  // les MX du nom qu'il désigne).
+  if (s.code === 0 && enregistrements.some((e) => e.type === 'CNAME' && e.nom === cible.nom)) {
     notes.push(`${cible.nom} est un alias (CNAME) : les autres enregistrements sont ceux du nom qu’il désigne.`);
   }
   if (s.code === 3 && r.zone && r.zone !== '.') notes.push(`La zone ${r.zone} existe, mais pas ce nom.`);
@@ -277,7 +279,6 @@ let controleur;
  * @param {{ annoncerResultat?: boolean }} [options]
  */
 async function lancer({ annoncerResultat = true } = {}) {
-  controleur?.abort();
   const choix = choixType.value;
   let cible;
   try {
@@ -291,6 +292,9 @@ async function lancer({ annoncerResultat = true } = {}) {
   zoneErreur.textContent = '';
   champNom.removeAttribute('aria-invalid');
 
+  // Annulée seulement maintenant : une saisie invalide laisse la recherche en cours se terminer
+  // (l'annuler plus tôt laisserait la page bloquée sur « Interrogation… »).
+  controleur?.abort();
   controleur = new AbortController();
   const { signal } = controleur;
   zone.setAttribute('aria-busy', 'true');
@@ -342,9 +346,10 @@ champNom.addEventListener('input', () => {
   champNom.removeAttribute('aria-invalid');
 });
 
-// Un exemple lance la recherche (son propre gestionnaire a déjà rempli les champs).
+// Un exemple lance la recherche (son propre gestionnaire a déjà rempli les champs). Le résultat
+// arrive après la requête : il est annoncé, comme pour une recherche lancée au clavier.
 formulaire.addEventListener('click', (e) => {
-  if (e.target instanceof Element && e.target.closest('.exemple')) lancer({ annoncerResultat: false });
+  if (e.target instanceof Element && e.target.closest('.exemple')) lancer();
 });
 
 window.addEventListener('online', () => {

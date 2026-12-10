@@ -133,7 +133,9 @@ export function lireSaisie(texte) {
   const port = reste.match(/^(.*):(\d*)$/);
   if (port) reste = port[1];
 
-  if (/^\d+(\.\d+){3}$/.test(reste)) {
+  // « 1.1.1.1. » : le point final d'un nom absolu ne change rien à l'adresse.
+  if (/^\d+(\.\d+){3}\.?$/.test(reste)) {
+    reste = reste.replace(/\.$/, '');
     const adresse = parseIPv4(reste);
     const octets = formatIPv4(adresse).split('.');
     return { nom: `${octets.reverse().join('.')}.in-addr.arpa`, inverse: { adresse: formatIPv4(adresse), version: 4 } };
@@ -566,7 +568,8 @@ export async function interroger(nom, type, { resolveur = 'cloudflare', fetch, d
  */
 export function typesAInterroger(cible, choix) {
   if (cible.inverse) return ['PTR'];
-  if (choix in TYPES) return [/** @type {TypeDNS} */ (choix)];
+  // Object.hasOwn : « toString » ou « constructor » ne sont pas des types DNS.
+  if (Object.hasOwn(TYPES, choix)) return [/** @type {TypeDNS} */ (choix)];
   return [...TYPES_PRINCIPAUX];
 }
 
@@ -641,18 +644,42 @@ export function fusionner(reponses, types) {
   return tous.sort((a, b) => rang(a) - rang(b) || (a.priorite ?? 0) - (b.priorite ?? 0));
 }
 
+/** Nom absolu, avec son point final (« exemple.fr » → « exemple.fr. » ; la racine reste « . »). */
+const absolu = (/** @type {string} */ nom) => (nom.endsWith('.') ? nom : `${nom}.`);
+
+/**
+ * Valeur d'un enregistrement au format d'un fichier de zone. Les noms y sont absolus (point final) :
+ * sans lui, ils seraient lus relativement à l'origine de la zone (« ns1.exemple.fr » dans la zone
+ * exemple.fr deviendrait « ns1.exemple.fr.exemple.fr »). Un TXT est remis entre guillemets.
+ * @param {Enregistrement} e
+ */
+function valeurZone(e) {
+  switch (e.type) {
+    case 'TXT':
+      return `"${e.valeur.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
+    case 'CNAME':
+    case 'NS':
+    case 'PTR':
+      return absolu(e.valeur);
+    case 'MX':
+      return e.cible === undefined ? e.valeur : `${e.priorite} ${absolu(e.cible)}`;
+    case 'SOA': {
+      if (!e.soa) return e.valeur;
+      const [mname, rname, ...nombres] = e.valeur.split(' ');
+      return [absolu(mname), absolu(rname), ...nombres].join(' ');
+    }
+    default:
+      return e.valeur;
+  }
+}
+
 /**
  * Résultats au format d'un fichier de zone (« nom. TTL IN TYPE valeur »), pour « Copier tous les
  * résultats » : lisible et réutilisable tel quel.
  * @param {Enregistrement[]} enregistrements
  */
 export function formatZone(enregistrements) {
-  return enregistrements
-    .map((e) => {
-      const valeur = e.type === 'TXT' ? `"${e.valeur.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"` : e.valeur;
-      return `${e.nom === '.' ? '.' : `${e.nom}.`}\t${e.ttl}\tIN\t${e.type}\t${valeur}`;
-    })
-    .join('\n');
+  return enregistrements.map((e) => `${absolu(e.nom)}\t${e.ttl}\tIN\t${e.type}\t${valeurZone(e)}`).join('\n');
 }
 
 /**

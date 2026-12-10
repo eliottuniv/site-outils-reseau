@@ -169,6 +169,11 @@ describe('lireSaisie', () => {
       inverse: { adresse: '192.168.10.77', version: 4 },
     });
     expect(lireSaisie('http://8.8.4.4:53/').nom).toBe('4.4.8.8.in-addr.arpa');
+    // Point final d'un nom absolu : toujours une adresse IP.
+    expect(lireSaisie('1.1.1.1.')).toEqual({
+      nom: '1.1.1.1.in-addr.arpa',
+      inverse: { adresse: '1.1.1.1', version: 4 },
+    });
   });
 
   it('refuse une adresse IPv4 hors limites', () => {
@@ -582,6 +587,10 @@ describe('typesAInterroger', () => {
     expect(typesAInterroger(domaine, 'CAA')).toEqual(['CAA']);
     expect(typesAInterroger(domaine, 'PTR')).toEqual(['PTR']);
     expect(typesAInterroger(domaine, 'inconnu')).toEqual(TYPES_PRINCIPAUX);
+    // Propriétés héritées de l'objet : ce ne sont pas des types.
+    for (const piege of ['toString', 'constructor', '__proto__', 'hasOwnProperty']) {
+      expect(typesAInterroger(domaine, piege)).toEqual(TYPES_PRINCIPAUX);
+    }
   });
 
   it('n’interroge qu’en PTR pour une adresse IP', () => {
@@ -768,12 +777,33 @@ describe('fusionner et formatZone', () => {
     ).toBe(
       [
         'exemple.fr.\t300\tIN\tA\t203.0.113.10',
-        'exemple.fr.\t300\tIN\tMX\t10 mx1.exemple.fr',
+        'exemple.fr.\t300\tIN\tMX\t10 mx1.exemple.fr.',
         'exemple.fr.\t60\tIN\tTXT\t"dit \\"oui\\" \\\\ fin"',
         '.\t1\tIN\tTYPE99\tbrut',
       ].join('\n'),
     );
     expect(formatZone([])).toBe('');
+  });
+
+  it('écrit les noms cibles en absolu (point final), comme dans un vrai fichier de zone', () => {
+    const lus = /** @type {import('../src/lib/dns.js').Enregistrement[]} */ (
+      [
+        { name: 'www.github.com', type: 5, TTL: 60, data: 'github.com.' },
+        { name: 'github.com', type: 2, TTL: 60, data: 'dns1.p08.nsone.net.' },
+        { name: '1.1.1.1.in-addr.arpa', type: 12, TTL: 60, data: 'one.one.one.one.' },
+        { name: 'exemple.fr', type: 15, TTL: 60, data: '0 .' },
+        { name: 'google.com', type: 6, TTL: 60, data: 'ns1.google.com. dns-admin.google.com. 1 900 900 1800 60' },
+        { name: 'x.fr', type: 6, TTL: 60, data: 'illisible' },
+      ].map(lireEnregistrement)
+    );
+    expect(formatZone(lus).split('\n')).toEqual([
+      'www.github.com.\t60\tIN\tCNAME\tgithub.com.',
+      'github.com.\t60\tIN\tNS\tdns1.p08.nsone.net.',
+      '1.1.1.1.in-addr.arpa.\t60\tIN\tPTR\tone.one.one.one.',
+      'exemple.fr.\t60\tIN\tMX\t0 .',
+      'google.com.\t60\tIN\tSOA\tns1.google.com. dns-admin.google.com. 1 900 900 1800 60',
+      'x.fr.\t60\tIN\tSOA\tillisible',
+    ]);
   });
 });
 
