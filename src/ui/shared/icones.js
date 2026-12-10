@@ -45,6 +45,13 @@ const FORMES = {
     ['path', { d: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z' }],
     ['circle', { cx: '12', cy: '10', r: '2.5' }],
   ],
+  // Cadenas fermé : mots de passe.
+  cadenas: [
+    ['rect', { x: '4.5', y: '10.5', width: '15', height: '10.5', rx: '2' }],
+    ['path', { d: 'M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5' }],
+  ],
+  // Deux flèches en cercle : tirer un nouveau résultat.
+  regenerer: [['path', { d: 'M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4' }]],
   copier: [
     ['rect', { x: '9', y: '9', width: '12', height: '12', rx: '2' }],
     ['path', { d: 'M5 15H4.5A1.5 1.5 0 0 1 3 13.5v-9A1.5 1.5 0 0 1 4.5 3h9A1.5 1.5 0 0 1 15 4.5V5' }],

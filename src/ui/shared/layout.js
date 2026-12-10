@@ -86,6 +86,15 @@ export const OUTILS = [
     etiquettes: ['IP publique', 'FAI', 'ASN'],
     externe: true,
   },
+  {
+    chemin: 'outils/generateur-mot-de-passe.html',
+    titre: 'Générateur de mots de passe',
+    court: 'Mots de passe',
+    description: 'Mots de passe et phrases secrètes aléatoires, entropie en bits et test de robustesse.',
+    icone: 'cadenas',
+    badge: 'Sécurité',
+    etiquettes: ['Entropie', 'Phrase secrète', '100 % local'],
+  },
 ];
 
 /**

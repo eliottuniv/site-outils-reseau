@@ -1,0 +1,543 @@
+/**
+ * Mots de passe : génération cryptographique, entropie, estimation de robustesse.
+ * Logique pure, sans DOM. Le hasard vient d'une « source » injectable (crypto.getRandomValues par
+ * défaut), ce qui rend les tirages reproductibles dans les tests.
+ *
+ * Deux mesures distinctes :
+ * - l'entropie d'un mot de passe GÉNÉRÉ est exacte : c'est le logarithme du nombre de résultats
+ *   possibles, tous équiprobables ;
+ * - l'entropie d'un mot de passe SAISI est une estimation : on ne sait pas comment il a été choisi,
+ *   on cherche donc le découpage le moins coûteux pour un attaquant (mots courants, suites,
+ *   répétitions, années…), et l'on retient le minimum avec la force brute.
+ */
+
+import { ErreurSaisie } from './ipv4.js';
+import { MOTS } from './mots-francais.js';
+
+// --- Paramètres ---------------------------------------------------------------------------------
+
+export const LONGUEUR_MIN = 8;
+export const LONGUEUR_MAX = 64;
+export const LONGUEUR_DEFAUT = 16;
+
+export const NB_MOTS_MIN = 4;
+export const NB_MOTS_MAX = 8;
+export const NB_MOTS_DEFAUT = 6;
+
+/** Séparateur des mots d'une phrase secrète. */
+export const SEPARATEUR = '-';
+
+/** Les quatre familles de caractères, dans l'ordre d'affichage. */
+export const FAMILLES = Object.freeze({
+  majuscules: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+  minuscules: 'abcdefghijklmnopqrstuvwxyz',
+  chiffres: '0123456789',
+  // Ni guillemets, ni barre oblique inverse, ni espace, ni < > : ces caractères posent problème
+  // dans certains formulaires, fichiers de configuration ou lignes de commande.
+  symboles: '!@#$%^&*()-_=+[]{};:,.?/~',
+});
+
+/** @typedef {keyof typeof FAMILLES} Famille */
+
+/** Caractères qui se confondent à l'écrit selon la police : zéro et O, un, l minuscule et I majuscule. */
+export const AMBIGUS = '0O1lI';
+
+/**
+ * @typedef {object} Options
+ * @property {boolean} majuscules
+ * @property {boolean} minuscules
+ * @property {boolean} chiffres
+ * @property {boolean} symboles
+ * @property {boolean} exclureAmbigus
+ */
+
+/** @type {Readonly<Options>} */
+export const OPTIONS_DEFAUT = Object.freeze({
+  majuscules: true,
+  minuscules: true,
+  chiffres: true,
+  symboles: true,
+  exclureAmbigus: false,
+});
+
+/**
+ * Source de hasard : remplit un tableau d'entiers 32 bits non signés, comme crypto.getRandomValues.
+ * @typedef {(tableau: Uint32Array<ArrayBuffer>) => Uint32Array} Source
+ */
+
+/** @type {Source} */
+export const sourceCrypto = (tableau) => globalThis.crypto.getRandomValues(tableau);
+
+/** Nombre maximal de tirages rejetés avant de conclure à une source défaillante. */
+const TIRAGES_MAX = 10_000;
+
+// --- Tirages uniformes --------------------------------------------------------------------------
+
+/**
+ * Entier uniforme dans [0, n[. Le modulo seul favoriserait les petites valeurs (2^32 n'est en général
+ * pas un multiple de n) : les tirages de la dernière tranche incomplète sont rejetés.
+ * @param {number} n entier de 1 à 2^32
+ * @param {Source} [source]
+ * @returns {number}
+ */
+export function entierAleatoire(n, source = sourceCrypto) {
+  if (!Number.isInteger(n) || n < 1 || n > 2 ** 32) throw new RangeError(`Borne invalide : ${n}`);
+  const limite = 2 ** 32 - (2 ** 32 % n);
+  const tableau = new Uint32Array(1);
+  for (let i = 0; i < TIRAGES_MAX; i++) {
+    const tirage = source(tableau)[0];
+    if (tirage < limite) return tirage % n;
+  }
+  throw new Error('Source de hasard défaillante.');
+}
+
+// --- Mots de passe ------------------------------------------------------------------------------
+
+/**
+ * Caractères de chaque famille cochée, sans les caractères ambigus si demandé.
+ * @param {Options} options
+ * @returns {string[]} une chaîne par famille cochée (dans l'ordre de FAMILLES)
+ * @throws {ErreurSaisie} si aucune famille n'est cochée
+ */
+export function jeuxDeCaracteres(options) {
+  const jeux = /** @type {Famille[]} */ (Object.keys(FAMILLES))
+    .filter((famille) => options[famille])
+    .map((famille) =>
+      options.exclureAmbigus ? [...FAMILLES[famille]].filter((c) => !AMBIGUS.includes(c)).join('') : FAMILLES[famille],
+    );
+  if (jeux.length === 0) throw new ErreurSaisie('Cochez au moins une famille de caractères.');
+  return jeux;
+}
+
+/**
+ * @param {number} longueur
+ * @throws {ErreurSaisie} hors de [LONGUEUR_MIN, LONGUEUR_MAX]
+ */
+function verifierLongueur(longueur) {
+  if (!Number.isInteger(longueur) || longueur < LONGUEUR_MIN || longueur > LONGUEUR_MAX) {
+    throw new ErreurSaisie(`La longueur doit être un nombre entier de ${LONGUEUR_MIN} à ${LONGUEUR_MAX} caractères.`);
+  }
+}
+
+/**
+ * Génère un mot de passe contenant au moins un caractère de chaque famille cochée.
+ *
+ * Méthode : tirage uniforme de chaque caractère dans l'alphabet complet, recommencé tant qu'une
+ * famille manque. Le résultat est uniforme parmi tous les mots de passe valides (pas de caractère
+ * imposé à une position, ni de mélange biaisé), et son entropie se calcule exactement
+ * (voir entropieMotDePasse). Avec 8 caractères au moins, un tirage sur deux environ est retenu.
+ * @param {number} longueur de LONGUEUR_MIN à LONGUEUR_MAX
+ * @param {Options} options
+ * @param {Source} [source]
+ * @returns {string}
+ */
+export function genererMotDePasse(longueur, options, source = sourceCrypto) {
+  verifierLongueur(longueur);
+  const jeux = jeuxDeCaracteres(options);
+  const alphabet = jeux.join('');
+  for (let essai = 0; essai < TIRAGES_MAX; essai++) {
+    let resultat = '';
+    for (let i = 0; i < longueur; i++) resultat += alphabet[entierAleatoire(alphabet.length, source)];
+    if (jeux.every((jeu) => [...resultat].some((c) => jeu.includes(c)))) return resultat;
+  }
+  throw new Error('Source de hasard défaillante.');
+}
+
+/**
+ * Logarithme en base 2 d'un grand entier positif, précis au-delà de 2^53.
+ * @param {bigint} n
+ */
+export function log2Grand(n) {
+  if (n <= 0n) throw new RangeError('log2 d’un nombre non positif.');
+  const bits = n.toString(2).length;
+  if (bits <= 53) return Math.log2(Number(n));
+  const decalage = bits - 53;
+  return Math.log2(Number(n >> BigInt(decalage))) + decalage;
+}
+
+/**
+ * Nombre de mots de passe que peut produire genererMotDePasse : mots de `longueur` caractères de
+ * l'alphabet contenant au moins un caractère de chaque famille. Par inclusion-exclusion :
+ * somme, sur chaque sous-ensemble S des familles, de (−1)^|S| × (N − taille de S)^longueur.
+ * @param {number} longueur
+ * @param {Options} options
+ * @returns {bigint}
+ */
+export function nombreDeMotsDePasse(longueur, options) {
+  verifierLongueur(longueur);
+  const tailles = jeuxDeCaracteres(options).map((jeu) => jeu.length);
+  const total = tailles.reduce((a, b) => a + b, 0);
+  let somme = 0n;
+  for (let masque = 0; masque < 1 << tailles.length; masque++) {
+    let retires = 0;
+    let signe = 1n;
+    for (let i = 0; i < tailles.length; i++) {
+      if (masque & (1 << i)) {
+        retires += tailles[i];
+        signe = -signe;
+      }
+    }
+    somme += signe * BigInt(total - retires) ** BigInt(longueur);
+  }
+  return somme;
+}
+
+/**
+ * Entropie exacte, en bits, d'un mot de passe produit par genererMotDePasse.
+ * Légèrement inférieure à longueur × log2(N) : l'obligation d'utiliser chaque famille retire
+ * quelques combinaisons.
+ * @param {number} longueur
+ * @param {Options} options
+ */
+export function entropieMotDePasse(longueur, options) {
+  return log2Grand(nombreDeMotsDePasse(longueur, options));
+}
+
+// --- Phrases secrètes ---------------------------------------------------------------------------
+
+/**
+ * @param {number} nbMots
+ * @throws {ErreurSaisie} hors de [NB_MOTS_MIN, NB_MOTS_MAX]
+ */
+function verifierNbMots(nbMots) {
+  if (!Number.isInteger(nbMots) || nbMots < NB_MOTS_MIN || nbMots > NB_MOTS_MAX) {
+    throw new ErreurSaisie(`Le nombre de mots doit être un entier de ${NB_MOTS_MIN} à ${NB_MOTS_MAX}.`);
+  }
+}
+
+/**
+ * Phrase secrète : mots tirés indépendamment et uniformément dans la liste (un mot peut revenir),
+ * séparés par un tiret.
+ * @param {number} nbMots de NB_MOTS_MIN à NB_MOTS_MAX
+ * @param {Source} [source]
+ * @param {readonly string[]} [mots]
+ */
+export function genererPhrase(nbMots, source = sourceCrypto, mots = MOTS) {
+  verifierNbMots(nbMots);
+  return Array.from({ length: nbMots }, () => mots[entierAleatoire(mots.length, source)]).join(SEPARATEUR);
+}
+
+/**
+ * Entropie exacte d'une phrase secrète : nbMots × log2(taille de la liste).
+ * @param {number} nbMots
+ * @param {readonly string[]} [mots]
+ */
+export function entropiePhrase(nbMots, mots = MOTS) {
+  verifierNbMots(nbMots);
+  return nbMots * Math.log2(mots.length);
+}
+
+// --- Force et temps de cassage ------------------------------------------------------------------
+
+/**
+ * Niveaux de force. Le seuil « Fort » est fixé à 80 bits, le minimum que la CNIL demande pour un
+ * mot de passe seul (délibération 2022-100) ; « Faible » en dessous de 50 bits, le minimum qu'elle
+ * admet avec des mesures complémentaires (blocage après plusieurs échecs, par exemple).
+ */
+export const NIVEAUX = Object.freeze([
+  { nom: 'Faible', min: 0 },
+  { nom: 'Moyen', min: 50 },
+  { nom: 'Fort', min: 80 },
+  { nom: 'Très fort', min: 100 },
+]);
+
+/**
+ * Niveau de force correspondant à une entropie.
+ * @param {number} bits
+ * @returns {{ nom: string, rang: number }} rang de 0 (Faible) à 3 (Très fort)
+ */
+export function niveauForce(bits) {
+  let rang = 0;
+  for (let i = 0; i < NIVEAUX.length; i++) if (bits >= NIVEAUX[i].min) rang = i;
+  return { nom: NIVEAUX[rang].nom, rang };
+}
+
+/**
+ * Vitesse d'attaque supposée : cent milliards d'essais par seconde, l'ordre de grandeur d'un
+ * attaquant équipé de quelques cartes graphiques face à une empreinte rapide (MD5, NTLM) volée.
+ */
+export const ESSAIS_PAR_SECONDE = 1e11;
+
+/**
+ * Temps moyen d'une attaque par force brute : en moyenne, la moitié des 2^bits possibilités est
+ * essayée avant de trouver la bonne.
+ * @param {number} bits
+ * @param {number} [essaisParSeconde]
+ * @returns {number} secondes
+ */
+export function tempsDeCassage(bits, essaisParSeconde = ESSAIS_PAR_SECONDE) {
+  return 2 ** (bits - 1) / essaisParSeconde;
+}
+
+const MINUTE = 60;
+const HEURE = 60 * MINUTE;
+const JOUR = 24 * HEURE;
+const AN = 365.25 * JOUR;
+const MOIS = AN / 12;
+
+/** @param {number} n @param {string} singulier @param {string} [pluriel] */
+const accorder = (n, singulier, pluriel = `${singulier}s`) =>
+  `${n.toLocaleString('fr-FR')} ${n > 1 ? pluriel : singulier}`;
+
+/**
+ * Durée lisible en français : « moins d'une seconde », « 3 minutes », « 12 ans »,
+ * « 4,2 millions d'années ». Au-delà de mille milliards d'années, la durée n'a plus de sens concret.
+ * @param {number} secondes
+ */
+export function formaterDuree(secondes) {
+  if (!(secondes >= 1)) return 'moins d’une seconde';
+  if (secondes < MINUTE) return accorder(Math.floor(secondes), 'seconde');
+  if (secondes < HEURE) return accorder(Math.floor(secondes / MINUTE), 'minute');
+  if (secondes < JOUR) return accorder(Math.floor(secondes / HEURE), 'heure');
+  if (secondes < MOIS) return accorder(Math.floor(secondes / JOUR), 'jour');
+  if (secondes < AN) return `${Math.floor(secondes / MOIS)} mois`;
+  const ans = secondes / AN;
+  if (ans < 1e6) return accorder(Math.floor(ans), 'an');
+  if (ans >= 1e12) return 'plus de mille milliards d’années';
+  const [diviseur, unite] = ans >= 1e9 ? [1e9, 'milliard'] : [1e6, 'million'];
+  // Deux chiffres significatifs : « 4,2 millions », « 37 millions », « 120 millions ».
+  const valeur = Number((ans / diviseur).toPrecision(2));
+  return `${valeur.toLocaleString('fr-FR')} ${valeur >= 2 ? `${unite}s` : unite} d’années`;
+}
+
+// --- Analyse d'un mot de passe saisi -----------------------------------------------------------
+
+/**
+ * Mots de passe parmi les plus répandus dans les fuites de données (en minuscules).
+ * Un attaquant les essaie en premier : leur coût est minime.
+ */
+export const COURANTS = Object.freeze([
+  '123456',
+  '123456789',
+  '12345678',
+  '1234567',
+  '12345',
+  '1234567890',
+  '111111',
+  '000000',
+  '123123',
+  '654321',
+  'password',
+  'motdepasse',
+  'azerty',
+  'azertyuiop',
+  'qwerty',
+  'qwertyuiop',
+  'abc123',
+  'iloveyou',
+  'jetaime',
+  'soleil',
+  'bonjour',
+  'doudou',
+  'loulou',
+  'chouchou',
+  'coucou',
+  'marseille',
+  'paris',
+  'football',
+  'admin',
+  'welcome',
+  'letmein',
+  'dragon',
+  'monkey',
+  'sunshine',
+  'princesse',
+  'chocolat',
+  'superman',
+  'batman',
+  'pokemon',
+  'master',
+  'secret',
+  'toto',
+  'azerty123',
+  'password1',
+  'qwerty123',
+  'motdepasse1',
+  'nicolas',
+  'julien',
+  'camille',
+  'thomas',
+  'alexandre',
+  'olivier',
+]);
+
+/** Rangées de clavier AZERTY et QWERTY : « azerty », « qsdfgh » ou « asdf » se tapent sans réfléchir. */
+const RANGEES = ['azertyuiop', 'qsdfghjklm', 'wxcvbn', 'qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+
+/** Substitutions « leet » courantes : p@ssw0rd, s0l3il… */
+const LEET = /** @type {Record<string, string>} */ ({
+  0: 'o',
+  1: 'i',
+  3: 'e',
+  4: 'a',
+  5: 's',
+  7: 't',
+  '@': 'a',
+  $: 's',
+  '!': 'i',
+});
+
+/** Coût (en bits) d'un mot de passe courant : log2 de la taille de la liste. */
+const COUT_COURANT = Math.log2(COURANTS.length);
+/** Coût d'un mot du dictionnaire français. */
+const COUT_MOT = Math.log2(MOTS.length);
+/** Coût d'une rangée de clavier : choix de la rangée, du sens et du point de départ. */
+const COUT_RANGEE = Math.log2(RANGEES.length * 2 * 10);
+/** Coût d'une année de 1900 à 2099. */
+const COUT_ANNEE = Math.log2(200);
+/** Séparateurs usuels entre les mots d'une phrase secrète. */
+const SEPARATEURS = ' -_.,;:+/';
+/** Longueur minimale d'un mot du dictionnaire reconnu dans un mot de passe. */
+const MOT_MIN = 4;
+
+const ENSEMBLE_COURANTS = new Set(COURANTS);
+/** Mot → coût. Un mot présent dans les deux listes prend le coût, plus faible, d'un mot de passe courant. */
+const DICTIONNAIRE = new Map([
+  ...MOTS.filter((m) => m.length >= MOT_MIN).map((m) => /** @type {[string, number]} */ ([m, COUT_MOT])),
+  ...COURANTS.map((m) => /** @type {[string, number]} */ ([m, COUT_COURANT])),
+]);
+const MOT_MAX = Math.max(...[...DICTIONNAIRE.keys()].map((m) => m.length));
+
+/** Familles reconnues dans un mot de passe saisi, avec la taille de chacune. */
+const TAILLES = Object.freeze({
+  minuscules: 26,
+  majuscules: 26,
+  chiffres: 10,
+  // Caractères ASCII imprimables qui ne sont ni lettres ni chiffres, espace compris.
+  symboles: 33,
+  // Lettres accentuées, émojis… : un alphabet plus vaste, estimé à 100 caractères.
+  autres: 100,
+});
+
+/** @typedef {keyof typeof TAILLES} FamilleSaisie */
+
+/** @param {string} c un caractère (point de code) */
+function familleDe(c) {
+  if (c >= 'a' && c <= 'z') return 'minuscules';
+  if (c >= 'A' && c <= 'Z') return 'majuscules';
+  if (c >= '0' && c <= '9') return 'chiffres';
+  const code = /** @type {number} */ (c.codePointAt(0));
+  return code >= 0x20 && code <= 0x7e ? 'symboles' : 'autres';
+}
+
+/**
+ * @typedef {'courant' | 'mot' | 'repetition' | 'suite' | 'clavier' | 'annee' | 'separateur'} TypeMotif
+ */
+
+/**
+ * @typedef {object} Motif motif reconnu dans le mot de passe
+ * @property {TypeMotif} type
+ * @property {string} texte
+ */
+
+/**
+ * @typedef {object} Analyse
+ * @property {number} longueur nombre de caractères (un émoji compte pour un)
+ * @property {FamilleSaisie[]} familles familles présentes
+ * @property {number} alphabet taille de l'alphabet supposé (somme des familles présentes)
+ * @property {number} entropieBrute longueur × log2(alphabet) : entropie si tout était tiré au hasard
+ * @property {number} entropie estimation retenue, en bits
+ * @property {Motif[]} motifs motifs qui affaiblissent le mot de passe
+ */
+
+/**
+ * Estime la robustesse d'un mot de passe saisi.
+ *
+ * Le mot de passe est découpé en morceaux (programmation dynamique) de façon à minimiser le coût
+ * total pour un attaquant. Un morceau est soit un caractère isolé (log2 de l'alphabet), soit un
+ * motif : mot de passe courant, mot du dictionnaire (majuscules et substitutions « leet » comprises),
+ * répétition (« aaaa »), suite (« abcd », « 4321 »), rangée de clavier (« azerty »), année
+ * (« 1987 »), ou symbole déjà utilisé plus tôt (séparateur répété).
+ * @param {string} texte
+ * @returns {Analyse}
+ */
+export function analyserMotDePasse(texte) {
+  const car = Array.from(texte);
+  const n = car.length;
+  const familles = /** @type {FamilleSaisie[]} */ (Object.keys(TAILLES)).filter((f) =>
+    car.some((c) => familleDe(c) === f),
+  );
+  const alphabet = familles.reduce((somme, f) => somme + TAILLES[f], 0);
+  if (n === 0) return { longueur: 0, familles, alphabet, entropieBrute: 0, entropie: 0, motifs: [] };
+
+  const coutCaractere = Math.log2(alphabet);
+  const minuscule = car.map((c) => c.toLowerCase());
+  const normalise = minuscule.map((c) => LEET[c] ?? c);
+
+  /** @type {{ cout: number, debut: number, motif: Motif | null }[]} meilleur découpage de car[0..i[ */
+  const meilleur = [{ cout: 0, debut: 0, motif: null }];
+  for (let i = 1; i <= n; i++) meilleur.push({ cout: Number.POSITIVE_INFINITY, debut: 0, motif: null });
+
+  /**
+   * Propose le morceau car[debut..fin[ au coût donné.
+   * @param {number} debut @param {number} fin @param {number} cout @param {TypeMotif | null} type
+   */
+  const proposer = (debut, fin, cout, type) => {
+    const total = meilleur[debut].cout + cout;
+    if (total < meilleur[fin].cout) {
+      meilleur[fin] = { cout: total, debut, motif: type ? { type, texte: car.slice(debut, fin).join('') } : null };
+    }
+  };
+
+  for (let i = 0; i < n; i++) {
+    // Caractère isolé ; un séparateur déjà utilisé plus tôt (« soleil-jardin-… ») ne coûte qu'un bit.
+    const repete = SEPARATEURS.includes(car[i]) && car.slice(0, i).includes(car[i]);
+    proposer(i, i + 1, repete ? 1 : coutCaractere, repete ? 'separateur' : null);
+
+    // Mots courants et mots du dictionnaire.
+    for (let fin = i + MOT_MIN; fin <= Math.min(n, i + MOT_MAX); fin++) {
+      const brut = minuscule.slice(i, fin).join('');
+      const exact = DICTIONNAIRE.has(brut);
+      const cle = exact ? brut : normalise.slice(i, fin).join('');
+      const cout = DICTIONNAIRE.get(cle);
+      if (cout === undefined) continue;
+      // Un bit pour les majuscules, un pour les substitutions : l'attaquant essaie ces variantes.
+      const majuscules = car.slice(i, fin).some((c) => familleDe(c) === 'majuscules');
+      const variantes = (majuscules ? 1 : 0) + (exact ? 0 : 1);
+      proposer(i, fin, cout + variantes, ENSEMBLE_COURANTS.has(cle) ? 'courant' : 'mot');
+    }
+
+    // Répétitions (« aaa ») et suites (« abc », « 987 ») d'au moins 3 caractères.
+    for (const pas of [0, 1, -1]) {
+      let fin = i + 1;
+      while (
+        fin < n &&
+        familleDe(car[fin]) === familleDe(car[i]) &&
+        /** @type {number} */ (car[fin].codePointAt(0)) - /** @type {number} */ (car[fin - 1].codePointAt(0)) === pas
+      ) {
+        fin++;
+        if (fin - i >= 3) {
+          proposer(
+            i,
+            fin,
+            coutCaractere + Math.log2(fin - i) + (pas === 0 ? 0 : 1),
+            pas === 0 ? 'repetition' : 'suite',
+          );
+        }
+      }
+    }
+
+    // Rangées de clavier d'au moins 4 touches, dans un sens ou dans l'autre.
+    for (let fin = i + 4; fin <= n; fin++) {
+      const morceau = minuscule.slice(i, fin).join('');
+      const inverse = [...morceau].reverse().join('');
+      if (!RANGEES.some((r) => r.includes(morceau) || r.includes(inverse))) break;
+      proposer(i, fin, COUT_RANGEE + Math.log2(fin - i), 'clavier');
+    }
+
+    // Années de 1900 à 2099.
+    if (i + 4 <= n && /^(19|20)\d\d$/.test(car.slice(i, i + 4).join(''))) proposer(i, i + 4, COUT_ANNEE, 'annee');
+  }
+
+  /** @type {Motif[]} */
+  const motifs = [];
+  for (let fin = n; fin > 0; fin = meilleur[fin].debut) {
+    const { motif } = meilleur[fin];
+    if (motif) motifs.unshift(motif);
+  }
+
+  const entropieBrute = n * coutCaractere;
+  const entropie = Math.min(meilleur[n].cout, entropieBrute);
+  // Si la force brute est plus rapide que le découpage, les motifs n'y changent rien.
+  return { longueur: n, familles, alphabet, entropieBrute, entropie, motifs: entropie < entropieBrute ? motifs : [] };
+}

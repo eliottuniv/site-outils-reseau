@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#1f5fbf" />
+    <meta name="description" content="Générateur de mot de passe sécurisé et de phrases secrètes, 100 % local. Testez la force d’un mot de passe : entropie en bits et temps de cassage." />
+    <title>Générateur de mot de passe sécurisé et test de force · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/generateur-mot-de-passe.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Générateur de mots de passe</h1>
+      <p class="chapeau">
+        Créez un mot de passe sécurisé ou une phrase secrète facile à retenir, puis vérifiez sa robustesse.
+        Tout est tiré au hasard par votre navigateur (<code>crypto.getRandomValues</code>) : rien ne quitte votre
+        appareil.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <div class="onglets" role="tablist" aria-label="Type de secret">
+          <button type="button" role="tab" id="onglet-mdp" aria-controls="panneau-mdp" aria-selected="true">
+            Mot de passe
+          </button>
+          <button type="button" role="tab" id="onglet-phrase" aria-controls="panneau-phrase" aria-selected="false"
+            tabindex="-1">
+            Phrase secrète
+          </button>
+        </div>
+        <input type="hidden" id="mode" name="mode" value="mdp" />
+
+        <div class="panneau" id="panneau-mdp" role="tabpanel" aria-labelledby="onglet-mdp">
+          <div class="curseur">
+            <label for="longueur">Longueur</label>
+            <output id="valeur-longueur" for="longueur" class="curseur-valeur">16 caractères</output>
+            <input type="range" id="longueur" name="longueur" min="8" max="64" step="1" value="16"
+              aria-describedby="aide-longueur" />
+          </div>
+          <p class="aide" id="aide-longueur">De 8 à 64 caractères ; 16 au moins pour un mot de passe très fort.</p>
+
+          <fieldset class="familles">
+            <legend>Caractères utilisés</legend>
+            <div class="case">
+              <input type="checkbox" id="majuscules" name="majuscules" checked />
+              <label for="majuscules">Majuscules <span class="mono exemple-car">A-Z</span></label>
+            </div>
+            <div class="case">
+              <input type="checkbox" id="minuscules" name="minuscules" checked />
+              <label for="minuscules">Minuscules <span class="mono exemple-car">a-z</span></label>
+            </div>
+            <div class="case">
+              <input type="checkbox" id="chiffres" name="chiffres" checked />
+              <label for="chiffres">Chiffres <span class="mono exemple-car">0-9</span></label>
+            </div>
+            <div class="case">
+              <input type="checkbox" id="symboles" name="symboles" checked />
+              <label for="symboles">Symboles <span class="mono exemple-car">!@#$%^&amp;*…</span></label>
+            </div>
+          </fieldset>
+          <div class="case">
+            <input type="checkbox" id="ambigus" name="ambigus" aria-describedby="aide-ambigus" />
+            <label for="ambigus">Exclure les caractères ambigus</label>
+          </div>
+          <p class="aide" id="aide-ambigus">
+            Retire <code>0</code>, <code>O</code>, <code>1</code>, <code>l</code> et <code>I</code>, faciles à confondre
+            quand on recopie le mot de passe à la main (clé Wi-Fi, téléviseur…).
+          </p>
+        </div>
+
+        <div class="panneau" id="panneau-phrase" role="tabpanel" aria-labelledby="onglet-phrase" hidden>
+          <div class="curseur">
+            <label for="mots">Nombre de mots</label>
+            <output id="valeur-mots" for="mots" class="curseur-valeur">6 mots</output>
+            <input type="range" id="mots" name="mots" min="4" max="8" step="1" value="6" aria-describedby="aide-mots" />
+          </div>
+          <p class="aide" id="aide-mots">
+            Mots français courants, sans accent, séparés par un tiret : <code>chamois-lanterne-quai-sabot</code>.
+            Chaque mot ajoute environ 10 bits ; il en faut 8 pour dépasser 80 bits.
+          </p>
+        </div>
+
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-label="Résultat">
+        <div class="secret-carte">
+          <p class="secret-libelle" id="libelle-secret">Mot de passe généré</p>
+          <p class="secret-valeur mono" id="secret"></p>
+          <div class="boutons" id="actions-secret">
+            <button type="button" id="regenerer" class="regenerer">Régénérer</button>
+          </div>
+        </div>
+
+        <div class="force" id="force-generee">
+          <div class="force-barre" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+          <p class="force-texte"></p>
+        </div>
+
+        <div class="tableau-defilant">
+          <table class="resultats">
+            <caption class="visuellement-cache">Robustesse du secret généré</caption>
+            <tbody id="details-generes"></tbody>
+          </table>
+        </div>
+        <p class="aide hypothese">
+          Temps moyen d’une attaque par force brute à cent milliards d’essais par seconde.
+        </p>
+      </section>
+
+      <section class="testeur" aria-labelledby="titre-test">
+        <h2 id="titre-test">Tester la force d’un mot de passe</h2>
+        <div class="saisie">
+          <label for="test">Mot de passe à tester</label>
+          <p class="aide" id="aide-test">
+            L’analyse se fait dans votre navigateur : rien n’est envoyé sur le réseau, ni enregistré, ni écrit dans
+            l’adresse de la page.
+          </p>
+          <div class="champ-avec-bouton">
+            <input type="password" id="test" name="test" autocomplete="off" autocapitalize="off" spellcheck="false"
+              aria-describedby="aide-test" />
+            <button type="button" id="afficher" aria-pressed="false" aria-controls="test">Afficher</button>
+          </div>
+        </div>
+
+        <div id="resultat-test">
+          <p class="verdict invite" id="invite-test">Saisissez un mot de passe pour estimer sa robustesse.</p>
+          <div class="force" id="force-testee" hidden>
+            <div class="force-barre" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+            <p class="force-texte"></p>
+          </div>
+          <div class="tableau-defilant" id="zone-details-testes" hidden>
+            <table class="resultats">
+              <caption class="visuellement-cache">Robustesse du mot de passe testé</caption>
+              <tbody id="details-testes"></tbody>
+            </table>
+          </div>
+          <ul class="remarques" id="remarques" aria-label="Points faibles détectés" hidden></ul>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre la robustesse d’un mot de passe</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>L’entropie, en bits</h3>
+            <p>
+              L’entropie mesure le hasard d’un secret. Un mot de passe de <em>L</em> caractères tirés au hasard parmi
+              <em>N</em> possibles a une entropie de :
+            </p>
+            <pre class="formule">H = L × log2(N) bits</pre>
+            <p>
+              Chaque bit double le nombre de possibilités : 80 bits, c’est 2<sup>80</sup>, soit environ un million de
+              milliards de milliards de combinaisons. Allonger le mot de passe fait monter l’entropie bien plus vite
+              qu’ajouter une famille de caractères.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Force brute et dictionnaire</h3>
+            <p>
+              L’attaque par <strong>force brute</strong> essaie toutes les combinaisons. Après le vol d’une base
+              d’empreintes, quelques cartes graphiques testent de l’ordre de cent milliards de mots de passe par
+              seconde : c’est l’hypothèse retenue ici pour le temps de cassage.
+            </p>
+            <p>
+              L’attaque par <strong>dictionnaire</strong> commence par les mots de passe déjà fuités, les mots
+              courants et leurs variantes (<code>P@ssw0rd</code>, <code>Soleil2024</code>) : un mot de passe
+              « complexe » mais prévisible tombe en quelques secondes. Le testeur en tient compte.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Les recommandations de l’ANSSI</h3>
+            <p>
+              L’Agence nationale de la sécurité des systèmes d’information recommande un mot de passe
+              <strong>différent pour chaque service</strong>, long et imprévisible, une phrase secrète quand il
+              faut le retenir, un <strong>gestionnaire de mots de passe</strong> pour tous les autres, et la
+              double authentification sur les comptes importants (messagerie, banque).
+            </p>
+            <p>
+              La CNIL demande au moins 80 bits pour un mot de passe seul, et 50 bits si le service bloque les
+              essais répétés : ce sont les seuils des niveaux « Moyen » et « Fort » de cet outil.
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : quelle longueur choisir ?</h3>
+        <p>
+          Avec les quatre familles cochées, l’alphabet compte 87 caractères, soit log2(87) ≈ 6,4 bits par caractère.
+          Le temps indiqué est le temps moyen d’une force brute à cent milliards d’essais par seconde.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>8 caractères : 50 bits.</strong> Trouvé en 2 heures environ : suffisant seulement si le service
+            bloque les essais répétés.
+          </li>
+          <li>
+            <strong>12 caractères : 77 bits.</strong> Environ 20 000 ans, mais encore sous les 80 bits de la CNIL.
+          </li>
+          <li>
+            <strong>13 caractères : 83 bits.</strong> Environ 2 millions d’années : le seuil de 80 bits est franchi.
+          </li>
+          <li>
+            <strong>16 caractères : 103 bits.</strong> Plus de mille milliards d’années : c’est le réglage par
+            défaut du générateur.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Ce générateur de mot de passe est-il sûr ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Oui : chaque caractère est tiré par <code>crypto.getRandomValues</code>, le générateur aléatoire
+                cryptographique du navigateur, sans le biais du modulo. Le mot de passe est créé sur votre appareil,
+                n’est jamais envoyé ni enregistré, et la page fonctionne même hors ligne. Le lien partagé ne contient
+                que les réglages, jamais le mot de passe.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quelle longueur pour un mot de passe sécurisé ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Visez au moins 80 bits d’entropie, le minimum demandé par la CNIL : 13 caractères tirés au hasard
+                parmi majuscules, minuscules, chiffres et symboles, ou 8 mots pour une phrase secrète. Avec un
+                gestionnaire de mots de passe, rien n’empêche d’aller à 20 caractères ou plus.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Mot de passe ou phrase secrète : que choisir ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Une phrase secrète (<code>chamois-lanterne-quai-sabot-…</code>) est plus longue mais bien plus facile
+                à retenir et à taper : idéale pour le mot de passe principal d’un gestionnaire ou la session d’un
+                ordinateur. Pour tous les autres comptes, enregistrés dans le gestionnaire, un mot de passe aléatoire
+                de 16 caractères est plus compact.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment tester la force d’un mot de passe sans risque ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le testeur de cette page analyse le mot de passe dans votre navigateur, sans aucun envoi : il repère
+                les mots de passe courants, les mots du dictionnaire, les suites (<code>1234</code>), les rangées de
+                clavier (<code>azerty</code>) et les années, puis estime l’entropie restante. Évitez en revanche de
+                saisir votre vrai mot de passe sur un site qui l’envoie à un serveur.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Faut-il changer régulièrement de mot de passe ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Pas sans raison : un changement imposé à date fixe pousse à des variantes prévisibles
+                (<code>Soleil2024</code> puis <code>Soleil2025</code>). Les recommandations actuelles, dont celles du
+                NIST américain, préfèrent un mot de passe long et unique par service, changé immédiatement en cas de
+                fuite ou de doute.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

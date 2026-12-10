@@ -167,6 +167,7 @@ a {
 code,
 .mono,
 input[type="text"],
+input[type="password"],
 textarea {
   font-family: var(--police-mono);
   font-variant-ligatures: none;
@@ -366,11 +367,12 @@ button:active {
   display: none;
 }
 
-/* Écran moyen : la navigation reste visible sur une ligne ; les icônes sont retirées pour gagner la place.
-   Avec 7 outils, la barre complète (icônes comprises) demande environ 1 000px de contenu, d'où le seuil
-   de 66em, la largeur maximale du contenu (au-delà, l'en-tête dispose de plus de 1 000px).
+/* Barre horizontale : la navigation tient sur une ligne sans les icônes (gardées dans le menu mobile,
+   les cartes de l'accueil et les titres). Avec 8 outils, la barre avec icônes demanderait environ
+   1 140px, plus que la largeur maximale du contenu (66rem, soit 1 016px utiles) ; sans icônes, environ
+   880px avec le nom du site, 770px sans.
    Seuils en em : ils suivent la taille de police choisie dans le navigateur, comme les libellés. */
-@media (48em < width < 66em) {
+@media (width > 52em) {
   #entete {
     column-gap: 0.75rem;
   }
@@ -389,7 +391,7 @@ button:active {
 }
 
 /* Juste au-dessus du menu burger : le logo garde son icône, son nom reste lu par les lecteurs d'écran. */
-@media (48em < width < 55em) {
+@media (52em < width < 58em) {
   .logo span {
     position: absolute;
     width: 1px;
@@ -401,7 +403,7 @@ button:active {
 }
 
 /* Navigation mobile : menu déroulant sous l'en-tête. */
-@media (width <= 48em) {
+@media (width <= 52em) {
   .bouton-menu {
     display: inline-flex;
     order: 1;
@@ -774,6 +776,7 @@ main > .chapeau {
 }
 
 input[type="text"],
+input[type="password"],
 textarea {
   display: block;
   width: 100%;
@@ -797,11 +800,13 @@ textarea {
 }
 
 input[type="text"]:hover,
+input[type="password"]:hover,
 textarea:hover {
   border-color: color-mix(in srgb, var(--accent) 55%, var(--bordure-champ));
 }
 
 input[type="text"]:focus,
+input[type="password"]:focus,
 textarea:focus {
   outline: 2px solid transparent; /* visible en mode contraste élevé */
   background: var(--surface);
@@ -1471,6 +1476,263 @@ figcaption {
   .mon-ip {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* ---------- Générateur de mots de passe ------------------------------------------------- */
+
+/* Onglets « Mot de passe » / « Phrase secrète » : contrôle segmenté. */
+.onglets {
+  display: inline-flex;
+  gap: 0.25rem;
+  margin-bottom: 1.25rem;
+  padding: 0.25rem;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-radius: calc(var(--rayon) + 0.25rem);
+}
+
+.onglets [role="tab"] {
+  padding: 0.45rem 1rem;
+  color: var(--texte-doux);
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.onglets [role="tab"]:hover {
+  color: var(--texte);
+  background: transparent;
+}
+
+.onglets [role="tab"][aria-selected="true"] {
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--bordure);
+  box-shadow: var(--ombre-1);
+}
+
+/* Curseur : libellé à gauche, valeur à droite, glissière pleine largeur dessous. */
+.curseur {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  max-width: 40rem;
+}
+
+.curseur-valeur {
+  font-family: var(--police-mono);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+
+input[type="range"] {
+  flex-basis: 100%;
+  width: 100%;
+  height: 1.6rem;
+  margin: 0.35rem 0 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.familles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0 1rem;
+  max-width: 40rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: none;
+}
+
+.familles legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.familles .case {
+  margin-top: 0.75rem;
+}
+
+.exemple-car {
+  margin-left: 0.3rem;
+  font-size: 0.85em;
+  color: var(--texte-doux);
+}
+
+.panneau .aide:last-child {
+  margin-bottom: 0;
+}
+
+/* Secret généré : grande carte, comme l'adresse de « Mon adresse IP ». */
+.secret-carte {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.35rem;
+  background: radial-gradient(120% 140% at 0% 0%, var(--accent-doux), transparent 60%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--bordure));
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-2), var(--lueur);
+}
+
+.secret-libelle {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.secret-valeur {
+  margin: 0;
+  font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.secret-valeur.nouveau {
+  animation: apparaitre-secret 0.3s var(--courbe);
+}
+
+@keyframes apparaitre-secret {
+  from {
+    opacity: 0.2;
+    filter: blur(3px);
+  }
+}
+
+.car-chiffre {
+  color: var(--accent);
+}
+
+.car-symbole {
+  color: var(--hote);
+}
+
+.regenerer .icone {
+  transition: transform 0.4s var(--courbe);
+}
+
+.regenerer:hover .icone {
+  transform: rotate(90deg);
+}
+
+/* Barre de force : 4 segments remplis selon le niveau (0 Faible à 3 Très fort). */
+.force {
+  --couleur-force: var(--erreur);
+  margin: 1rem 0;
+}
+
+.force-barre {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.3rem;
+  max-width: 40rem;
+}
+
+.force-barre span {
+  height: 0.5rem;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-radius: 999px;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+
+.force[data-niveau="1"] {
+  --couleur-force: var(--hote);
+}
+
+.force[data-niveau="2"] {
+  --couleur-force: var(--accent-2);
+}
+
+.force[data-niveau="3"] {
+  --couleur-force: var(--succes);
+}
+
+.force[data-niveau="0"] .force-barre span:nth-child(-n + 1),
+.force[data-niveau="1"] .force-barre span:nth-child(-n + 2),
+.force[data-niveau="2"] .force-barre span:nth-child(-n + 3),
+.force[data-niveau="3"] .force-barre span {
+  background: var(--couleur-force);
+  border-color: var(--couleur-force);
+}
+
+.force-texte {
+  margin: 0.5rem 0 0;
+}
+
+.force-texte strong {
+  color: var(--couleur-force);
+}
+
+.hypothese {
+  margin-top: 0.6rem;
+}
+
+/* Testeur : champ masqué et bouton « Afficher » côte à côte. */
+.testeur {
+  margin-top: 2.5rem;
+}
+
+.champ-avec-bouton {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+.champ-avec-bouton input {
+  flex: 1;
+  min-width: 0;
+}
+
+.champ-avec-bouton button {
+  flex-shrink: 0;
+  min-width: 6rem;
+}
+
+#resultat-test {
+  margin-top: 1rem;
+}
+
+.remarques {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.remarques li {
+  position: relative;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.8rem 0.5rem 2rem;
+  background: var(--hote-fond);
+  border-radius: var(--rayon);
+}
+
+.remarques li::before {
+  content: "!";
+  position: absolute;
+  top: 0.55rem;
+  left: 0.7rem;
+  display: grid;
+  place-items: center;
+  width: 0.95rem;
+  height: 0.95rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--surface);
+  background: var(--hote);
+  border-radius: 50%;
 }
 
 /* ---------- Exemples pré-remplis --------------------------------------------------------- */

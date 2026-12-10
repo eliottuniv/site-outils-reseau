@@ -16,6 +16,7 @@ const pages = {
   appartenance: 'outils/appartenance.html',
   agregation: 'outils/agregation.html',
   'mon-ip': 'outils/mon-ip.html',
+  'generateur-mot-de-passe': 'outils/generateur-mot-de-passe.html',
 };
 
 /** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
@@ -28,6 +29,7 @@ const raccourcis = {
   appartenance: 'Appartenance et chevauchement',
   agregation: 'Agrégation de routes',
   'mon-ip': 'Mon adresse IP publique',
+  'generateur-mot-de-passe': 'Générateur de mots de passe',
 };
 
 export default defineConfig({
@@ -47,7 +49,7 @@ export default defineConfig({
         name: 'Outils réseau',
         short_name: 'Outils réseau',
         description:
-          'Calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6, appartenance et chevauchement de réseaux, agrégation de routes, convertisseur : utilisables hors ligne. Affichage de votre adresse IP publique.',
+          'Calculateur de sous-réseau IPv4, découpage VLSM, calculateur IPv6, appartenance et chevauchement de réseaux, agrégation de routes, convertisseur, générateur de mots de passe : utilisables hors ligne. Affichage de votre adresse IP publique.',
         lang: 'fr',
         dir: 'ltr',
         display: 'standalone',
@@ -64,7 +66,7 @@ export default defineConfig({
           .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
       },
       workbox: {
-        // Tout le site (8 pages, scripts, styles, icônes) est mis en cache à l'installation. La page
+        // Tout le site (9 pages, scripts, styles, icônes) est mis en cache à l'installation. La page
         // « Mon adresse IP » s'ouvre hors ligne, mais la détection demande le réseau (message dédié).
         globPatterns: ['**/*.{html,js,css,svg,png}'],
         // L'image de partage ne sert qu'aux réseaux sociaux : inutile de la mettre en cache.
