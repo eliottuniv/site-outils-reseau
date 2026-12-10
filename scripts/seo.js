@@ -219,7 +219,7 @@ export function referencement({ site, nomSite, pages }) {
     url: new URL('og-image.png', site).href,
     largeur: 1200,
     hauteur: 630,
-    alt: `${nomSite} : calculateurs IPv4 et IPv6 gratuits. Exemple de calcul du sous-réseau 192.168.10.77/26.`,
+    alt: `${nomSite} : calculateurs IPv4 et IPv6 et générateur de mots de passe, gratuits. Exemple de calcul du sous-réseau 192.168.10.77/26.`,
   };
   return {
     name: 'referencement',
