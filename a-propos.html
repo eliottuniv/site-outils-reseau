@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" content="#1f5fbf" />
+    <meta name="description" content="À propos d’Outils réseau : pourquoi ce site d’outils gratuits existe, à qui il s’adresse, comment les calculs sont faits et vérifiés, et qui le réalise." />
+    <title>À propos du site Outils réseau : objectifs et fonctionnement</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/shared/layout.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info">
+      <p class="surtitre">Le site</p>
+      <h1>À propos</h1>
+      <p class="chapeau">
+        Outils réseau rassemble des calculateurs simples et fiables pour l’adressage IP, le DNS et les mots de passe,
+        utilisables gratuitement, sans inscription, sur ordinateur comme sur mobile.
+      </p>
+
+      <section aria-labelledby="titre-pourquoi">
+        <h2 id="titre-pourquoi">Pourquoi ce site</h2>
+        <p>
+          Calculer un sous-réseau, découper un plan d’adressage ou vérifier un enregistrement DNS sont des tâches
+          courantes, en cours comme en production. Beaucoup d’outils en ligne sont pourtant chargés de publicités
+          envahissantes, demandent une inscription ou donnent des résultats sans les expliquer.
+        </p>
+        <p>
+          Ce site part d’une idée simple : des outils rapides, qui montrent leur méthode. Chaque outil est suivi
+          d’un guide qui explique le principe, la formule, un exemple détaillé et les questions les plus fréquentes.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-public">
+        <h2 id="titre-public">À qui il s’adresse</h2>
+        <ul>
+          <li>aux étudiants en réseaux et télécoms, et aux candidats aux certifications, qui veulent vérifier leurs calculs et comprendre la méthode ;</li>
+          <li>aux administrateurs systèmes et réseau, qui ont besoin d’un résultat sûr en quelques secondes ;</li>
+          <li>à toute personne curieuse de son adresse IP, du DNS d’un domaine ou de la solidité d’un mot de passe.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titre-outils">
+        <h2 id="titre-outils">Les outils</h2>
+        <ul>
+          <li><a href="./outils/sous-reseau.html">Calculateur de sous-réseau IPv4</a> : réseau, diffusion, plage d’hôtes, masque inversé, binaire ;</li>
+          <li><a href="./outils/convertisseur.html">Convertisseur</a> : décimal, binaire, hexadécimal, masque et préfixe CIDR ;</li>
+          <li><a href="./outils/vlsm.html">Découpage VLSM</a> : sous-réseaux de tailles variables, export CSV et Markdown ;</li>
+          <li><a href="./outils/ipv6.html">Calculateur IPv6</a> : formes compressée et étendue, préfixes, types d’adresse, EUI-64 ;</li>
+          <li><a href="./outils/appartenance.html">Appartenance et chevauchement</a> de réseaux ;</li>
+          <li><a href="./outils/agregation.html">Agrégation de routes</a> : résumé CIDR et super-réseau ;</li>
+          <li><a href="./outils/mon-ip.html">Mon adresse IP publique</a> ;</li>
+          <li><a href="./outils/generateur-mot-de-passe.html">Générateur de mots de passe</a> et testeur de robustesse ;</li>
+          <li><a href="./outils/dns-lookup.html">Recherche DNS</a> par DNS-over-HTTPS.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titre-fonctionnement">
+        <h2 id="titre-fonctionnement">Comment ça marche</h2>
+        <ul>
+          <li>
+            <strong>Dans votre navigateur.</strong> Les calculs sont faits en JavaScript sur votre appareil : rien de
+            ce que vous saisissez n’est envoyé à un serveur du site. Seules la recherche DNS et la détection de
+            votre adresse IP interrogent un service extérieur, comme l’indique leur pied de page.
+          </li>
+          <li>
+            <strong>Vérifié par des tests.</strong> La logique de calcul est couverte par plusieurs centaines de tests
+            automatiques, cas limites compris (<code>/0</code>, <code>/31</code>, <code>/32</code>, adresses IPv6
+            compressées selon la RFC 5952…).
+          </li>
+          <li>
+            <strong>Hors ligne.</strong> Après une première visite, le site fonctionne sans connexion et peut s’installer
+            comme une application.
+          </li>
+          <li>
+            <strong>Partageable.</strong> Un lien reprend les valeurs saisies : il suffit de l’envoyer pour montrer un
+            résultat.
+          </li>
+          <li>
+            <strong>Accessible.</strong> Navigation au clavier, messages lus par les lecteurs d’écran, thèmes clair et
+            sombre.
+          </li>
+        </ul>
+        <p>
+          Le code source est public sur
+          <a href="https://github.com/eliottuniv/site-outils-reseau" rel="noopener">GitHub</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-auteur">
+        <h2 id="titre-auteur">Qui réalise le site</h2>
+        <p>
+          Le site est conçu et maintenu à titre personnel par
+          Eliott (eliottuniv).
+          Étudiant en BUT Réseaux et Télécommunications, je développe ces utilitaires réseau gratuits pour faciliter le calcul IP,
+          le diagnostic DNS et les tâches d’administration au quotidien.
+        </p>
+        <p>
+          Il est gratuit. Des annonces publicitaires pourront contribuer à couvrir son fonctionnement, sans jamais
+          conditionner l’accès aux outils.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-contribuer">
+        <h2 id="titre-contribuer">Une erreur, une idée ?</h2>
+        <p>
+          Un résultat qui vous semble faux, un outil qui vous manque : écrivez-moi depuis la page
+          <a href="./contact.html">Contact</a>. Chaque signalement est vérifié et, s’il est fondé, corrigé.
+        </p>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

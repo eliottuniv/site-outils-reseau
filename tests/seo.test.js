@@ -190,6 +190,8 @@ describe('pages du site', () => {
     'outils/mon-ip.html',
     'outils/generateur-mot-de-passe.html',
     'outils/dns-lookup.html',
+    'a-propos.html',
+    'contact.html',
     'mentions-legales.html',
     'politique-confidentialite.html',
   ];
@@ -204,8 +206,8 @@ describe('pages du site', () => {
       expect(description.length).toBeLessThanOrEqual(170);
     }
   });
-  it('ont chacune trois à cinq questions fréquentes, sauf l’accueil et les pages légales', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5, 5, 5, 0, 0]);
+  it('ont chacune trois à cinq questions fréquentes, sauf l’accueil et les pages d’information', () => {
+    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5, 5, 5, 0, 0, 0, 0]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);

@@ -459,7 +459,7 @@ button:active {
   margin: 0;
 }
 
-.liens-legaux ul {
+.liens-pied ul {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -469,35 +469,35 @@ button:active {
   list-style: none;
 }
 
-.liens-legaux a {
+.liens-pied a {
   color: inherit;
 }
 
-.liens-legaux a:hover,
-.liens-legaux a[aria-current="page"] {
+.liens-pied a:hover,
+.liens-pied a[aria-current="page"] {
   color: var(--accent);
 }
 
-/* ---------- Pages légales (mentions légales, confidentialité) ---------------------------- */
+/* ---------- Pages d'information (à propos, contact, mentions légales, confidentialité) ------- */
 
-.page-legale {
+.page-info {
   max-width: 75ch;
 }
 
-.page-legale section {
+.page-info section {
   margin-top: 2.25rem;
 }
 
-.page-legale p,
-.page-legale li {
+.page-info p,
+.page-info li {
   line-height: 1.65;
 }
 
-.page-legale address {
+.page-info address {
   font-style: normal;
 }
 
-.page-legale .maj {
+.page-info .maj {
   font-size: 0.875rem;
   color: var(--texte-doux);
 }

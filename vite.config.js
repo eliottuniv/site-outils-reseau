@@ -21,12 +21,14 @@ const pages = {
 };
 
 /** Pages d'information, liées depuis le pied de page : construites et dans le sitemap, sans raccourci PWA. */
-const pagesLegales = {
+const pagesInfo = {
+  'a-propos': 'a-propos.html',
+  contact: 'contact.html',
   'mentions-legales': 'mentions-legales.html',
   'politique-confidentialite': 'politique-confidentialite.html',
 };
 
-const toutesLesPages = { ...pages, ...pagesLegales };
+const toutesLesPages = { ...pages, ...pagesInfo };
 
 /** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
 /** @type {Record<string, string>} */
@@ -76,7 +78,7 @@ export default defineConfig({
           .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
       },
       workbox: {
-        // Tout le site (12 pages, scripts, styles, icônes) est mis en cache à l'installation. Les pages
+        // Tout le site (14 pages, scripts, styles, icônes) est mis en cache à l'installation. Les pages
         // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
         // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
