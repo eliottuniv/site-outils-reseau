@@ -334,6 +334,16 @@ button:active {
   animation: pivoter 0.4s var(--courbe);
 }
 
+/* Le bouton est écrit dans le HTML au build, sans aria-pressed : layout.js le pose d'après le thème réel.
+   D'ici là, une seule icône garde sa place, invisible, pour que l'en-tête ne bouge pas. */
+.bouton-theme:not([aria-pressed]) .icone-soleil {
+  display: none;
+}
+
+.bouton-theme:not([aria-pressed]) .icone-lune {
+  visibility: hidden;
+}
+
 .bouton-menu {
   display: none;
 }
@@ -459,6 +469,11 @@ button:active {
   margin: 0;
 }
 
+#pied .signature {
+  margin-top: 0.75rem;
+  font-size: 0.8rem;
+}
+
 .liens-pied ul {
   display: flex;
   flex-wrap: wrap;
@@ -503,6 +518,42 @@ button:active {
 }
 
 /* ---------- Titres des pages ------------------------------------------------------------- */
+
+/* Fil d'Ariane : Accueil › page courante. */
+.fil-ariane ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.fil-ariane li + li::before {
+  content: "›";
+  margin-right: 0.25rem;
+  color: var(--texte-doux);
+}
+
+.fil-ariane a {
+  color: inherit;
+}
+
+.fil-ariane a:hover {
+  color: var(--accent);
+}
+
+/* Avertissement affiché seulement si JavaScript est désactivé. */
+.avis-sans-js {
+  max-width: 44rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--bordure);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--rayon);
+  background: var(--surface);
+}
 
 .surtitre {
   display: block;
@@ -625,7 +676,8 @@ main > .chapeau {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--succes) 18%, transparent);
 }
 
-/* Grille symétrique 2 × 2 (une colonne sur mobile). */
+/* Grille des outils : une colonne sur mobile, deux sur tablette, trois sur grand écran (9 outils = 3 × 3,
+   sans carte isolée en bas). */
 .cartes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -638,6 +690,12 @@ main > .chapeau {
 @media (max-width: 680px) {
   .cartes {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (width > 60em) {
+  .cartes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -1817,6 +1875,27 @@ input[type="range"] {
 }
 
 /* ---------- Guide pédagogique et FAQ ----------------------------------------------------- */
+
+/* « Voir aussi » : trois outils proches, sous le guide d'un outil. */
+.voir-aussi {
+  margin-top: 4rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.voir-aussi > h2 {
+  margin-top: 0;
+  font-size: 1.45rem;
+}
+
+.cartes-compactes {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+.cartes-compactes .carte {
+  padding: 1.1rem 1.25rem 1rem;
+  animation: none;
+}
 
 .guide {
   margin-top: 4rem;

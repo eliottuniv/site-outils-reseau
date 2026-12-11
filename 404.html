@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Cette page n’existe pas ou a été déplacée. Retrouvez ici tous les outils réseau : sous-réseau IPv4, VLSM, IPv6, DNS, mots de passe." />
+    <title>Page introuvable · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/accueil.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <section class="accroche" aria-labelledby="titre-erreur">
+        <p class="surtitre">Erreur 404</p>
+        <h1 id="titre-erreur">Page introuvable</h1>
+        <p class="chapeau">
+          L’adresse demandée ne correspond à aucune page du site : elle a peut-être été mal saisie, ou la page a
+          été déplacée. Vous pouvez revenir à l’<a href="/">accueil</a> ou ouvrir directement l’un des outils
+          ci-dessous.
+        </p>
+      </section>
+      <h2 class="visuellement-cache">Outils disponibles</h2>
+      <ul class="cartes" id="cartes"></ul>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

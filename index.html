@@ -6,7 +6,8 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" content="#1f5fbf" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
     <meta name="description" content="Outils réseau gratuits et sans inscription : calculateur de sous-réseau IPv4, VLSM, IPv6, agrégation de routes, recherche DNS, générateur de mot de passe sécurisé." />
     <title>Outils réseau en ligne : sous-réseau IPv4, VLSM, IPv6, CIDR</title>
     <script>
@@ -26,13 +27,130 @@
           robustes. Tous les calculs se font dans votre navigateur.
         </p>
         <ul class="points-forts" aria-label="Points forts">
-          <li>Calculs 100 % locaux</li>
-          <li>Sans inscription</li>
-          <li>Calcul en temps réel</li>
+          <li>Calculs dans votre navigateur</li>
+          <li>Gratuit, sans inscription</li>
+          <li>Utilisable hors ligne</li>
         </ul>
       </section>
       <h2 class="visuellement-cache">Outils disponibles</h2>
       <ul class="cartes" id="cartes"></ul>
+
+      <section class="guide" aria-labelledby="titre-usages">
+        <h2 id="titre-usages">Quel outil pour quel besoin ?</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Préparer un plan d’adressage</h3>
+            <p>
+              Partez du bloc attribué à votre site et du nombre de machines par service. Le
+              <a href="/outils/vlsm.html">découpage VLSM</a> place les sous-réseaux du plus grand au plus petit,
+              sans chevauchement ; le <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a> détaille
+              ensuite chaque bloc : adresse réseau, passerelle possible, diffusion et masque à configurer.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Vérifier une configuration existante</h3>
+            <p>
+              Avant d’ajouter une route ou une règle de pare-feu, l’outil
+              <a href="/outils/appartenance.html">appartenance et chevauchement</a> indique quel réseau d’une liste
+              contient une adresse et repère les doublons. L’<a href="/outils/agregation.html">agrégation de
+              routes</a> résume ensuite plusieurs préfixes en un minimum d’entrées.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Passer à IPv6</h3>
+            <p>
+              Le <a href="/outils/ipv6.html">calculateur IPv6</a> écrit une adresse sous sa forme compressée
+              normalisée (RFC 5952) et sous sa forme complète, donne le type d’adresse et la plage du préfixe, et
+              calcule l’identifiant d’interface EUI-64 à partir d’une adresse MAC.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Diagnostiquer un domaine ou une connexion</h3>
+            <p>
+              La <a href="/outils/dns-lookup.html">recherche DNS</a> affiche les enregistrements A, AAAA, MX, TXT
+              (SPF, DMARC), NS, SOA et CAA d’un domaine, utiles pour une messagerie qui ne reçoit plus. La page
+              <a href="/outils/mon-ip.html">mon adresse IP</a> montre l’adresse publique sous laquelle vous sortez
+              sur Internet.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Réviser un cours ou un examen</h3>
+            <p>
+              Chaque outil est suivi d’un guide : principe, méthode, exemple résolu pas à pas et questions
+              fréquentes. Le <a href="/outils/convertisseur.html">convertisseur</a> entraîne aux passages entre
+              décimal, binaire et hexadécimal, base de tout calcul de masque.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Sécuriser vos accès</h3>
+            <p>
+              Le <a href="/outils/generateur-mot-de-passe.html">générateur de mots de passe</a> tire des mots de
+              passe et des phrases secrètes avec le générateur aléatoire cryptographique du navigateur, et estime
+              la robustesse d’un mot de passe existant sans jamais l’envoyer.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-fonctionnement">
+        <h2 id="titre-fonctionnement">Comment fonctionne le site</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Vos données restent chez vous</h3>
+            <p>
+              Les calculs sont faits en JavaScript dans votre navigateur : les adresses et mots de passe saisis ne
+              sont envoyés à aucun serveur. Seuls deux outils ont besoin d’Internet, et le signalent : « Mon
+              adresse IP » et « Recherche DNS ». Le détail figure dans la
+              <a href="/politique-confidentialite.html">politique de confidentialité</a>.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Des résultats vérifiés et partageables</h3>
+            <p>
+              Chaque calcul est couvert par des tests automatiques, cas limites compris (<code>/0</code>,
+              <code>/31</code>, <code>/32</code>, adresses IPv4 dans IPv6). Le bouton « Copier le lien » produit
+              une adresse qui rouvre l’outil avec les mêmes valeurs : pratique pour un ticket ou un compte rendu de
+              TP.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-faq">
+        <h2 id="titre-faq">Questions fréquentes</h2>
+        <div class="faq">
+        <details class="faq-question">
+          <summary>Les outils sont-ils gratuits ?</summary>
+          <div class="faq-reponse">
+            <p>
+              Oui, tous les outils sont gratuits et sans inscription. Aucun compte n’est nécessaire et aucune limite
+              d’utilisation n’est appliquée.
+            </p>
+          </div>
+        </details>
+        <details class="faq-question">
+          <summary>Puis-je utiliser le site sans connexion à Internet ?</summary>
+          <div class="faq-reponse">
+            <p>
+              Oui. Après une première visite, le site est enregistré par votre navigateur et les calculateurs
+              fonctionnent hors ligne. Vous pouvez aussi l’installer comme une application depuis le menu du
+              navigateur. Les pages « Mon adresse IP » et « Recherche DNS » restent les seules à demander une
+              connexion.
+            </p>
+          </div>
+        </details>
+        <details class="faq-question">
+          <summary>Que faire si un résultat me paraît faux ?</summary>
+          <div class="faq-reponse">
+            <p>
+              Copiez le lien de l’outil avec le bouton « Copier le lien » et envoyez-le avec le résultat attendu
+              par la page <a href="/contact.html">Contact</a> : chaque signalement est vérifié, et la correction
+              est accompagnée d’un test pour que l’erreur ne revienne pas.
+            </p>
+          </div>
+        </details>
+        </div>
+      </section>
     </main>
     <footer id="pied"></footer>
   </body>

@@ -1,6 +1,7 @@
 import { resolve } from 'node:path';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import { gabarit } from './scripts/gabarit.js';
 import { referencement } from './scripts/seo.js';
 
 /** Adresse publique du site : URL canoniques, Open Graph, sitemap.xml et robots.txt. */
@@ -30,6 +31,9 @@ const pagesInfo = {
 
 const toutesLesPages = { ...pages, ...pagesInfo };
 
+/** Page servie par GitHub Pages pour toute adresse inconnue : construite, mais hors du sitemap. */
+const pageErreur = { 404: '404.html' };
+
 /** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
 /** @type {Record<string, string>} */
 const raccourcis = {
@@ -48,6 +52,8 @@ export default defineConfig({
   // Le site est publié sur https://labo-reseau.fr/ (domaine personnalisé, fichier public/CNAME) : base = '/'
   base: new URL(SITE).pathname,
   plugins: [
+    // Le gabarit (en-tête, fil d'Ariane, pied de page) d'abord : le référencement lit le fil d'Ariane écrit.
+    gabarit({ domaine: new URL(SITE).hostname }),
     referencement({ site: SITE, nomSite: 'Outils réseau', pages: Object.values(toutesLesPages) }),
     VitePWA({
       // Le service worker est enregistré par src/ui/shared/layout.js, commun à toutes les pages.
@@ -78,7 +84,7 @@ export default defineConfig({
           .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
       },
       workbox: {
-        // Tout le site (14 pages, scripts, styles, icônes) est mis en cache à l'installation. Les pages
+        // Tout le site (15 pages avec la 404, scripts, styles, icônes) est mis en cache à l'installation. Les pages
         // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
         // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
@@ -96,7 +102,10 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: Object.fromEntries(
-        Object.entries(toutesLesPages).map(([nom, chemin]) => [nom, resolve(import.meta.dirname, chemin)]),
+        Object.entries({ ...toutesLesPages, ...pageErreur }).map(([nom, chemin]) => [
+          nom,
+          resolve(import.meta.dirname, chemin),
+        ]),
       ),
     },
   },

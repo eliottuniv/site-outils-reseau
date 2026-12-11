@@ -1,111 +1,14 @@
 /**
- * En-tête, navigation, pied de page et bascule de thème, communs à toutes les pages.
- * Chaque page contient <header id="entete"></header> et <footer id="pied"></footer>.
+ * Comportement commun à toutes les pages : menu mobile, bascule de thème, zone d'annonces pour les
+ * lecteurs d'écran, service worker. L'en-tête, la navigation et le pied de page sont écrits dans le HTML
+ * au build (scripts/gabarit.js) : ce module ne fait qu'y brancher les boutons.
  */
 
 import '../../styles/main.css';
-import { icone } from './icones.js';
 
 const BASE = import.meta.env.BASE_URL;
 
-/**
- * @typedef {object} Outil
- * @property {string} chemin
- * @property {string} titre
- * @property {string} court libellé court de la barre de navigation horizontale
- * @property {string} description
- * @property {import('./icones.js').NomIcone} icone
- * @property {string} badge famille de l'outil, affichée en surtitre
- * @property {string[]} etiquettes notions couvertes, affichées sur la carte d'accueil
- * @property {string} [externe] l'outil interroge un service externe : phrase qui le signale dans le pied de page
- */
-
-/** @type {Outil[]} Liens de navigation : ajouter ici chaque nouvel outil. */
-export const OUTILS = [
-  {
-    chemin: 'outils/sous-reseau.html',
-    titre: 'Calculateur de sous-réseau',
-    court: 'Sous-réseau',
-    description: 'Réseau, diffusion, plage d’hôtes, masque inversé et type d’une adresse IPv4.',
-    icone: 'sous-reseau',
-    badge: 'IPv4',
-    etiquettes: ['CIDR', 'Wildcard', 'Binaire'],
-  },
-  {
-    chemin: 'outils/convertisseur.html',
-    titre: 'Convertisseur',
-    court: 'Convertisseur',
-    description: 'Décimal, binaire, hexadécimal ; masque ↔ préfixe CIDR ; adresse IPv4 en entier.',
-    icone: 'convertisseur',
-    badge: 'Bases',
-    etiquettes: ['Bin', 'Hex', 'Masques'],
-  },
-  {
-    chemin: 'outils/vlsm.html',
-    titre: 'Découpage VLSM',
-    court: 'VLSM',
-    description: 'Répartition d’un réseau IPv4 en sous-réseaux de tailles variables, export CSV et Markdown.',
-    icone: 'vlsm',
-    badge: 'IPv4',
-    etiquettes: ['VLSM', 'RFC 3021', 'CSV'],
-  },
-  {
-    chemin: 'outils/ipv6.html',
-    titre: 'Calculateur IPv6',
-    court: 'IPv6',
-    description: 'Forme compressée (RFC 5952) et étendue, préfixe, plage, type d’adresse, MAC ↔ EUI-64.',
-    icone: 'ipv6',
-    badge: 'IPv6',
-    etiquettes: ['RFC 5952', 'EUI-64', 'PTR'],
-  },
-  {
-    chemin: 'outils/appartenance.html',
-    titre: 'Appartenance et chevauchement',
-    court: 'Appartenance',
-    description: 'Une adresse est-elle dans un réseau ? Quels réseaux d’une liste se chevauchent ?',
-    icone: 'appartenance',
-    badge: 'IPv4',
-    etiquettes: ['CIDR', 'Plus long préfixe', 'Doublons'],
-  },
-  {
-    chemin: 'outils/agregation.html',
-    titre: 'Agrégation de routes',
-    court: 'Agrégation',
-    description: 'Résumé de plusieurs préfixes IPv4 : blocs CIDR exacts et super-réseau minimal.',
-    icone: 'agregation',
-    badge: 'IPv4',
-    etiquettes: ['Supernet', 'Résumé', 'CIDR'],
-  },
-  {
-    chemin: 'outils/mon-ip.html',
-    titre: 'Mon adresse IP publique',
-    court: 'Mon IP',
-    description: 'Votre adresse IP publique IPv4 et IPv6, avec l’opérateur, l’ASN et la localisation approximative.',
-    icone: 'mon-ip',
-    badge: 'IPv4 · IPv6',
-    etiquettes: ['IP publique', 'FAI', 'ASN'],
-    externe: 'Pour connaître votre adresse publique, cette page interroge ipify et ipwho.is.',
-  },
-  {
-    chemin: 'outils/generateur-mot-de-passe.html',
-    titre: 'Générateur de mots de passe',
-    court: 'Mots de passe',
-    description: 'Mots de passe et phrases secrètes aléatoires, entropie en bits et test de robustesse.',
-    icone: 'cadenas',
-    badge: 'Sécurité',
-    etiquettes: ['Entropie', 'Phrase secrète', '100 % local'],
-  },
-  {
-    chemin: 'outils/dns-lookup.html',
-    titre: 'Recherche DNS',
-    court: 'DNS',
-    description: 'Enregistrements A, AAAA, MX, TXT, NS, SOA, CAA et PTR d’un domaine, par DNS-over-HTTPS.',
-    icone: 'dns',
-    badge: 'DNS',
-    etiquettes: ['MX', 'SPF · DMARC', 'PTR'],
-    externe: 'Pour interroger le DNS, cette page envoie le nom recherché à Cloudflare ou à Google (DNS-over-HTTPS).',
-  },
-];
+export { OUTILS, PAGES_INFO } from '../../lib/catalogue.js';
 
 /**
  * Crée un élément avec ses attributs et son texte (jamais de HTML injecté).
@@ -140,66 +43,23 @@ export function annoncer(message) {
   }, 50);
 }
 
-/**
- * Normalise un chemin pour comparer la page courante aux liens : « / » et « /index.html »,
- * ou « outils/vlsm » et « outils/vlsm.html » (GitHub Pages sert aussi les pages sans extension).
- */
-function normaliser(/** @type {string} */ chemin) {
-  return chemin.replace(/index\.html$/, '').replace(/\.html$/, '');
-}
-
-const courant = normaliser(window.location.pathname);
-const outilCourant = OUTILS.find((o) => normaliser(BASE + o.chemin) === courant);
-
-function construireEntete() {
+/** Branche le menu mobile et le bouton de thème écrits dans l'en-tête, et y ajoute la zone d'annonces. */
+function brancherEntete() {
   const entete = document.getElementById('entete');
   if (!entete) return;
-
-  const lienAccueil = creer('a', { href: BASE, class: 'logo' });
-  lienAccueil.append(icone('logo', 'icone logo-icone'), creer('span', {}, 'Outils réseau'));
-
-  const liste = creer('ul');
-  for (const outil of OUTILS) {
-    const href = BASE + outil.chemin;
-    const lien = creer('a', { href });
-    // Libellé court dans la barre horizontale, titre complet dans le menu déroulant (voir main.css).
-    lien.append(
-      icone(outil.icone),
-      creer('span', { class: 'libelle-court' }, outil.court),
-      creer('span', { class: 'libelle-long' }, outil.titre),
-    );
-    if (outil === outilCourant) lien.setAttribute('aria-current', 'page');
-    const item = creer('li');
-    item.append(lien);
-    liste.append(item);
-  }
-  const nav = creer('nav', { id: 'navigation', 'aria-label': 'Outils' });
-  nav.append(liste);
-
-  entete.append(
-    creer('a', { href: '#contenu', class: 'lien-evitement' }, 'Aller au contenu'),
-    lienAccueil,
-    boutonMenu(entete, nav),
-    nav,
-    boutonTheme(),
-    zoneAnnonce,
-  );
+  const menu = entete.querySelector('.bouton-menu');
+  const theme = entete.querySelector('.bouton-theme');
+  if (menu instanceof HTMLButtonElement) brancherMenu(entete, menu);
+  if (theme instanceof HTMLButtonElement) brancherTheme(theme);
+  entete.append(zoneAnnonce);
 }
 
 /**
  * Bouton « menu » affiché sur mobile : ouvre et ferme la navigation.
  * @param {HTMLElement} entete
- * @param {HTMLElement} nav
+ * @param {HTMLButtonElement} bouton
  */
-function boutonMenu(entete, nav) {
-  const bouton = creer('button', {
-    type: 'button',
-    class: 'bouton-icone bouton-menu',
-    'aria-controls': nav.id,
-    'aria-expanded': 'false',
-    'aria-label': 'Menu des outils',
-  });
-  bouton.append(icone('menu', 'icone icone-ouvrir'), icone('fermer', 'icone icone-fermer'));
+function brancherMenu(entete, bouton) {
   const basculer = (/** @type {boolean} */ ouvert) => {
     bouton.setAttribute('aria-expanded', String(ouvert));
     entete.classList.toggle('menu-ouvert', ouvert);
@@ -211,14 +71,14 @@ function boutonMenu(entete, nav) {
       bouton.focus();
     }
   });
-  return bouton;
 }
 
-/** Bouton qui alterne thème clair et sombre ; le choix est mémorisé. */
-function boutonTheme() {
+/**
+ * Bouton qui alterne thème clair et sombre ; le choix est mémorisé.
+ * @param {HTMLButtonElement} bouton
+ */
+function brancherTheme(bouton) {
   const racine = document.documentElement;
-  const bouton = creer('button', { type: 'button', class: 'bouton-icone bouton-theme' });
-  bouton.append(icone('lune', 'icone icone-lune'), icone('soleil', 'icone icone-soleil'));
   const estSombre = () =>
     racine.dataset.theme
       ? racine.dataset.theme === 'sombre'
@@ -262,60 +122,6 @@ function boutonTheme() {
   // soir), l'état annoncé du bouton et son infobulle doivent suivre.
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', actualiser);
   actualiser();
-  return bouton;
-}
-
-/** Ajoute l'icône de l'outil devant le titre de la page. */
-function decorerTitre() {
-  const titre = document.querySelector('main h1');
-  if (!titre || !outilCourant) return;
-  const pastille = creer('span', { class: 'titre-icone', 'aria-hidden': 'true' });
-  pastille.append(icone(outilCourant.icone));
-  const surtitre = creer('span', { class: 'surtitre' }, outilCourant.badge);
-  titre.prepend(pastille);
-  titre.before(surtitre);
-}
-
-function construirePied() {
-  const pied = document.getElementById('pied');
-  if (!pied) return;
-  pied.append(
-    creer(
-      'p',
-      {},
-      outilCourant?.externe ?? 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.',
-    ),
-    creer(
-      'p',
-      {},
-      'Le site fonctionne aussi hors ligne après une première visite, et s’installe comme une application.',
-    ),
-    liensInfo(),
-  );
-}
-
-/** Pages d'information liées depuis le pied de page de chaque page. */
-export const PAGES_INFO = [
-  { chemin: 'a-propos.html', titre: 'À propos' },
-  { chemin: 'contact.html', titre: 'Contact' },
-  { chemin: 'mentions-legales.html', titre: 'Mentions légales' },
-  { chemin: 'politique-confidentialite.html', titre: 'Politique de confidentialité' },
-];
-
-/** Liens du pied de page vers les pages d'information ; la page courante est marquée aria-current. */
-function liensInfo() {
-  const liste = creer('ul');
-  for (const { chemin, titre } of PAGES_INFO) {
-    const href = BASE + chemin;
-    const lien = creer('a', { href }, titre);
-    if (normaliser(href) === courant) lien.setAttribute('aria-current', 'page');
-    const item = creer('li');
-    item.append(lien);
-    liste.append(item);
-  }
-  const nav = creer('nav', { class: 'liens-pied', 'aria-label': 'Informations sur le site' });
-  nav.append(liste);
-  return nav;
 }
 
 /**
@@ -340,7 +146,5 @@ function enregistrerServiceWorker() {
   else window.addEventListener('load', enregistrer);
 }
 
-construireEntete();
-decorerTitre();
-construirePied();
+brancherEntete();
 enregistrerServiceWorker();

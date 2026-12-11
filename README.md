@@ -46,7 +46,9 @@ src/ui/shared/              en-tête, navigation, thème, service worker, icône
 src/styles/main.css         styles : jetons light-dark(), thèmes, animations (prefers-reduced-motion)
 ```
 
-Pour ajouter un outil : une page dans `outils/`, un module dans `src/lib/` (avec ses tests), un module dans `src/ui/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `OUTILS` (`src/ui/shared/layout.js`).
+Pour ajouter un outil : une page dans `outils/` (avec `<header id="entete"></header>`, `<main id="contenu">` et `<footer id="pied"></footer>` vides), un module dans `src/lib/` (avec ses tests), un module dans `src/ui/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `OUTILS` (`src/lib/catalogue.js`, avec trois outils `lies` pour « Voir aussi »).
+
+Au build (et en développement), `scripts/gabarit.js` écrit dans chaque page l’en-tête, la navigation, le fil d’Ariane, l’encadré « Voir aussi », les cartes de l’accueil et le pied de page à partir du catalogue : le HTML servi contient tous les liens sans attendre JavaScript. `src/ui/shared/layout.js` n’y branche que le menu mobile et le bouton de thème. `scripts/seo.js` ajoute ensuite canonique, Open Graph et JSON-LD (dont `BreadcrumbList`) ; `404.html` est servie par GitHub Pages pour toute adresse inconnue (non indexée, hors du sitemap).
 
 ## Déploiement
 

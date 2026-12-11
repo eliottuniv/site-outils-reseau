@@ -4,10 +4,13 @@
  * Source unique : le <title>, la <meta name="description"> et la FAQ (<details class="faq-question">) écrits
  * dans chaque page HTML. Le plugin en dérive l'URL canonique, les balises Open Graph et les données
  * structurées JSON-LD (WebSite pour l'accueil, WebApplication + FAQPage pour un outil, WebPage pour une
- * page d'information comme les mentions légales) : elles ne peuvent pas diverger du contenu visible.
+ * page d'information comme les mentions légales, BreadcrumbList d'après le fil d'Ariane visible) : elles ne
+ * peuvent pas diverger du contenu visible. La page d'erreur 404 n'est pas indexée : ni canonique ni partage.
+ *
+ * Le fil d'Ariane est écrit par le plugin du gabarit (scripts/gabarit.js), placé avant celui-ci.
  */
 
-/** @typedef {'accueil' | 'outil' | 'page'} TypePage */
+/** @typedef {'accueil' | 'outil' | 'page' | 'erreur'} TypePage */
 
 /**
  * @typedef {object} Page
@@ -28,6 +31,7 @@
  * @property {string} description
  * @property {string} titreOutil titre de l'outil (<h1>), sans le nom du site
  * @property {{ question: string, reponse: string }[]} faq
+ * @property {string | null} ariane nom de la page dans le fil d'Ariane visible, s'il y en a un
  */
 
 const ENTITES = /** @type {Record<string, string>} */ ({
@@ -83,11 +87,14 @@ export function lireMeta(html) {
   )) {
     faq.push({ question: texteBrut(question), reponse: texteBrut(reponse) });
   }
+  const fil = html.match(/<nav class="fil-ariane"[\s\S]*?<\/nav>/)?.[0];
+  const ariane = fil?.match(/<span aria-current="page">([\s\S]*?)<\/span>/)?.[1];
   return {
     titre: texteBrut(titre),
     description: texteBrut(description),
     titreOutil: h1 ? texteBrut(h1) : texteBrut(titre),
     faq,
+    ariane: ariane ? texteBrut(ariane) : null,
   };
 }
 
@@ -102,14 +109,15 @@ export function urlPage(site, chemin) {
 }
 
 /**
- * Nature d'une page d'après son chemin : l'accueil, un outil (dossier outils/) ou une page
- * d'information (mentions légales, politique de confidentialité…).
+ * Nature d'une page d'après son chemin : l'accueil, un outil (dossier outils/), la page d'erreur 404
+ * ou une page d'information (mentions légales, politique de confidentialité…).
  * @param {string} chemin chemin depuis la racine du site, avec ou sans / initial
  * @returns {TypePage}
  */
 export function typePage(chemin) {
   const relatif = chemin.split('?')[0].replace(/^\/+/, '');
   if (relatif === '' || relatif === 'index.html') return 'accueil';
+  if (relatif === '404.html') return 'erreur';
   return relatif.startsWith('outils/') ? 'outil' : 'page';
 }
 
@@ -120,6 +128,24 @@ export function typePage(chemin) {
  */
 export function jsonLD(donnees) {
   return JSON.stringify(donnees).replace(/</g, '\\u003c');
+}
+
+/**
+ * Fil d'Ariane (Accueil › page), ou null si la page n'en affiche pas.
+ * @param {MetaPage} meta
+ * @param {string} url
+ * @param {string} site
+ */
+export function filArianeLD(meta, url, site) {
+  if (!meta.ariane) return null;
+  return {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#ariane`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: site },
+      { '@type': 'ListItem', position: 2, name: meta.ariane, item: url },
+    ],
+  };
 }
 
 /**
@@ -139,9 +165,9 @@ export function donneesStructurees(meta, url, { site, nomSite, type }) {
       inLanguage: 'fr',
     };
   }
-  if (type === 'page') {
-    return {
-      '@context': 'https://schema.org',
+  const ariane = filArianeLD(meta, url, site);
+  if (type === 'page' || type === 'erreur') {
+    const page = {
       '@type': 'WebPage',
       name: meta.titreOutil,
       url,
@@ -149,6 +175,9 @@ export function donneesStructurees(meta, url, { site, nomSite, type }) {
       inLanguage: 'fr',
       isPartOf: { '@type': 'WebSite', name: nomSite, url: site },
     };
+    return ariane
+      ? { '@context': 'https://schema.org', '@graph': [page, ariane] }
+      : { '@context': 'https://schema.org', ...page };
   }
   /** @type {Record<string, unknown>[]} */
   const graphe = [
@@ -180,6 +209,7 @@ export function donneesStructurees(meta, url, { site, nomSite, type }) {
       })),
     });
   }
+  if (ariane) graphe.push(ariane);
   return { '@context': 'https://schema.org', '@graph': graphe };
 }
 
@@ -255,6 +285,11 @@ export function referencement({ site, nomSite, pages }) {
         const chemin = path.split('?')[0];
         const type = typePage(chemin);
         const url = urlPage(site, type === 'accueil' ? 'index.html' : chemin);
+        // Page d'erreur : servie à toute adresse inconnue, elle ne doit être ni indexée ni partagée.
+        if (type === 'erreur') {
+          lireMeta(html);
+          return html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>');
+        }
         const balises = balisesHead(lireMeta(html), url, { site, nomSite, image, type });
         return html.replace('</head>', `  ${balises}\n  </head>`);
       },

@@ -108,3 +108,27 @@ export function icone(nom, classe = 'icone') {
   }
   return svg;
 }
+
+/** Échappe une valeur d'attribut. @param {string} texte */
+const echapper = (texte) => texte.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/**
+ * Même icône que icone(), en texte HTML : utilisée au build pour écrire l'en-tête et les cartes dans
+ * les pages (scripts/gabarit.js). Les attributs viennent de FORMES, jamais d'une saisie.
+ * @param {NomIcone} nom
+ * @param {string} [classe]
+ */
+export function iconeHTML(nom, classe = 'icone') {
+  const formes = FORMES[nom]
+    .map(([balise, attributs]) => {
+      const attrs = Object.entries(attributs)
+        .map(([a, v]) => ` ${a}="${echapper(v)}"`)
+        .join('');
+      return `<${balise}${attrs}></${balise}>`;
+    })
+    .join('');
+  return (
+    `<svg class="${echapper(classe)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"` +
+    ` stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${formes}</svg>`
+  );
+}

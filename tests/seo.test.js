@@ -56,7 +56,14 @@ describe('lireMeta', () => {
         { question: 'Pourquoi /31 ?', reponse: 'RFC 3021.' },
         { question: 'Et /32 ?', reponse: 'Un hôte. Seul.' },
       ],
+      ariane: null,
     });
+  });
+  it('lit le nom de la page dans le fil d’Ariane visible', () => {
+    const fil =
+      '<nav class="fil-ariane" aria-label="Fil d’Ariane"><ol><li><a href="/">Accueil</a></li>' +
+      '<li><span aria-current="page">Découpage &amp; VLSM</span></li></ol></nav>';
+    expect(lireMeta(page(fil)).ariane).toBe('Découpage & VLSM');
   });
   it('refuse une page sans titre ou sans description', () => {
     expect(() => lireMeta('<html><head><title>T</title></head></html>')).toThrow();
@@ -84,7 +91,21 @@ describe('jsonLD', () => {
 });
 
 describe('donneesStructurees', () => {
-  const meta = { titre: 'T', description: 'D', titreOutil: 'Outil', faq: [{ question: 'Q ?', reponse: 'R.' }] };
+  const meta = {
+    titre: 'T',
+    description: 'D',
+    titreOutil: 'Outil',
+    faq: [{ question: 'Q ?', reponse: 'R.' }],
+    ariane: /** @type {string | null} */ (null),
+  };
+  const ariane = (/** @type {string} */ url, /** @type {string} */ nom) => ({
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#ariane`,
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Accueil', item: SITE },
+      { '@type': 'ListItem', position: 2, name: nom, item: url },
+    ],
+  });
 
   it("décrit l'accueil comme un WebSite", () => {
     expect(donneesStructurees(meta, SITE, { ...OPTIONS, type: 'accueil' })).toMatchObject({
@@ -103,6 +124,31 @@ describe('donneesStructurees', () => {
     expect(graphe[1]).toMatchObject({
       '@type': 'FAQPage',
       mainEntity: [{ '@type': 'Question', name: 'Q ?', acceptedAnswer: { '@type': 'Answer', text: 'R.' } }],
+    });
+  });
+  it('ajoute le fil d’Ariane d’un outil après sa FAQ', () => {
+    const url = `${SITE}outils/x.html`;
+    const { '@graph': graphe } = /** @type {{ '@graph': unknown[] }} */ (
+      donneesStructurees({ ...meta, ariane: 'Mon outil' }, url, { ...OPTIONS, type: 'outil' })
+    );
+    expect(graphe).toHaveLength(3);
+    expect(graphe[2]).toEqual(ariane(url, 'Mon outil'));
+  });
+  it('décrit une page d’information avec son fil d’Ariane dans un graphe', () => {
+    const url = `${SITE}contact.html`;
+    expect(donneesStructurees({ ...meta, ariane: 'Contact' }, url, { ...OPTIONS, type: 'page' })).toEqual({
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: 'Outil',
+          url,
+          description: 'D',
+          inLanguage: 'fr',
+          isPartOf: { '@type': 'WebSite', name: 'Outils réseau', url: SITE },
+        },
+        ariane(url, 'Contact'),
+      ],
     });
   });
   it('omet la FAQPage sans question', () => {
@@ -133,6 +179,7 @@ describe('typePage', () => {
     expect(typePage('outils/dns-lookup.html')).toBe('outil');
     expect(typePage('/mentions-legales.html')).toBe('page');
     expect(typePage('politique-confidentialite.html')).toBe('page');
+    expect(typePage('/404.html')).toBe('erreur');
   });
 });
 
@@ -206,8 +253,8 @@ describe('pages du site', () => {
       expect(description.length).toBeLessThanOrEqual(170);
     }
   });
-  it('ont chacune trois à cinq questions fréquentes, sauf l’accueil et les pages d’information', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5, 5, 5, 0, 0, 0, 0]);
+  it('ont chacune trois à cinq questions fréquentes, sauf les pages d’information', () => {
+    expect(metas.map((m) => m.faq.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 0, 0, 0, 0]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);
@@ -218,5 +265,20 @@ describe('pages du site', () => {
   it('sont toutes des entrées du build, donc dans le sitemap', () => {
     const config = readFileSync(resolve(racine, 'vite.config.js'), 'utf8');
     for (const chemin of chemins) expect(config).toContain(`'${chemin}'`);
+  });
+  it('ont une page 404 construite, hors du sitemap, au titre et à la description propres', () => {
+    const config = readFileSync(resolve(racine, 'vite.config.js'), 'utf8');
+    expect(config).toContain("const pageErreur = { 404: '404.html' }");
+    const erreur = lireMeta(readFileSync(resolve(racine, '404.html'), 'utf8'));
+    expect(metas.map((m) => m.titre)).not.toContain(erreur.titre);
+    expect(erreur.description.length).toBeGreaterThanOrEqual(100);
+    expect(erreur.description.length).toBeLessThanOrEqual(170);
+  });
+  it('déclarent une couleur de barre pour le thème clair et pour le sombre', () => {
+    for (const chemin of [...chemins, '404.html']) {
+      const html = readFileSync(resolve(racine, chemin), 'utf8');
+      expect(html, chemin).toContain('name="theme-color" media="(prefers-color-scheme: light)"');
+      expect(html, chemin).toContain('name="theme-color" media="(prefers-color-scheme: dark)"');
+    }
   });
 });
