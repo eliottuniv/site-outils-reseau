@@ -53,4 +53,4 @@ Pour ajouter un outil : une page dans `outils/`, un module dans `src/lib/` (avec
 Chaque push sur `main` lance `.github/workflows/deploy.yml` : vérifications, build, puis publication sur GitHub Pages
 (Settings → Pages → Source : **GitHub Actions**).
 
-Le site est servi sous `/site-outils-reseau/` (option `base` de `vite.config.js`) : à modifier si le dépôt change de nom.
+Le site est servi à la racine de https://labo-reseau.fr/ (domaine personnalisé déclaré par `public/CNAME`) : l'adresse est la constante `SITE` de `vite.config.js`, dont l'option `base` (`/`) est déduite.

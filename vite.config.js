@@ -4,7 +4,7 @@ import { defineConfig } from 'vitest/config';
 import { referencement } from './scripts/seo.js';
 
 /** Adresse publique du site : URL canoniques, Open Graph, sitemap.xml et robots.txt. */
-const SITE = 'https://eliottuniv.github.io/site-outils-reseau/';
+const SITE = 'https://labo-reseau.fr/';
 
 /** Une entrée par page HTML : ajouter ici chaque nouvel outil. */
 const pages = {
@@ -45,7 +45,7 @@ const raccourcis = {
 };
 
 export default defineConfig({
-  // Le site est publié sur https://eliottuniv.github.io/site-outils-reseau/
+  // Le site est publié sur https://labo-reseau.fr/ (domaine personnalisé, fichier public/CNAME) : base = '/'
   base: new URL(SITE).pathname,
   plugins: [
     referencement({ site: SITE, nomSite: 'Outils réseau', pages: Object.values(toutesLesPages) }),
