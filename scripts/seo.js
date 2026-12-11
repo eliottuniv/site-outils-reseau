@@ -3,9 +3,11 @@
  *
  * Source unique : le <title>, la <meta name="description"> et la FAQ (<details class="faq-question">) écrits
  * dans chaque page HTML. Le plugin en dérive l'URL canonique, les balises Open Graph et les données
- * structurées JSON-LD (WebSite pour l'accueil, WebApplication + FAQPage pour un outil) : elles ne
- * peuvent pas diverger du contenu visible.
+ * structurées JSON-LD (WebSite pour l'accueil, WebApplication + FAQPage pour un outil, WebPage pour une
+ * page d'information comme les mentions légales) : elles ne peuvent pas diverger du contenu visible.
  */
+
+/** @typedef {'accueil' | 'outil' | 'page'} TypePage */
 
 /**
  * @typedef {object} Page
@@ -100,6 +102,18 @@ export function urlPage(site, chemin) {
 }
 
 /**
+ * Nature d'une page d'après son chemin : l'accueil, un outil (dossier outils/) ou une page
+ * d'information (mentions légales, politique de confidentialité…).
+ * @param {string} chemin chemin depuis la racine du site, avec ou sans / initial
+ * @returns {TypePage}
+ */
+export function typePage(chemin) {
+  const relatif = chemin.split('?')[0].replace(/^\/+/, '');
+  if (relatif === '' || relatif === 'index.html') return 'accueil';
+  return relatif.startsWith('outils/') ? 'outil' : 'page';
+}
+
+/**
  * Sérialise des données JSON-LD pour un <script> : « < » est échappé, si bien qu'un texte
  * contenant « </script> » ne peut pas fermer la balise.
  * @param {unknown} donnees
@@ -112,10 +126,10 @@ export function jsonLD(donnees) {
  * Données structurées d'une page.
  * @param {MetaPage} meta
  * @param {string} url
- * @param {{ site: string, nomSite: string, accueil: boolean }} options
+ * @param {{ site: string, nomSite: string, type: TypePage }} options
  */
-export function donneesStructurees(meta, url, { site, nomSite, accueil }) {
-  if (accueil) {
+export function donneesStructurees(meta, url, { site, nomSite, type }) {
+  if (type === 'accueil') {
     return {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
@@ -123,6 +137,17 @@ export function donneesStructurees(meta, url, { site, nomSite, accueil }) {
       url,
       description: meta.description,
       inLanguage: 'fr',
+    };
+  }
+  if (type === 'page') {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: meta.titreOutil,
+      url,
+      description: meta.description,
+      inLanguage: 'fr',
+      isPartOf: { '@type': 'WebSite', name: nomSite, url: site },
     };
   }
   /** @type {Record<string, unknown>[]} */
@@ -162,10 +187,10 @@ export function donneesStructurees(meta, url, { site, nomSite, accueil }) {
  * Balises à ajouter dans le <head> d'une page.
  * @param {MetaPage} meta
  * @param {string} url
- * @param {{ site: string, nomSite: string, image: Image, accueil: boolean }} options
+ * @param {{ site: string, nomSite: string, image: Image, type: TypePage }} options
  */
 export function balisesHead(meta, url, options) {
-  const { nomSite, image, accueil } = options;
+  const { nomSite, image } = options;
   const meta_ = (/** @type {string} */ propriete, /** @type {string} */ valeur, cle = 'property') =>
     `<meta ${cle}="${propriete}" content="${attribut(valeur)}" />`;
   return [
@@ -187,7 +212,7 @@ export function balisesHead(meta, url, options) {
     meta_('twitter:description', meta.description, 'name'),
     meta_('twitter:image', image.url, 'name'),
     meta_('twitter:image:alt', image.alt, 'name'),
-    `<script type="application/ld+json">${jsonLD(donneesStructurees(meta, url, { ...options, accueil }))}</script>`,
+    `<script type="application/ld+json">${jsonLD(donneesStructurees(meta, url, options))}</script>`,
   ].join('\n    ');
 }
 
@@ -228,9 +253,9 @@ export function referencement({ site, nomSite, pages }) {
       handler(html, { path }) {
         // En développement, path peut porter une requête (?ip=…) : seul le chemin compte.
         const chemin = path.split('?')[0];
-        const accueil = chemin === '/' || chemin === '/index.html';
-        const url = urlPage(site, accueil ? 'index.html' : chemin);
-        const balises = balisesHead(lireMeta(html), url, { site, nomSite, image, accueil });
+        const type = typePage(chemin);
+        const url = urlPage(site, type === 'accueil' ? 'index.html' : chemin);
+        const balises = balisesHead(lireMeta(html), url, { site, nomSite, image, type });
         return html.replace('</head>', `  ${balises}\n  </head>`);
       },
     },

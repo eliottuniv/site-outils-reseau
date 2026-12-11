@@ -290,7 +290,30 @@ function construirePied() {
       {},
       'Le site fonctionne aussi hors ligne après une première visite, et s’installe comme une application.',
     ),
+    liensLegaux(),
   );
+}
+
+/** Pages d'information liées depuis le pied de page de chaque page. */
+export const PAGES_LEGALES = [
+  { chemin: 'mentions-legales.html', titre: 'Mentions légales' },
+  { chemin: 'politique-confidentialite.html', titre: 'Politique de confidentialité' },
+];
+
+/** Liens du pied de page vers les pages légales ; la page courante est marquée aria-current. */
+function liensLegaux() {
+  const liste = creer('ul');
+  for (const { chemin, titre } of PAGES_LEGALES) {
+    const href = BASE + chemin;
+    const lien = creer('a', { href }, titre);
+    if (normaliser(href) === courant) lien.setAttribute('aria-current', 'page');
+    const item = creer('li');
+    item.append(lien);
+    liste.append(item);
+  }
+  const nav = creer('nav', { class: 'liens-legaux', 'aria-label': 'Informations légales' });
+  nav.append(liste);
+  return nav;
 }
 
 /**

@@ -9,6 +9,7 @@ import {
   robots,
   sitemap,
   texteBrut,
+  typePage,
   urlPage,
 } from '../scripts/seo.js';
 
@@ -86,7 +87,7 @@ describe('donneesStructurees', () => {
   const meta = { titre: 'T', description: 'D', titreOutil: 'Outil', faq: [{ question: 'Q ?', reponse: 'R.' }] };
 
   it("décrit l'accueil comme un WebSite", () => {
-    expect(donneesStructurees(meta, SITE, { ...OPTIONS, accueil: true })).toMatchObject({
+    expect(donneesStructurees(meta, SITE, { ...OPTIONS, type: 'accueil' })).toMatchObject({
       '@type': 'WebSite',
       name: 'Outils réseau',
       url: SITE,
@@ -95,7 +96,7 @@ describe('donneesStructurees', () => {
   it('décrit un outil comme une WebApplication gratuite suivie de sa FAQ', () => {
     const url = `${SITE}outils/x.html`;
     const { '@graph': graphe } = /** @type {{ '@graph': Record<string, any>[] }} */ (
-      donneesStructurees(meta, url, { ...OPTIONS, accueil: false })
+      donneesStructurees(meta, url, { ...OPTIONS, type: 'outil' })
     );
     expect(graphe[0]).toMatchObject({ '@type': 'WebApplication', name: 'Outil', url, isAccessibleForFree: true });
     expect(graphe[0].offers).toEqual({ '@type': 'Offer', price: '0', priceCurrency: 'EUR' });
@@ -106,15 +107,38 @@ describe('donneesStructurees', () => {
   });
   it('omet la FAQPage sans question', () => {
     const { '@graph': graphe } = /** @type {{ '@graph': unknown[] }} */ (
-      donneesStructurees({ ...meta, faq: [] }, SITE, { ...OPTIONS, accueil: false })
+      donneesStructurees({ ...meta, faq: [] }, SITE, { ...OPTIONS, type: 'outil' })
     );
     expect(graphe).toHaveLength(1);
+  });
+  it('décrit une page d’information comme une WebPage du site, sans application ni FAQ', () => {
+    const url = `${SITE}mentions-legales.html`;
+    expect(donneesStructurees(meta, url, { ...OPTIONS, type: 'page' })).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'Outil',
+      url,
+      description: 'D',
+      inLanguage: 'fr',
+      isPartOf: { '@type': 'WebSite', name: 'Outils réseau', url: SITE },
+    });
+  });
+});
+
+describe('typePage', () => {
+  it("distingue l'accueil, les outils et les pages d'information", () => {
+    expect(typePage('/')).toBe('accueil');
+    expect(typePage('/index.html?ip=1')).toBe('accueil');
+    expect(typePage('/outils/vlsm.html')).toBe('outil');
+    expect(typePage('outils/dns-lookup.html')).toBe('outil');
+    expect(typePage('/mentions-legales.html')).toBe('page');
+    expect(typePage('politique-confidentialite.html')).toBe('page');
   });
 });
 
 describe('balisesHead', () => {
   it('échappe les attributs et produit des URL absolues', () => {
-    const html = balisesHead(lireMeta(page()), `${SITE}outils/x.html`, { ...OPTIONS, accueil: false });
+    const html = balisesHead(lireMeta(page()), `${SITE}outils/x.html`, { ...OPTIONS, type: 'outil' });
     expect(html).toContain(`<link rel="canonical" href="${SITE}outils/x.html" />`);
     expect(html).toContain('<meta property="og:description" content="Calcul d’un &quot;réseau&quot;." />');
     expect(html).toContain(`<meta property="og:image" content="${SITE}og.png" />`);
@@ -127,7 +151,11 @@ describe('balisesHead', () => {
 });
 
 it('choisit la petite carte Twitter pour une image carrée', () => {
-  const carree = { ...OPTIONS, image: { ...IMAGE, largeur: 512, hauteur: 512 }, accueil: true };
+  const carree = {
+    ...OPTIONS,
+    image: { ...IMAGE, largeur: 512, hauteur: 512 },
+    type: /** @type {const} */ ('accueil'),
+  };
   expect(balisesHead(lireMeta(page()), SITE, carree)).toContain('<meta name="twitter:card" content="summary" />');
 });
 
@@ -162,6 +190,8 @@ describe('pages du site', () => {
     'outils/mon-ip.html',
     'outils/generateur-mot-de-passe.html',
     'outils/dns-lookup.html',
+    'mentions-legales.html',
+    'politique-confidentialite.html',
   ];
   const metas = chemins.map((chemin) => lireMeta(readFileSync(resolve(racine, chemin), 'utf8')));
 
@@ -174,13 +204,17 @@ describe('pages du site', () => {
       expect(description.length).toBeLessThanOrEqual(170);
     }
   });
-  it('ont chacune trois à cinq questions fréquentes, sauf l’accueil', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5, 5, 5]);
+  it('ont chacune trois à cinq questions fréquentes, sauf l’accueil et les pages légales', () => {
+    expect(metas.map((m) => m.faq.length)).toEqual([0, 3, 3, 3, 3, 3, 3, 5, 5, 5, 0, 0]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);
         expect(reponse.length).toBeGreaterThan(80);
       }
     }
+  });
+  it('sont toutes des entrées du build, donc dans le sitemap', () => {
+    const config = readFileSync(resolve(racine, 'vite.config.js'), 'utf8');
+    for (const chemin of chemins) expect(config).toContain(`'${chemin}'`);
   });
 });

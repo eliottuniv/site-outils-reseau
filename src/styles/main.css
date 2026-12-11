@@ -459,6 +459,58 @@ button:active {
   margin: 0;
 }
 
+.liens-legaux ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.liens-legaux a {
+  color: inherit;
+}
+
+.liens-legaux a:hover,
+.liens-legaux a[aria-current="page"] {
+  color: var(--accent);
+}
+
+/* ---------- Pages légales (mentions légales, confidentialité) ---------------------------- */
+
+.page-legale {
+  max-width: 75ch;
+}
+
+.page-legale section {
+  margin-top: 2.25rem;
+}
+
+.page-legale p,
+.page-legale li {
+  line-height: 1.65;
+}
+
+.page-legale address {
+  font-style: normal;
+}
+
+.page-legale .maj {
+  font-size: 0.875rem;
+  color: var(--texte-doux);
+}
+
+/* Champ que l'éditeur doit remplir avant la mise en ligne : bien visible dans les deux thèmes. */
+.a-completer {
+  padding: 0.05em 0.35em;
+  font-weight: 600;
+  color: inherit;
+  background: color-mix(in srgb, var(--accent-2) 28%, transparent);
+  border-radius: 4px;
+}
+
 /* ---------- Titres des pages ------------------------------------------------------------- */
 
 .surtitre {

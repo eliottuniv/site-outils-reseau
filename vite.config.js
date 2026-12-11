@@ -20,6 +20,14 @@ const pages = {
   'dns-lookup': 'outils/dns-lookup.html',
 };
 
+/** Pages d'information, liées depuis le pied de page : construites et dans le sitemap, sans raccourci PWA. */
+const pagesLegales = {
+  'mentions-legales': 'mentions-legales.html',
+  'politique-confidentialite': 'politique-confidentialite.html',
+};
+
+const toutesLesPages = { ...pages, ...pagesLegales };
+
 /** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
 /** @type {Record<string, string>} */
 const raccourcis = {
@@ -38,7 +46,7 @@ export default defineConfig({
   // Le site est publié sur https://eliottuniv.github.io/site-outils-reseau/
   base: new URL(SITE).pathname,
   plugins: [
-    referencement({ site: SITE, nomSite: 'Outils réseau', pages: Object.values(pages) }),
+    referencement({ site: SITE, nomSite: 'Outils réseau', pages: Object.values(toutesLesPages) }),
     VitePWA({
       // Le service worker est enregistré par src/ui/shared/layout.js, commun à toutes les pages.
       injectRegister: false,
@@ -68,7 +76,7 @@ export default defineConfig({
           .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
       },
       workbox: {
-        // Tout le site (10 pages, scripts, styles, icônes) est mis en cache à l'installation. Les pages
+        // Tout le site (12 pages, scripts, styles, icônes) est mis en cache à l'installation. Les pages
         // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
         // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
@@ -86,7 +94,7 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       input: Object.fromEntries(
-        Object.entries(pages).map(([nom, chemin]) => [nom, resolve(import.meta.dirname, chemin)]),
+        Object.entries(toutesLesPages).map(([nom, chemin]) => [nom, resolve(import.meta.dirname, chemin)]),
       ),
     },
   },
