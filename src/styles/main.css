@@ -502,15 +502,6 @@ button:active {
   color: var(--texte-doux);
 }
 
-/* Champ que l'éditeur doit remplir avant la mise en ligne : bien visible dans les deux thèmes. */
-.a-completer {
-  padding: 0.05em 0.35em;
-  font-weight: 600;
-  color: inherit;
-  background: color-mix(in srgb, var(--accent-2) 28%, transparent);
-  border-radius: 4px;
-}
-
 /* ---------- Titres des pages ------------------------------------------------------------- */
 
 .surtitre {
