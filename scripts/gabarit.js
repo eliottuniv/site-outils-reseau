@@ -174,6 +174,41 @@ export function appliquerGabarit(html, courant, { base, annee, domaine }) {
 }
 
 /**
+ * Mesure d'audience Umami Cloud, sans cookies. data-domains : seules les visites sur le domaine public sont
+ * comptées (ni le serveur de développement, ni l'aperçu local). data-exclude-search : l'adresse transmise
+ * s'arrête avant « ? », car les liens de partage y portent les valeurs saisies (adresses, réseaux, domaines).
+ * data-do-not-track : l'option « Ne pas suivre » du navigateur est respectée (annoncé dans la politique de confidentialité).
+ * @param {string} domaine
+ */
+export const scriptAudience = (domaine) =>
+  '<script defer src="https://cloud.umami.is/script.js" data-website-id="942ef59c-4e92-4626-8bde-b87ee82b28da"' +
+  ` data-domains="${echapper(domaine)}" data-exclude-search="true" data-do-not-track="true"></script>`;
+
+/**
+ * Ajoute le script de mesure d'audience juste avant </head>, une seule fois.
+ * @param {string} html
+ * @param {string} domaine
+ */
+export const ajouterAudience = (html, domaine) =>
+  html.includes('cloud.umami.is/script.js') ? html : html.replace('</head>', `  ${scriptAudience(domaine)}\n  </head>`);
+
+/**
+ * Plugin Vite : ajoute la mesure d'audience à chaque page. Ordre « post » : après les balises du
+ * référencement et celles de Vite, le script reste le dernier élément de <head>.
+ * @param {{ domaine: string }} options domaine public, seul compté
+ * @returns {import('vite').Plugin}
+ */
+export function audience({ domaine }) {
+  return {
+    name: 'audience',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => ajouterAudience(html, domaine),
+    },
+  };
+}
+
+/**
  * Plugin Vite : écrit le gabarit dans chaque page, en développement comme au build.
  * @param {{ domaine: string }} options domaine affiché dans le pied de page
  * @returns {import('vite').Plugin}

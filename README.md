@@ -1,6 +1,6 @@
 # Outils réseau
 
-Site statique d'outils réseau : tous les calculs se font dans le navigateur, aucune donnée n'est envoyée. Deux exceptions : la page « Mon adresse IP publique », qui doit interroger des services tiers pour connaître l'adresse du visiteur, et la « Recherche DNS », qui envoie le nom recherché à Cloudflare ou à Google par DNS-over-HTTPS.
+Site statique d'outils réseau : tous les calculs se font dans le navigateur, aucune valeur saisie n'est envoyée. Deux exceptions : la page « Mon adresse IP publique », qui doit interroger des services tiers pour connaître l'adresse du visiteur, et la « Recherche DNS », qui envoie le nom recherché à Cloudflare ou à Google par DNS-over-HTTPS.
 
 **Outils disponibles**
 
@@ -48,7 +48,7 @@ src/styles/main.css         styles : jetons light-dark(), thèmes, animations (p
 
 Pour ajouter un outil : une page dans `outils/` (avec `<header id="entete"></header>`, `<main id="contenu">` et `<footer id="pied"></footer>` vides), un module dans `src/lib/` (avec ses tests), un module dans `src/ui/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `OUTILS` (`src/lib/catalogue.js`, avec trois outils `lies` pour « Voir aussi »).
 
-Au build (et en développement), `scripts/gabarit.js` écrit dans chaque page l’en-tête, la navigation, le fil d’Ariane, l’encadré « Voir aussi », les cartes de l’accueil et le pied de page à partir du catalogue : le HTML servi contient tous les liens sans attendre JavaScript. `src/ui/shared/layout.js` n’y branche que le menu mobile et le bouton de thème. `scripts/seo.js` ajoute ensuite canonique, Open Graph et JSON-LD (dont `BreadcrumbList`) ; `404.html` est servie par GitHub Pages pour toute adresse inconnue (non indexée, hors du sitemap).
+Au build (et en développement), `scripts/gabarit.js` écrit dans chaque page l’en-tête, la navigation, le fil d’Ariane, l’encadré « Voir aussi », les cartes de l’accueil et le pied de page à partir du catalogue : le HTML servi contient tous les liens sans attendre JavaScript. `src/ui/shared/layout.js` n’y branche que le menu mobile et le bouton de thème. `scripts/seo.js` ajoute ensuite canonique, Open Graph et JSON-LD (dont `BreadcrumbList`), puis le plugin `audience` (`scripts/gabarit.js`) place le script Umami Cloud (mesure d’audience sans cookies, comptée seulement sur le domaine public, sans les paramètres d’URL) juste avant `</head>` ; `404.html` est servie par GitHub Pages pour toute adresse inconnue (non indexée, hors du sitemap).
 
 ## Déploiement
 

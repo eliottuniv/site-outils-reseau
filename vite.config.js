@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
-import { gabarit } from './scripts/gabarit.js';
+import { audience, gabarit } from './scripts/gabarit.js';
 import { referencement } from './scripts/seo.js';
 
 /** Adresse publique du site : URL canoniques, Open Graph, sitemap.xml et robots.txt. */
@@ -55,6 +55,8 @@ export default defineConfig({
     // Le gabarit (en-tête, fil d'Ariane, pied de page) d'abord : le référencement lit le fil d'Ariane écrit.
     gabarit({ domaine: new URL(SITE).hostname }),
     referencement({ site: SITE, nomSite: 'Outils réseau', pages: Object.values(toutesLesPages) }),
+    // Mesure d'audience Umami (sans cookies), dernier élément de <head> de chaque page.
+    audience({ domaine: new URL(SITE).hostname }),
     VitePWA({
       // Le service worker est enregistré par src/ui/shared/layout.js, commun à toutes les pages.
       injectRegister: false,

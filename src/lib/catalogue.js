@@ -126,7 +126,7 @@ export const PAGES_INFO = [
 ];
 
 /** Phrase du pied de page des pages qui n'interrogent aucun service externe. */
-export const PIED_LOCAL = 'Tous les calculs sont faits dans votre navigateur : aucune donnée n’est envoyée.';
+export const PIED_LOCAL = 'Tous les calculs sont faits dans votre navigateur : aucune valeur saisie n’est envoyée.';
 
 /** Seconde phrase du pied de page, commune à toutes les pages. */
 export const PIED_HORS_LIGNE =

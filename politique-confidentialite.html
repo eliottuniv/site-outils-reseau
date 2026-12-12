@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
-    <meta name="description" content="Politique de confidentialité d’Outils réseau : calculs faits dans le navigateur, requêtes DNS tierces, cookies publicitaires Google AdSense, consentement et droits RGPD." />
+    <meta name="description" content="Confidentialité d’Outils réseau : calculs dans le navigateur, requêtes DNS tierces, audience Umami sans cookies, cookies AdSense, consentement et droits RGPD." />
     <title>Politique de confidentialité et cookies · Outils réseau</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
@@ -25,7 +25,7 @@
         vos droits, conformément au règlement général sur la protection des données (RGPD) et à la loi
         Informatique et Libertés.
       </p>
-      <p class="maj">Dernière mise à jour : 11 décembre 2026.</p>
+      <p class="maj">Dernière mise à jour : 12 décembre 2026.</p>
 
       <section aria-labelledby="titre-responsable">
         <h2 id="titre-responsable">1. Responsable du traitement</h2>
@@ -78,7 +78,8 @@
         <p>
           Comme tout site contacté, ces services reçoivent votre adresse IP et les données techniques de la requête,
           et les traitent selon leur propre politique de confidentialité. L’éditeur ne reçoit ni ne conserve ces
-          requêtes ni leurs réponses. Les autres outils fonctionnent sans aucun appel réseau.
+          requêtes ni leurs réponses. Les autres outils fonctionnent sans aucun appel réseau, hormis la mesure
+          d’audience décrite ci-dessous.
         </p>
       </section>
 
@@ -92,8 +93,43 @@
         </p>
       </section>
 
+      <section aria-labelledby="titre-audience">
+        <h2 id="titre-audience">5. Mesure d’audience anonyme (Umami Cloud)</h2>
+        <p>
+          Pour savoir quelles pages sont consultées et améliorer le site, l’éditeur utilise
+          <a href="https://umami.is/privacy" rel="noopener">Umami Cloud</a>, un outil de mesure d’audience
+          respectueux de la vie privée, hébergé dans l’Union européenne et conforme au RGPD. À chaque page
+          visitée, votre navigateur charge son script depuis <code>cloud.umami.is</code> et lui transmet une
+          visite anonyme.
+        </p>
+        <ul>
+          <li>
+            <strong>Sans cookies</strong> : aucun cookie n’est déposé et rien n’est écrit dans votre navigateur ;
+            aucun identifiant ne vous suit d’un site à l’autre ni d’une visite à l’autre.
+          </li>
+          <li>
+            <strong>Données mesurées</strong> : page consultée, site d’origine (référent), type de navigateur, de
+            système et d’appareil, langue et localisation approximative (pays, région). Votre adresse IP sert
+            seulement à déduire cette localisation et n’est pas conservée.
+          </li>
+          <li>
+            <strong>Aucune valeur saisie</strong> : l’adresse transmise s’arrête avant le « ? ». Les valeurs placées
+            dans un lien de partage (adresses, réseaux, domaines) ne sont donc jamais envoyées à Umami.
+          </li>
+          <li>
+            L’éditeur ne consulte que des statistiques agrégées : il ne peut pas identifier un visiteur.
+          </li>
+        </ul>
+        <p>
+          Cette mesure repose sur l’intérêt légitime de l’éditeur à connaître la fréquentation de son site. Comme
+          elle ne dépose rien sur votre appareil et reste anonyme, elle ne demande pas votre
+          consentement. Vous pouvez néanmoins vous y opposer : le site respecte l’option « Ne pas suivre » (Do Not
+          Track) de votre navigateur, et un bloqueur de contenu empêche aussi le chargement du script.
+        </p>
+      </section>
+
       <section aria-labelledby="titre-stockage">
-        <h2 id="titre-stockage">5. Stockage local sans consentement nécessaire</h2>
+        <h2 id="titre-stockage">6. Stockage local sans consentement nécessaire</h2>
         <p>Le site enregistre dans votre navigateur, sans les transmettre :</p>
         <ul>
           <li>votre choix de thème clair ou sombre (clé <code>theme</code> du stockage local), si vous utilisez le bouton de thème ;</li>
@@ -107,7 +143,7 @@
       </section>
 
       <section aria-labelledby="titre-publicite">
-        <h2 id="titre-publicite">6. Publicité et cookies (Google AdSense)</h2>
+        <h2 id="titre-publicite">7. Publicité et cookies (Google AdSense)</h2>
         <p>
           Le site peut afficher des annonces fournies par Google AdSense, qui finance son fonctionnement gratuit.
           À la date de mise à jour de cette page, aucune annonce n’est encore diffusée : les dispositions
@@ -138,7 +174,7 @@
       </section>
 
       <section aria-labelledby="titre-consentement">
-        <h2 id="titre-consentement">7. Recueil de votre consentement</h2>
+        <h2 id="titre-consentement">8. Recueil de votre consentement</h2>
         <p>
           Pour les visiteurs de l’Espace économique européen (et du Royaume-Uni et de la Suisse), un bandeau de
           recueil du consentement conforme au RGPD, géré par une plateforme de gestion du consentement (CMP)
@@ -155,16 +191,17 @@
       </section>
 
       <section aria-labelledby="titre-transferts">
-        <h2 id="titre-transferts">8. Transferts hors de l’Union européenne</h2>
+        <h2 id="titre-transferts">9. Transferts hors de l’Union européenne</h2>
         <p>
           GitHub, Google et Cloudflare sont établis aux États-Unis. Les données qu’ils traitent peuvent y être
           transférées, dans le cadre du Data Privacy Framework UE–États-Unis ou de clauses contractuelles types
-          adoptées par la Commission européenne.
+          adoptées par la Commission européenne. Les statistiques d’audience d’Umami Cloud restent hébergées dans
+          l’Union européenne.
         </p>
       </section>
 
       <section aria-labelledby="titre-droits">
-        <h2 id="titre-droits">9. Vos droits</h2>
+        <h2 id="titre-droits">10. Vos droits</h2>
         <p>Conformément au RGPD (articles 15 à 21), vous disposez des droits suivants sur vos données :</p>
         <ul>
           <li>droit d’accès ;</li>
@@ -177,7 +214,7 @@
         <p>
           Pour les exercer, écrivez à <a href="mailto:contact.laboweb@gmail.com">contact.laboweb@gmail.com</a>. Une réponse
           vous sera apportée dans un délai d’un mois. L’éditeur ne détenant lui-même aucune donnée vous concernant,
-          hormis les messages que vous lui envoyez, les demandes relatives aux cookies publicitaires ou aux journaux techniques peuvent aussi être adressées
+          hormis les messages que vous lui envoyez (les statistiques d’audience sont anonymes), les demandes relatives aux cookies publicitaires ou aux journaux techniques peuvent aussi être adressées
           directement à Google ou à GitHub.
         </p>
         <p>

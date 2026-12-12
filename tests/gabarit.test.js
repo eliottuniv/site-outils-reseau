@@ -1,7 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { appliquerGabarit, carte, echapper, entete, filAriane, pied, voirAussi } from '../scripts/gabarit.js';
+import {
+  ajouterAudience,
+  appliquerGabarit,
+  carte,
+  echapper,
+  entete,
+  filAriane,
+  pied,
+  scriptAudience,
+  voirAussi,
+} from '../scripts/gabarit.js';
 import { normaliserChemin, OUTILS, outilDe, PAGES_INFO, PIED_LOCAL } from '../src/lib/catalogue.js';
 
 const OPTIONS = { base: '/', annee: 2026, domaine: 'exemple.fr' };
@@ -124,6 +134,31 @@ describe('appliquerGabarit', () => {
       const rendu = appliquerGabarit(html, `/${chemin}`, OPTIONS);
       expect(rendu.match(/<h1[\s>]/g), chemin).toHaveLength(1);
       if (outilDe(chemin)) expect(rendu, chemin).toContain('fil-ariane');
+    }
+  });
+});
+
+describe('mesure d’audience (Umami)', () => {
+  it('écrit le script Umami limité au domaine public, sans paramètres d’URL, respectant « Ne pas suivre »', () => {
+    const script = scriptAudience('exemple.fr');
+    expect(script).toMatch(/^<script defer src="https:\/\/cloud\.umami\.is\/script\.js"/);
+    expect(script).toContain('data-website-id="942ef59c-4e92-4626-8bde-b87ee82b28da"');
+    expect(script).toContain('data-domains="exemple.fr"');
+    expect(script).toContain('data-exclude-search="true"');
+    expect(script).toContain('data-do-not-track="true"');
+    expect(script).toMatch(/><\/script>$/);
+  });
+  it('l’ajoute juste avant </head>, une seule fois', () => {
+    const source = '<html><head><title>T</title></head><body></body></html>';
+    const html = ajouterAudience(source, 'exemple.fr');
+    expect(html).toContain(`${scriptAudience('exemple.fr')}\n  </head>`);
+    expect(ajouterAudience(html, 'exemple.fr')).toBe(html);
+  });
+  it('trouve </head> dans chaque page du site', () => {
+    const chemins = ['index.html', '404.html', ...OUTILS.map((o) => o.chemin), ...PAGES_INFO.map((p) => p.chemin)];
+    for (const chemin of chemins) {
+      const html = ajouterAudience(readFileSync(resolve(racine, chemin), 'utf8'), 'exemple.fr');
+      expect(html.match(/cloud\.umami\.is\/script\.js/g), chemin).toHaveLength(1);
     }
   });
 });
