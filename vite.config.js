@@ -29,7 +29,13 @@ const pagesInfo = {
   'politique-confidentialite': 'politique-confidentialite.html',
 };
 
-const toutesLesPages = { ...pages, ...pagesInfo };
+/** Guides pédagogiques (cours et exercices corrigés) : construits et dans le sitemap, sans raccourci PWA. */
+const pagesGuides = {
+  'guide-vlsm': 'guides/calculer-masque-vlsm-etape-par-etape.html',
+  'guide-cidr': 'guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html',
+};
+
+const toutesLesPages = { ...pages, ...pagesGuides, ...pagesInfo };
 
 /** Page servie par GitHub Pages pour toute adresse inconnue : construite, mais hors du sitemap. */
 const pageErreur = { 404: '404.html' };
@@ -86,7 +92,7 @@ export default defineConfig({
           .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
       },
       workbox: {
-        // Tout le site (15 pages avec la 404, scripts, styles, icônes) est mis en cache à l'installation. Les pages
+        // Tout le site (17 pages avec la 404, scripts, styles, icônes) est mis en cache à l'installation. Les pages
         // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
         // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
         globPatterns: ['**/*.{html,js,css,svg,png}'],

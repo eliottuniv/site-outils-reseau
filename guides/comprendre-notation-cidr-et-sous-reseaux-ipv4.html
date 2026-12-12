@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Notation CIDR expliquée : tableau des préfixes /8 à /32, calcul mental du masque, du réseau et de la plage d’hôtes, exercices corrigés pas à pas." />
+    <title>Notation CIDR et sous-réseaux IPv4 : guide · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/shared/layout.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info page-guide">
+      <p class="surtitre">Cours et exercices corrigés</p>
+      <h1>Comprendre la notation CIDR et les sous-réseaux IPv4</h1>
+      <p class="chapeau">
+        Que signifie le <code>/24</code> de <code>192.168.1.0/24</code> ? Ce guide explique la notation CIDR, donne
+        un tableau de correspondance de <code>/8</code> à <code>/32</code> et une méthode pour trouver de tête le
+        masque, l’adresse réseau et la plage d’hôtes, avec des exercices corrigés.
+      </p>
+      <p class="maj">Mis à jour le <time datetime="2026-12-12">12 décembre 2026</time>.</p>
+
+      <section aria-labelledby="titre-principe">
+        <h2 id="titre-principe">1. Ce que dit le préfixe</h2>
+        <p>
+          Une adresse IPv4 compte 32 bits, écrits en quatre octets décimaux. La notation CIDR
+          (<em>Classless Inter-Domain Routing</em>) ajoute après une barre oblique le nombre de bits qui désignent
+          le réseau : dans <code>192.168.1.0/24</code>, les 24 premiers bits identifient le réseau, les 8 derniers
+          numérotent les hôtes.
+        </p>
+        <ul>
+          <li>
+            <strong>Masque</strong> : le préfixe écrit en bits à 1. <code>/24</code> = 24 bits à 1 =
+            <code>255.255.255.0</code>.
+          </li>
+          <li>
+            <strong>Nombre d’adresses</strong> : 2<sup>32 − préfixe</sup>. Un <code>/24</code> en contient
+            2<sup>8</sup> = 256.
+          </li>
+          <li>
+            <strong>Hôtes utilisables</strong> : 2<sup>32 − préfixe</sup> − 2, car la première adresse désigne le
+            réseau et la dernière sert à la diffusion. Un <code>/24</code> offre donc 254 hôtes.
+          </li>
+          <li>
+            <strong>Masque inversé</strong> (<em>wildcard</em>) : le complément du masque, utilisé dans les ACL et
+            OSPF. <code>/24</code> donne <code>0.0.0.255</code>.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titre-tableau">
+        <h2 id="titre-tableau">2. Tableau de correspondance CIDR, de /8 à /32</h2>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Préfixes CIDR de /8 à /32 : masque, masque inversé, nombre d’adresses et d’hôtes utilisables</caption>
+            <thead>
+              <tr><th scope="col">Préfixe</th><th scope="col">Masque</th><th scope="col">Masque inversé</th><th scope="col" class="nombre">Adresses</th><th scope="col" class="nombre">Hôtes</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="mono">/8</th><td class="mono">255.0.0.0</td><td class="mono">0.255.255.255</td><td class="nombre">16 777 216</td><td class="nombre">16 777 214</td></tr>
+              <tr><th scope="row" class="mono">/9</th><td class="mono">255.128.0.0</td><td class="mono">0.127.255.255</td><td class="nombre">8 388 608</td><td class="nombre">8 388 606</td></tr>
+              <tr><th scope="row" class="mono">/10</th><td class="mono">255.192.0.0</td><td class="mono">0.63.255.255</td><td class="nombre">4 194 304</td><td class="nombre">4 194 302</td></tr>
+              <tr><th scope="row" class="mono">/11</th><td class="mono">255.224.0.0</td><td class="mono">0.31.255.255</td><td class="nombre">2 097 152</td><td class="nombre">2 097 150</td></tr>
+              <tr><th scope="row" class="mono">/12</th><td class="mono">255.240.0.0</td><td class="mono">0.15.255.255</td><td class="nombre">1 048 576</td><td class="nombre">1 048 574</td></tr>
+              <tr><th scope="row" class="mono">/13</th><td class="mono">255.248.0.0</td><td class="mono">0.7.255.255</td><td class="nombre">524 288</td><td class="nombre">524 286</td></tr>
+              <tr><th scope="row" class="mono">/14</th><td class="mono">255.252.0.0</td><td class="mono">0.3.255.255</td><td class="nombre">262 144</td><td class="nombre">262 142</td></tr>
+              <tr><th scope="row" class="mono">/15</th><td class="mono">255.254.0.0</td><td class="mono">0.1.255.255</td><td class="nombre">131 072</td><td class="nombre">131 070</td></tr>
+              <tr><th scope="row" class="mono">/16</th><td class="mono">255.255.0.0</td><td class="mono">0.0.255.255</td><td class="nombre">65 536</td><td class="nombre">65 534</td></tr>
+              <tr><th scope="row" class="mono">/17</th><td class="mono">255.255.128.0</td><td class="mono">0.0.127.255</td><td class="nombre">32 768</td><td class="nombre">32 766</td></tr>
+              <tr><th scope="row" class="mono">/18</th><td class="mono">255.255.192.0</td><td class="mono">0.0.63.255</td><td class="nombre">16 384</td><td class="nombre">16 382</td></tr>
+              <tr><th scope="row" class="mono">/19</th><td class="mono">255.255.224.0</td><td class="mono">0.0.31.255</td><td class="nombre">8 192</td><td class="nombre">8 190</td></tr>
+              <tr><th scope="row" class="mono">/20</th><td class="mono">255.255.240.0</td><td class="mono">0.0.15.255</td><td class="nombre">4 096</td><td class="nombre">4 094</td></tr>
+              <tr><th scope="row" class="mono">/21</th><td class="mono">255.255.248.0</td><td class="mono">0.0.7.255</td><td class="nombre">2 048</td><td class="nombre">2 046</td></tr>
+              <tr><th scope="row" class="mono">/22</th><td class="mono">255.255.252.0</td><td class="mono">0.0.3.255</td><td class="nombre">1 024</td><td class="nombre">1 022</td></tr>
+              <tr><th scope="row" class="mono">/23</th><td class="mono">255.255.254.0</td><td class="mono">0.0.1.255</td><td class="nombre">512</td><td class="nombre">510</td></tr>
+              <tr><th scope="row" class="mono">/24</th><td class="mono">255.255.255.0</td><td class="mono">0.0.0.255</td><td class="nombre">256</td><td class="nombre">254</td></tr>
+              <tr><th scope="row" class="mono">/25</th><td class="mono">255.255.255.128</td><td class="mono">0.0.0.127</td><td class="nombre">128</td><td class="nombre">126</td></tr>
+              <tr><th scope="row" class="mono">/26</th><td class="mono">255.255.255.192</td><td class="mono">0.0.0.63</td><td class="nombre">64</td><td class="nombre">62</td></tr>
+              <tr><th scope="row" class="mono">/27</th><td class="mono">255.255.255.224</td><td class="mono">0.0.0.31</td><td class="nombre">32</td><td class="nombre">30</td></tr>
+              <tr><th scope="row" class="mono">/28</th><td class="mono">255.255.255.240</td><td class="mono">0.0.0.15</td><td class="nombre">16</td><td class="nombre">14</td></tr>
+              <tr><th scope="row" class="mono">/29</th><td class="mono">255.255.255.248</td><td class="mono">0.0.0.7</td><td class="nombre">8</td><td class="nombre">6</td></tr>
+              <tr><th scope="row" class="mono">/30</th><td class="mono">255.255.255.252</td><td class="mono">0.0.0.3</td><td class="nombre">4</td><td class="nombre">2</td></tr>
+              <tr><th scope="row" class="mono">/31</th><td class="mono">255.255.255.254</td><td class="mono">0.0.0.1</td><td class="nombre">2</td><td class="nombre">2</td></tr>
+              <tr><th scope="row" class="mono">/32</th><td class="mono">255.255.255.255</td><td class="mono">0.0.0.0</td><td class="nombre">1</td><td class="nombre">1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Deux cas particuliers : un <code>/31</code> n’a ni adresse réseau ni diffusion et sert aux liaisons point
+          à point entre deux routeurs (RFC 3021), ses 2 adresses sont utilisables ; un <code>/32</code> désigne
+          une seule machine, par exemple dans une route d’hôte ou une ACL.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-methode">
+        <h2 id="titre-methode">3. La méthode de calcul mental</h2>
+        <p>Inutile de tout convertir en binaire : seul compte l’octet où le masque « se coupe ».</p>
+        <ol class="etapes">
+          <li>
+            <strong>Repérer l’octet intéressant.</strong> Divisez le préfixe par 8 : le quotient donne le nombre
+            d’octets entiers à 255, le reste le nombre de bits réseau dans l’octet suivant. Pour un
+            <code>/26</code> : 3 octets à 255, et 2 bits dans le quatrième.
+          </li>
+          <li>
+            <strong>Lire la valeur du masque dans cet octet</strong>, selon le nombre de bits réseau :
+            <pre class="formule">bits  : 1    2    3    4    5    6    7    8
+masque: 128  192  224  240  248  252  254  255</pre>
+          </li>
+          <li>
+            <strong>Calculer le pas</strong> (la taille d’un bloc dans cet octet) : 256 − valeur du masque. Pour
+            un masque de 192, le pas vaut 64 : les réseaux commencent en 0, 64, 128 et 192.
+          </li>
+          <li>
+            <strong>Trouver l’adresse réseau</strong> : dans l’octet intéressant, prenez le plus grand multiple du
+            pas inférieur ou égal à la valeur de l’adresse, et mettez les octets suivants à 0.
+          </li>
+          <li>
+            <strong>Trouver la diffusion</strong> : adresse réseau + pas − 1 dans l’octet intéressant, octets
+            suivants à 255. Les hôtes vont de l’adresse réseau + 1 à la diffusion − 1.
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="titre-exercices">
+        <h2 id="titre-exercices">4. Exercices corrigés</h2>
+
+        <h3>Exercice 1 : 192.168.10.77/26</h3>
+        <p>Donnez le masque, l’adresse réseau, la diffusion, la plage et le nombre d’hôtes.</p>
+        <ol class="etapes">
+          <li>26 = 3 × 8 + 2 : l’octet intéressant est le quatrième, avec 2 bits réseau, donc un masque de 192 :
+            <code>255.255.255.192</code>.</li>
+          <li>Pas : 256 − 192 = 64. Le plus grand multiple de 64 inférieur ou égal à 77 est 64 : réseau
+            <code>192.168.10.64</code>.</li>
+          <li>Diffusion : 64 + 64 − 1 = 127, soit <code>192.168.10.127</code>. Hôtes de <code>192.168.10.65</code> à
+            <code>192.168.10.126</code>, soit 2<sup>6</sup> − 2 = 62 hôtes.</li>
+        </ol>
+        <p class="note">
+          Vérifiez avec le <a href="/outils/sous-reseau.html?ip=192.168.10.77%2F26">calculateur de sous-réseau pré-rempli</a> :
+          il montre aussi la séparation réseau / hôte en binaire.
+        </p>
+
+        <h3>Exercice 2 : 10.20.37.200/20</h3>
+        <p>Même question, avec un masque qui se coupe dans le troisième octet.</p>
+        <ol class="etapes">
+          <li>20 = 2 × 8 + 4 : l’octet intéressant est le troisième, avec 4 bits réseau, donc 240 : masque
+            <code>255.255.240.0</code>, masque inversé <code>0.0.15.255</code>.</li>
+          <li>Pas : 256 − 240 = 16. Dans le troisième octet, le plus grand multiple de 16 inférieur ou égal à 37
+            est 32 : réseau <code>10.20.32.0</code> (le quatrième octet passe à 0).</li>
+          <li>Diffusion : 32 + 16 − 1 = 47 dans le troisième octet, 255 dans le quatrième :
+            <code>10.20.47.255</code>. Hôtes de <code>10.20.32.1</code> à <code>10.20.47.254</code>, soit
+            2<sup>12</sup> − 2 = 4 094 hôtes.</li>
+        </ol>
+        <p class="note">
+          Vérifiez avec le <a href="/outils/sous-reseau.html?ip=10.20.37.200%2F20">calculateur de sous-réseau pré-rempli</a>.
+        </p>
+
+        <h3>Exercice 3 : quel préfixe pour 500 postes ?</h3>
+        <p>
+          Il faut 502 adresses (500 hôtes + réseau + diffusion). 256 ne suffit pas, 512 = 2<sup>9</sup> convient :
+          préfixe 32 − 9 = <code>/23</code>, masque <code>255.255.254.0</code>, 510 hôtes utilisables. Pour
+          répartir plusieurs besoins de ce genre dans un même réseau, suivez le guide
+          <a href="/guides/calculer-masque-vlsm-etape-par-etape.html">Calculer un plan VLSM pas à pas</a>.
+        </p>
+
+        <h3>Exercice 4 : appartenance et plus long préfixe</h3>
+        <p>
+          Un routeur connaît les routes <code>172.16.0.0/22</code>, <code>172.16.4.0/23</code> et
+          <code>172.16.4.0/24</code>. Quelle route utilise-t-il pour <code>172.16.4.20</code>,
+          <code>172.16.5.200</code> et <code>172.16.6.1</code> ?
+        </p>
+        <ul>
+          <li>
+            <strong>172.16.4.20</strong> appartient au <code>/23</code> (troisième octet de 4 à 5) et au
+            <code>/24</code> (4). Le routeur retient la correspondance la plus longue : <code>172.16.4.0/24</code>.
+          </li>
+          <li>
+            <strong>172.16.5.200</strong> n’est que dans le <code>/23</code> : route <code>172.16.4.0/23</code>.
+          </li>
+          <li>
+            <strong>172.16.6.1</strong> n’appartient à aucune des trois (le <code>/22</code> couvre 0 à 3, le
+            <code>/23</code> 4 et 5) : sans route par défaut, le paquet est rejeté.
+          </li>
+        </ul>
+        <p>
+          Les routes se chevauchent : <code>172.16.4.0/23</code> contient <code>172.16.4.0/24</code>. C’est voulu
+          ici, mais dans un plan d’adressage c’est souvent une erreur.
+        </p>
+        <p class="note">
+          Vérifiez avec l’outil
+          <a href="/outils/appartenance.html?reseaux=172.16.0.0%2F22%0A172.16.4.0%2F23%0A172.16.4.0%2F24&amp;ip=172.16.4.20">appartenance et chevauchement pré-rempli</a> :
+          il indique tous les réseaux qui contiennent l’adresse, le plus spécifique, et les chevauchements de la
+          liste.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-faq">
+        <h2 id="titre-faq">Questions fréquentes</h2>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Que signifie /24 après une adresse IP ?</summary>
+            <div class="faq-reponse">
+              <p>
+                C’est la longueur du préfixe réseau : les 24 premiers bits de l’adresse identifient le réseau, les 8
+                suivants les hôtes. /24 équivaut au masque 255.255.255.0 et donne 256 adresses, dont 254
+                utilisables par des machines.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Pourquoi retire-t-on 2 adresses au nombre d’hôtes ?</summary>
+            <div class="faq-reponse">
+              <p>
+                La première adresse d’un sous-réseau (tous les bits d’hôte à 0) désigne le réseau lui-même, et la
+                dernière (tous à 1) sert à la diffusion vers tous les hôtes. Aucune machine ne peut les utiliser,
+                sauf dans un /31 où la RFC 3021 rend les deux adresses utilisables.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quelle différence entre un masque et un masque inversé ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le masque met à 1 les bits réseau (255.255.255.0 pour un /24). Le masque inversé, ou wildcard, en
+                est le complément (0.0.0.255) : il est utilisé par les listes de contrôle d’accès et la
+                configuration OSPF des équipements Cisco. Le <a href="/outils/convertisseur.html">convertisseur</a> et le
+                <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a>
+                donnent les deux.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

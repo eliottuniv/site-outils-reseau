@@ -57,6 +57,7 @@ describe('lireMeta', () => {
         { question: 'Et /32 ?', reponse: 'Un hôte. Seul.' },
       ],
       ariane: null,
+      date: null,
     });
   });
   it('lit le nom de la page dans le fil d’Ariane visible', () => {
@@ -97,6 +98,7 @@ describe('donneesStructurees', () => {
     titreOutil: 'Outil',
     faq: [{ question: 'Q ?', reponse: 'R.' }],
     ariane: /** @type {string | null} */ (null),
+    date: /** @type {string | null} */ (null),
   };
   const ariane = (/** @type {string} */ url, /** @type {string} */ nom) => ({
     '@type': 'BreadcrumbList',
@@ -171,6 +173,58 @@ describe('donneesStructurees', () => {
   });
 });
 
+describe('donneesStructurees (guides)', () => {
+  const meta = {
+    titre: 'T',
+    description: 'D',
+    titreOutil: 'Calculer un plan VLSM',
+    faq: [{ question: 'Q ?', reponse: 'R.' }],
+    ariane: 'Guide VLSM',
+    date: '2026-12-12',
+  };
+  const url = `${SITE}guides/vlsm.html`;
+  const { '@graph': graphe } = /** @type {{ '@graph': Record<string, any>[] }} */ (
+    donneesStructurees(meta, url, { ...OPTIONS, type: 'guide' })
+  );
+
+  it('décrit un guide comme un Article gratuit, daté, illustré par l’image de partage', () => {
+    expect(graphe.map((n) => n['@type'])).toEqual(['Article', 'FAQPage', 'BreadcrumbList']);
+    expect(graphe[0]).toMatchObject({
+      '@id': `${url}#article`,
+      headline: 'Calculer un plan VLSM',
+      description: 'D',
+      url,
+      mainEntityOfPage: url,
+      inLanguage: 'fr',
+      isAccessibleForFree: true,
+      image: IMAGE.url,
+      datePublished: '2026-12-12',
+      dateModified: '2026-12-12',
+      author: { '@type': 'Organization', name: 'Outils réseau', url: SITE },
+    });
+    expect(graphe[2].itemListElement[1]).toEqual({ '@type': 'ListItem', position: 2, name: 'Guide VLSM', item: url });
+  });
+  it('omet la date, la FAQ et le fil d’Ariane absents', () => {
+    const { '@graph': seul } = /** @type {{ '@graph': Record<string, any>[] }} */ (
+      donneesStructurees({ ...meta, faq: [], ariane: null, date: null }, url, { ...OPTIONS, type: 'guide' })
+    );
+    expect(seul).toHaveLength(1);
+    expect(seul[0]).not.toHaveProperty('datePublished');
+  });
+  it('lit la date de mise à jour affichée', () => {
+    const html = page('<p class="maj">Mis à jour le <time datetime="2026-12-12">12 décembre 2026</time>.</p>');
+    expect(lireMeta(html).date).toBe('2026-12-12');
+  });
+  it('déclare le type Open Graph « article » pour un guide seulement', () => {
+    expect(balisesHead(meta, url, { ...OPTIONS, type: 'guide' })).toContain(
+      '<meta property="og:type" content="article" />',
+    );
+    expect(balisesHead(meta, url, { ...OPTIONS, type: 'outil' })).toContain(
+      '<meta property="og:type" content="website" />',
+    );
+  });
+});
+
 describe('typePage', () => {
   it("distingue l'accueil, les outils et les pages d'information", () => {
     expect(typePage('/')).toBe('accueil');
@@ -178,6 +232,7 @@ describe('typePage', () => {
     expect(typePage('/outils/vlsm.html')).toBe('outil');
     expect(typePage('outils/dns-lookup.html')).toBe('outil');
     expect(typePage('/mentions-legales.html')).toBe('page');
+    expect(typePage('/guides/calculer-masque-vlsm-etape-par-etape.html')).toBe('guide');
     expect(typePage('politique-confidentialite.html')).toBe('page');
     expect(typePage('/404.html')).toBe('erreur');
   });
@@ -237,6 +292,8 @@ describe('pages du site', () => {
     'outils/mon-ip.html',
     'outils/generateur-mot-de-passe.html',
     'outils/dns-lookup.html',
+    'guides/calculer-masque-vlsm-etape-par-etape.html',
+    'guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html',
     'a-propos.html',
     'contact.html',
     'mentions-legales.html',
@@ -254,7 +311,7 @@ describe('pages du site', () => {
     }
   });
   it('ont chacune trois à cinq questions fréquentes, sauf les pages d’information', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 0, 0, 0, 0]);
+    expect(metas.map((m) => m.faq.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 3, 3, 0, 0, 0, 0]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);
@@ -273,6 +330,21 @@ describe('pages du site', () => {
     expect(metas.map((m) => m.titre)).not.toContain(erreur.titre);
     expect(erreur.description.length).toBeGreaterThanOrEqual(100);
     expect(erreur.description.length).toBeLessThanOrEqual(170);
+  });
+  it('affichent la date de mise à jour de chaque guide', () => {
+    for (const [i, chemin] of chemins.entries()) {
+      if (typePage(chemin) !== 'guide') continue;
+      expect(metas[i].date, chemin).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+  it('ne lient que des pages qui existent', () => {
+    for (const chemin of [...chemins, '404.html']) {
+      const html = readFileSync(resolve(racine, chemin), 'utf8');
+      for (const [, cible] of html.matchAll(/href="\/([^"#?]*)/g)) {
+        if (cible === '' || !cible.endsWith('.html')) continue;
+        expect(chemins, `${chemin} → /${cible}`).toContain(cible);
+      }
+    }
   });
   it('déclarent une couleur de barre pour le thème clair et pour le sombre', () => {
     for (const chemin of [...chemins, '404.html']) {

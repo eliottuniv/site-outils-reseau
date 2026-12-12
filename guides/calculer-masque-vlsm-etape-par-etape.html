@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Méthode VLSM pas à pas et exercice corrigé : découper un réseau /22 pour 4 services, choisir les masques, calculer les plages d’hôtes, éviter les pièges." />
+    <title>Calcul VLSM pas à pas : exercice corrigé · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/shared/layout.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info page-guide">
+      <p class="surtitre">Cours et exercice corrigé</p>
+      <h1>Calculer un plan d’adressage VLSM étape par étape</h1>
+      <p class="chapeau">
+        Le découpage VLSM revient en TP, en BTS SIO, en BUT R&amp;T et dans les certifications réseau. Ce guide
+        rappelle les quatre règles à connaître, puis corrige pas à pas un exercice type : découper un réseau
+        <code>/22</code> pour quatre services de tailles différentes.
+      </p>
+      <p class="maj">Mis à jour le <time datetime="2026-12-12">12 décembre 2026</time>.</p>
+
+      <section aria-labelledby="titre-regles">
+        <h2 id="titre-regles">1. Les quatre règles du VLSM</h2>
+        <p>
+          VLSM (<em>Variable Length Subnet Mask</em>) consiste à donner à chaque sous-réseau un masque adapté à son
+          nombre d’hôtes, au lieu d’un masque unique pour tous. Tout le calcul repose sur quatre règles.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Un bloc a une taille en puissance de 2</strong> : 4, 8, 16, 32, 64, 128, 256, 512… adresses.
+          </li>
+          <li>
+            <strong>Deux adresses sont réservées</strong> dans chaque bloc : la première désigne le réseau, la
+            dernière sert à la diffusion (<em>broadcast</em>). Pour <em>h</em> hôtes, il faut donc au moins
+            <em>h</em> + 2 adresses.
+          </li>
+          <li>
+            <strong>Un bloc commence sur un multiple de sa taille</strong> : un bloc de 64 adresses commence en
+            .0, .64, .128 ou .192, jamais en .32.
+          </li>
+          <li>
+            <strong>On place les blocs du plus grand au plus petit</strong> : chaque bloc tombe alors
+            naturellement sur une frontière alignée, sans trou.
+          </li>
+        </ol>
+        <p>Le préfixe se déduit de la taille du bloc :</p>
+        <pre class="formule">taille du bloc = plus petite puissance de 2 ≥ hôtes + 2
+préfixe        = 32 − log2(taille du bloc)</pre>
+        <p>Le tableau ci-dessous donne les tailles utiles pour l’exercice.</p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Préfixes de /22 à /30 : masque, masque inversé, adresses et hôtes utilisables</caption>
+            <thead>
+              <tr><th scope="col">Préfixe</th><th scope="col">Masque</th><th scope="col">Masque inversé</th><th scope="col" class="nombre">Adresses</th><th scope="col" class="nombre">Hôtes</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="mono">/22</th><td class="mono">255.255.252.0</td><td class="mono">0.0.3.255</td><td class="nombre">1 024</td><td class="nombre">1 022</td></tr>
+              <tr><th scope="row" class="mono">/23</th><td class="mono">255.255.254.0</td><td class="mono">0.0.1.255</td><td class="nombre">512</td><td class="nombre">510</td></tr>
+              <tr><th scope="row" class="mono">/24</th><td class="mono">255.255.255.0</td><td class="mono">0.0.0.255</td><td class="nombre">256</td><td class="nombre">254</td></tr>
+              <tr><th scope="row" class="mono">/25</th><td class="mono">255.255.255.128</td><td class="mono">0.0.0.127</td><td class="nombre">128</td><td class="nombre">126</td></tr>
+              <tr><th scope="row" class="mono">/26</th><td class="mono">255.255.255.192</td><td class="mono">0.0.0.63</td><td class="nombre">64</td><td class="nombre">62</td></tr>
+              <tr><th scope="row" class="mono">/27</th><td class="mono">255.255.255.224</td><td class="mono">0.0.0.31</td><td class="nombre">32</td><td class="nombre">30</td></tr>
+              <tr><th scope="row" class="mono">/28</th><td class="mono">255.255.255.240</td><td class="mono">0.0.0.15</td><td class="nombre">16</td><td class="nombre">14</td></tr>
+              <tr><th scope="row" class="mono">/29</th><td class="mono">255.255.255.248</td><td class="mono">0.0.0.7</td><td class="nombre">8</td><td class="nombre">6</td></tr>
+              <tr><th scope="row" class="mono">/30</th><td class="mono">255.255.255.252</td><td class="mono">0.0.0.3</td><td class="nombre">4</td><td class="nombre">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Le tableau complet, de <code>/8</code> à <code>/32</code>, figure dans le guide
+          <a href="/guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html">Comprendre la notation CIDR</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-enonce">
+        <h2 id="titre-enonce">2. L’énoncé</h2>
+        <p>
+          Une entreprise dispose du réseau <code>172.16.0.0/22</code>. Elle veut un sous-réseau par service, avec
+          le nombre d’hôtes suivant (passerelle comprise) :
+        </p>
+        <ul>
+          <li><strong>Production</strong> : 300 hôtes ;</li>
+          <li><strong>Administration</strong> : 120 hôtes ;</li>
+          <li><strong>R&amp;D</strong> : 60 hôtes ;</li>
+          <li><strong>Serveurs</strong> : 25 hôtes.</li>
+        </ul>
+        <p>
+          Pour chaque service, donnez l’adresse du sous-réseau, son masque, la plage d’hôtes et l’adresse de
+          diffusion, puis l’espace qui reste libre. Essayez avant de lire le corrigé.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-corrige">
+        <h2 id="titre-corrige">3. Le corrigé pas à pas</h2>
+        <ol class="etapes">
+          <li>
+            <strong>Vérifier que tout tient.</strong> Un <code>/22</code> compte 2<sup>32−22</sup> = 1 024 adresses.
+            Les blocs nécessaires font 512 + 128 + 64 + 32 = 736 adresses (détail ci-dessous) : c’est moins que
+            1 024, le découpage est possible.
+          </li>
+          <li>
+            <strong>Trier les besoins.</strong> Du plus grand au plus petit : Production (300), Administration
+            (120), R&amp;D (60), Serveurs (25). Ici l’énoncé est déjà dans l’ordre, ce n’est pas toujours le cas.
+          </li>
+          <li>
+            <strong>Production, 300 hôtes.</strong> Il faut 302 adresses ; 256 ne suffit pas, le bloc fait donc 512
+            = 2<sup>9</sup> adresses, soit un <code>/23</code> (32 − 9). Il commence au début du réseau :
+            <code>172.16.0.0/23</code>, masque <code>255.255.254.0</code>. Il s’étend sur deux valeurs du troisième
+            octet (0 et 1) : diffusion <code>172.16.1.255</code>, hôtes de <code>172.16.0.1</code> à
+            <code>172.16.1.254</code>, soit 510 hôtes.
+          </li>
+          <li>
+            <strong>Administration, 120 hôtes.</strong> 122 adresses, donc un bloc de 128 (<code>/25</code>). Il
+            commence juste après le précédent : <code>172.16.2.0/25</code>, masque <code>255.255.255.128</code>,
+            hôtes de <code>.2.1</code> à <code>.2.126</code>, diffusion <code>172.16.2.127</code>.
+          </li>
+          <li>
+            <strong>R&amp;D, 60 hôtes.</strong> 62 adresses : un bloc de 64 (<code>/26</code>) suffit tout juste.
+            <code>172.16.2.128/26</code>, masque <code>255.255.255.192</code>, hôtes de <code>.2.129</code> à
+            <code>.2.190</code>, diffusion <code>172.16.2.191</code>.
+          </li>
+          <li>
+            <strong>Serveurs, 25 hôtes.</strong> 27 adresses, donc un bloc de 32 (<code>/27</code>) :
+            <code>172.16.2.192/27</code>, masque <code>255.255.255.224</code>, hôtes de <code>.2.193</code> à
+            <code>.2.222</code>, diffusion <code>172.16.2.223</code>.
+          </li>
+          <li>
+            <strong>Espace libre.</strong> 736 adresses sur 1 024 sont allouées. Les 288 restantes forment deux
+            blocs alignés : <code>172.16.2.224/27</code> et <code>172.16.3.0/24</code>, disponibles pour un
+            futur service.
+          </li>
+        </ol>
+
+        <h3>Récapitulatif</h3>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Plan d’adressage VLSM de 172.16.0.0/22</caption>
+            <thead>
+              <tr><th scope="col">Service</th><th scope="col" class="nombre">Hôtes</th><th scope="col">Sous-réseau</th><th scope="col">Masque</th><th scope="col">Plage d’hôtes</th><th scope="col">Diffusion</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Production</th><td class="nombre">300 / 510</td><td class="mono">172.16.0.0/23</td><td class="mono">255.255.254.0</td><td class="mono">172.16.0.1 – 172.16.1.254</td><td class="mono">172.16.1.255</td></tr>
+              <tr><th scope="row">Administration</th><td class="nombre">120 / 126</td><td class="mono">172.16.2.0/25</td><td class="mono">255.255.255.128</td><td class="mono">172.16.2.1 – 172.16.2.126</td><td class="mono">172.16.2.127</td></tr>
+              <tr><th scope="row">R&amp;D</th><td class="nombre">60 / 62</td><td class="mono">172.16.2.128/26</td><td class="mono">255.255.255.192</td><td class="mono">172.16.2.129 – 172.16.2.190</td><td class="mono">172.16.2.191</td></tr>
+              <tr><th scope="row">Serveurs</th><td class="nombre">25 / 30</td><td class="mono">172.16.2.192/27</td><td class="mono">255.255.255.224</td><td class="mono">172.16.2.193 – 172.16.2.222</td><td class="mono">172.16.2.223</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          Vérifiez ce corrigé, ou votre propre énoncé, avec le
+          <a href="/outils/vlsm.html?reseau=172.16.0.0%2F22&amp;besoins=Production+300%0AAdministration+120%0AR%26D+60%0AServeurs+25">calculateur VLSM pré-rempli avec cet exercice</a> :
+          il affiche le même plan, l’espace libre et un export CSV ou Markdown pour votre compte rendu.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-pieges">
+        <h2 id="titre-pieges">4. Les pièges fréquents en examen et en TP</h2>
+        <ul>
+          <li>
+            <strong>Oublier les deux adresses réservées.</strong> 126 hôtes tiennent dans un <code>/25</code>,
+            127 hôtes non : il faut alors un <code>/24</code>. Comptez toujours <em>h</em> + 2.
+          </li>
+          <li>
+            <strong>Vérifier la capacité avec les hôtes au lieu des blocs.</strong> 300 + 120 + 60 + 25 = 505 hôtes
+            ne dit rien : ce sont les blocs (736 adresses) qu’il faut comparer à la taille du réseau.
+          </li>
+          <li>
+            <strong>Ne pas trier les besoins.</strong> Si l’on place d’abord les Serveurs en
+            <code>172.16.0.0/27</code>, la R&amp;D doit sauter à <code>.0.64</code> pour être alignée, et la
+            Production ne peut commencer qu’en <code>172.16.2.0</code>. Le plan tient encore ici, mais l’espace
+            libre est éclaté (un trou en <code>172.16.0.32/27</code>) ; sur un énoncé plus serré, le dernier bloc
+            ne trouve plus de place.
+          </li>
+          <li>
+            <strong>Croire que <code>172.16.0.255</code> est une adresse de diffusion.</strong> Dans le
+            <code>/23</code> de la Production, <code>172.16.0.255</code> et <code>172.16.1.0</code> sont des hôtes
+            ordinaires : seules la première (<code>172.16.0.0</code>) et la dernière (<code>172.16.1.255</code>)
+            adresses du bloc sont réservées.
+          </li>
+          <li>
+            <strong>Se tromper d’octet dans le masque.</strong> Au-delà de 254 hôtes, le masque change dans le
+            troisième octet : <code>/23</code> donne <code>255.255.254.0</code>, pas <code>255.255.255.254</code>.
+          </li>
+          <li>
+            <strong>Oublier la passerelle et la croissance.</strong> L’interface du routeur, les imprimantes et les
+            bornes Wi-Fi consomment aussi des adresses. En entreprise, prévoyez le besoin futur : agrandir un
+            sous-réseau oblige souvent à tout renuméroter.
+          </li>
+          <li>
+            <strong>Gaspiller un bloc pour une liaison.</strong> Entre deux routeurs, un <code>/30</code> (2 hôtes)
+            suffit, voire un <code>/31</code> si les équipements le permettent (RFC 3021).
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titre-entrainement">
+        <h2 id="titre-entrainement">5. Pour s’entraîner</h2>
+        <p>
+          Refaites l’exercice avec <code>10.0.0.0/23</code> et les besoins 200, 100 et 50 hôtes, plus deux liaisons de 2 hôtes,
+          puis comparez votre plan avec le <a href="/outils/vlsm.html">calculateur VLSM</a>. Pour vérifier un
+          seul sous-réseau (masque, plage, diffusion), utilisez le
+          <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a>. Enfin, l’<a href="/outils/agregation.html">agrégation
+          de routes</a> donne la route unique qui résume vos sous-réseaux vers le reste du réseau : pour l’exercice corrigé,
+          <code>172.16.0.0/22</code>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-faq">
+        <h2 id="titre-faq">Questions fréquentes</h2>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Quelle est la différence entre VLSM et FLSM ?</summary>
+            <div class="faq-reponse">
+              <p>
+                En FLSM (<em>Fixed Length Subnet Mask</em>), tous les sous-réseaux ont le même masque, celui du plus
+                grand besoin. En VLSM, chaque sous-réseau reçoit le masque juste suffisant : une liaison de deux
+                routeurs prend un /30 au lieu d’un bloc de plusieurs centaines d’adresses.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment trouver le masque pour un nombre d’hôtes donné ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Ajoutez 2 au nombre d’hôtes, prenez la puissance de 2 immédiatement supérieure ou égale, puis
+                retirez son exposant de 32. Pour 60 hôtes : 62 adresses, bloc de 64 = 2^6, préfixe 32 − 6 = /26,
+                soit le masque 255.255.255.192.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Que faire si les besoins ne tiennent pas dans le réseau ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Si la somme des blocs dépasse la taille du réseau, il faut un réseau plus grand (un préfixe plus
+                court), réduire un besoin, ou passer les liaisons point à point en /31. Le calculateur VLSM le signale
+                en indiquant le nombre d’adresses nécessaires et celui dont dispose le réseau.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

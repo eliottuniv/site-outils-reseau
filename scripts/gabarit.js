@@ -10,6 +10,9 @@
  */
 
 import {
+  GUIDES,
+  guideDe,
+  guidesDe,
   NOM_SITE,
   normaliserChemin,
   OUTILS,
@@ -21,6 +24,7 @@ import {
 import { iconeHTML } from '../src/ui/shared/icones.js';
 
 /** @typedef {import('../src/lib/catalogue.js').Outil} Outil */
+/** @typedef {import('../src/lib/catalogue.js').Guide} Guide */
 
 /** Échappe un texte pour le HTML (contenu ou attribut). @param {string} texte */
 export const echapper = (texte) =>
@@ -57,7 +61,7 @@ export function entete(courant, base) {
 
 /**
  * Contenu de <footer id="pied"> : phrase sur les données (propre aux outils qui interrogent un service
- * externe), hors ligne, liens vers les pages d'information, mention du site.
+ * externe), hors ligne, liens vers les guides et vers les pages d'information, mention du site.
  * @param {string} courant
  * @param {string} base
  * @param {{ annee: number, domaine: string }} options
@@ -67,9 +71,13 @@ export function pied(courant, base, { annee, domaine }) {
   const liens = PAGES_INFO.map(
     (p) => `<li><a href="${echapper(base + p.chemin)}"${ariaCurrent(p.chemin, courant)}>${echapper(p.titre)}</a></li>`,
   ).join('');
+  const guides = GUIDES.map(
+    (g) => `<li><a href="${echapper(base + g.chemin)}"${ariaCurrent(g.chemin, courant)}>${echapper(g.titre)}</a></li>`,
+  ).join('');
   return [
     `<p>${echapper(outil?.externe ?? PIED_LOCAL)}</p>`,
     `<p>${echapper(PIED_HORS_LIGNE)}</p>`,
+    `<nav class="liens-pied" aria-label="Guides et exercices corrigés"><ul>${guides}</ul></nav>`,
     `<nav class="liens-pied" aria-label="Informations sur le site"><ul>${liens}</ul></nav>`,
     `<p class="signature">© ${annee} ${echapper(NOM_SITE)} · ${echapper(domaine)}</p>`,
   ].join('');
@@ -95,6 +103,22 @@ export function carte(outil, rang, base, { etiquettes = true, niveau = 3 } = {})
   );
 }
 
+/**
+ * Une carte de guide (accueil).
+ * @param {Guide} guide
+ * @param {number} rang décale l'animation d'apparition
+ * @param {string} base
+ */
+export function carteGuide(guide, rang, base) {
+  return (
+    `<li class="carte" style="--i: ${rang}">` +
+    `<div class="carte-entete"><span class="carte-icone" aria-hidden="true">${iconeHTML(guide.icone)}</span>` +
+    '<span class="badge">Cours · exercices</span></div>' +
+    `<h3><a href="${echapper(base + guide.chemin)}">${echapper(guide.titre)}</a></h3>` +
+    `<p>${echapper(guide.description)}</p>${iconeHTML('fleche', 'icone carte-fleche')}</li>`
+  );
+}
+
 /** Cartes de tous les outils, pour l'accueil. @param {string} base */
 export function cartes(base) {
   return OUTILS.map((o, i) => carte(o, i, base)).join('');
@@ -112,10 +136,42 @@ export function voirAussi(outil, base) {
     if (!lie || lie === outil) throw new Error(`Outil lié inconnu ou identique : ${chemin} (depuis ${outil.chemin})`);
     return lie;
   });
+  return encadreVoirAussi(lies, base, guidesDe(outil.chemin));
+}
+
+/**
+ * Encadré « Voir aussi » placé à la fin d'un guide : les outils qu'il met en pratique.
+ * @param {Guide} guide
+ * @param {string} base
+ * @throws {Error} si un outil cité n'existe pas dans le catalogue
+ */
+export function voirAussiGuide(guide, base) {
+  const outils = guide.outils.map((chemin) => {
+    const outil = outilDe(chemin);
+    if (!outil) throw new Error(`Outil inconnu : ${chemin} (depuis ${guide.chemin})`);
+    return outil;
+  });
+  return encadreVoirAussi(
+    outils,
+    base,
+    GUIDES.filter((g) => g !== guide),
+  );
+}
+
+/**
+ * @param {Outil[]} outils cartes affichées
+ * @param {string} base
+ * @param {Guide[]} guides guides cités sous les cartes
+ */
+function encadreVoirAussi(outils, base, guides) {
+  const lignes = guides
+    .map((g) => `<li><a href="${echapper(base + g.chemin)}">${echapper(g.titre)}</a> : ${echapper(g.description)}</li>`)
+    .join('');
   return (
     '<section class="voir-aussi" aria-labelledby="titre-voir-aussi">' +
     '<h2 id="titre-voir-aussi">Voir aussi</h2>' +
-    `<ul class="cartes cartes-compactes">${lies.map((o, i) => carte(o, i, base, { etiquettes: false })).join('')}</ul>` +
+    `<ul class="cartes cartes-compactes">${outils.map((o, i) => carte(o, i, base, { etiquettes: false })).join('')}</ul>` +
+    (lignes ? `<ul class="guides-lies" aria-label="Cours et exercices corrigés">${lignes}</ul>` : '') +
     '</section>'
   );
 }
@@ -141,7 +197,8 @@ export const AVIS_SANS_JS =
 
 /**
  * Écrit le gabarit dans une page. Les emplacements attendus sont vides dans les sources
- * (<header id="entete"></header>, <footer id="pied"></footer>, <ul class="cartes" id="cartes"></ul>).
+ * (<header id="entete"></header>, <footer id="pied"></footer>, et sur l'accueil <ul class="cartes" id="cartes"></ul>
+ * et <ul class="cartes cartes-compactes" id="guides"></ul>).
  * @param {string} html
  * @param {string} courant chemin de la page servie
  * @param {{ base: string, annee: number, domaine: string }} options
@@ -151,10 +208,15 @@ export function appliquerGabarit(html, courant, { base, annee, domaine }) {
   let resultat = html
     .replace('<header id="entete"></header>', `<header id="entete">${entete(courant, base)}</header>`)
     .replace('<footer id="pied"></footer>', `<footer id="pied">${pied(courant, base, { annee, domaine })}</footer>`)
-    .replace('<ul class="cartes" id="cartes"></ul>', `<ul class="cartes" id="cartes">${cartes(base)}</ul>`);
+    .replace('<ul class="cartes" id="cartes"></ul>', `<ul class="cartes" id="cartes">${cartes(base)}</ul>`)
+    .replace(
+      '<ul class="cartes cartes-compactes" id="guides"></ul>',
+      `<ul class="cartes cartes-compactes" id="guides">${GUIDES.map((g, i) => carteGuide(g, i, base)).join('')}</ul>`,
+    );
+  const guide = guideDe(courant);
 
-  // Fil d'Ariane sur les outils et les pages d'information ; ni sur l'accueil ni sur la page 404.
-  const titreAriane = outil?.titre ?? PAGES_INFO.find((p) => estCourant(p.chemin, courant))?.titre;
+  // Fil d'Ariane sur les outils, les guides et les pages d'information ; ni sur l'accueil ni sur la page 404.
+  const titreAriane = outil?.titre ?? guide?.titre ?? PAGES_INFO.find((p) => estCourant(p.chemin, courant))?.titre;
   if (titreAriane) {
     resultat = resultat.replace(
       /<main id="contenu"([^>]*)>/,
@@ -170,6 +232,7 @@ export function appliquerGabarit(html, courant, { base, annee, domaine }) {
       .replace('</h1>', `</h1>\n      ${AVIS_SANS_JS}`)
       .replace('</main>', `  ${voirAussi(outil, base)}\n    </main>`);
   }
+  if (guide) resultat = resultat.replace('</main>', `  ${voirAussiGuide(guide, base)}\n    </main>`);
   return resultat;
 }
 

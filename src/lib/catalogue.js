@@ -117,6 +117,53 @@ export const OUTILS = [
   },
 ];
 
+/**
+ * @typedef {object} Guide cours et exercices corrigés (dossier guides/)
+ * @property {string} chemin
+ * @property {string} titre titre court, affiché dans le fil d'Ariane, les cartes et le pied de page
+ * @property {string} description
+ * @property {import('../ui/shared/icones.js').NomIcone} icone
+ * @property {string[]} outils chemins des outils mis en pratique, proposés en « Voir aussi » sous le guide ;
+ *   chacun de ces outils renvoie à son tour vers le guide
+ */
+
+/** @type {Guide[]} Guides pédagogiques : ajouter ici chaque nouveau guide. */
+export const GUIDES = [
+  {
+    chemin: 'guides/calculer-masque-vlsm-etape-par-etape.html',
+    titre: 'Calculer un plan VLSM pas à pas',
+    description:
+      'Exercice corrigé : découper un /22 pour 4 services, tailles de blocs, masques, plages et pièges d’examen.',
+    icone: 'vlsm',
+    outils: ['outils/vlsm.html', 'outils/sous-reseau.html', 'outils/agregation.html'],
+  },
+  {
+    chemin: 'guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html',
+    titre: 'Comprendre la notation CIDR',
+    description: 'Tableau des préfixes /8 à /32, calcul mental du masque et de la plage d’hôtes, exercices corrigés.',
+    icone: 'sous-reseau',
+    outils: ['outils/sous-reseau.html', 'outils/appartenance.html', 'outils/convertisseur.html'],
+  },
+];
+
+/**
+ * Guides qui mettent en pratique un outil.
+ * @param {string} chemin chemin de l'outil
+ */
+export function guidesDe(chemin) {
+  const cle = normaliserChemin(chemin);
+  return GUIDES.filter((g) => g.outils.some((o) => normaliserChemin(o) === cle));
+}
+
+/**
+ * Guide servi à ce chemin, s'il y en a un.
+ * @param {string} chemin
+ */
+export function guideDe(chemin) {
+  const cle = normaliserChemin(chemin);
+  return GUIDES.find((g) => normaliserChemin(g.chemin) === cle);
+}
+
 /** Pages d'information liées depuis le pied de page de chaque page. */
 export const PAGES_INFO = [
   { chemin: 'a-propos.html', titre: 'À propos' },

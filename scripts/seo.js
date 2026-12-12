@@ -3,14 +3,15 @@
  *
  * Source unique : le <title>, la <meta name="description"> et la FAQ (<details class="faq-question">) écrits
  * dans chaque page HTML. Le plugin en dérive l'URL canonique, les balises Open Graph et les données
- * structurées JSON-LD (WebSite pour l'accueil, WebApplication + FAQPage pour un outil, WebPage pour une
- * page d'information comme les mentions légales, BreadcrumbList d'après le fil d'Ariane visible) : elles ne
+ * structurées JSON-LD (WebSite pour l'accueil, WebApplication + FAQPage pour un outil, Article + FAQPage pour
+ * un guide, WebPage pour une page d'information comme les mentions légales, BreadcrumbList d'après le fil
+ * d'Ariane visible) : elles ne
  * peuvent pas diverger du contenu visible. La page d'erreur 404 n'est pas indexée : ni canonique ni partage.
  *
  * Le fil d'Ariane est écrit par le plugin du gabarit (scripts/gabarit.js), placé avant celui-ci.
  */
 
-/** @typedef {'accueil' | 'outil' | 'page' | 'erreur'} TypePage */
+/** @typedef {'accueil' | 'outil' | 'guide' | 'page' | 'erreur'} TypePage */
 
 /**
  * @typedef {object} Page
@@ -32,6 +33,7 @@
  * @property {string} titreOutil titre de l'outil (<h1>), sans le nom du site
  * @property {{ question: string, reponse: string }[]} faq
  * @property {string | null} ariane nom de la page dans le fil d'Ariane visible, s'il y en a un
+ * @property {string | null} date date de mise à jour affichée (<p class="maj"> … <time datetime="AAAA-MM-JJ">)
  */
 
 const ENTITES = /** @type {Record<string, string>} */ ({
@@ -89,12 +91,14 @@ export function lireMeta(html) {
   }
   const fil = html.match(/<nav class="fil-ariane"[\s\S]*?<\/nav>/)?.[0];
   const ariane = fil?.match(/<span aria-current="page">([\s\S]*?)<\/span>/)?.[1];
+  const date = html.match(/<p class="maj">[\s\S]*?<time datetime="(\d{4}-\d{2}-\d{2})">/)?.[1];
   return {
     titre: texteBrut(titre),
     description: texteBrut(description),
     titreOutil: h1 ? texteBrut(h1) : texteBrut(titre),
     faq,
     ariane: ariane ? texteBrut(ariane) : null,
+    date: date ?? null,
   };
 }
 
@@ -109,8 +113,8 @@ export function urlPage(site, chemin) {
 }
 
 /**
- * Nature d'une page d'après son chemin : l'accueil, un outil (dossier outils/), la page d'erreur 404
- * ou une page d'information (mentions légales, politique de confidentialité…).
+ * Nature d'une page d'après son chemin : l'accueil, un outil (dossier outils/), un guide (dossier guides/),
+ * la page d'erreur 404 ou une page d'information (mentions légales, politique de confidentialité…).
  * @param {string} chemin chemin depuis la racine du site, avec ou sans / initial
  * @returns {TypePage}
  */
@@ -118,7 +122,8 @@ export function typePage(chemin) {
   const relatif = chemin.split('?')[0].replace(/^\/+/, '');
   if (relatif === '' || relatif === 'index.html') return 'accueil';
   if (relatif === '404.html') return 'erreur';
-  return relatif.startsWith('outils/') ? 'outil' : 'page';
+  if (relatif.startsWith('outils/')) return 'outil';
+  return relatif.startsWith('guides/') ? 'guide' : 'page';
 }
 
 /**
@@ -149,12 +154,32 @@ export function filArianeLD(meta, url, site) {
 }
 
 /**
+ * Questions fréquentes de la page (FAQPage), ou null si elle n'en a pas.
+ * @param {MetaPage} meta
+ * @param {string} url
+ */
+export function faqLD(meta, url) {
+  if (meta.faq.length === 0) return null;
+  return {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    url,
+    inLanguage: 'fr',
+    mainEntity: meta.faq.map(({ question, reponse }) => ({
+      '@type': 'Question',
+      name: question,
+      acceptedAnswer: { '@type': 'Answer', text: reponse },
+    })),
+  };
+}
+
+/**
  * Données structurées d'une page.
  * @param {MetaPage} meta
  * @param {string} url
- * @param {{ site: string, nomSite: string, type: TypePage }} options
+ * @param {{ site: string, nomSite: string, type: TypePage, image?: Image }} options
  */
-export function donneesStructurees(meta, url, { site, nomSite, type }) {
+export function donneesStructurees(meta, url, { site, nomSite, type, image }) {
   if (type === 'accueil') {
     return {
       '@context': 'https://schema.org',
@@ -166,6 +191,27 @@ export function donneesStructurees(meta, url, { site, nomSite, type }) {
     };
   }
   const ariane = filArianeLD(meta, url, site);
+  const faq = faqLD(meta, url);
+  if (type === 'guide') {
+    const editeur = { '@type': 'Organization', name: nomSite, url: site };
+    /** @type {Record<string, unknown>} */
+    const article = {
+      '@type': 'Article',
+      '@id': `${url}#article`,
+      headline: meta.titreOutil,
+      description: meta.description,
+      url,
+      mainEntityOfPage: url,
+      inLanguage: 'fr',
+      isAccessibleForFree: true,
+      author: editeur,
+      publisher: editeur,
+      isPartOf: { '@type': 'WebSite', name: nomSite, url: site },
+    };
+    if (image) article.image = image.url;
+    if (meta.date) Object.assign(article, { datePublished: meta.date, dateModified: meta.date });
+    return { '@context': 'https://schema.org', '@graph': [article, faq, ariane].filter(Boolean) };
+  }
   if (type === 'page' || type === 'erreur') {
     const page = {
       '@type': 'WebPage',
@@ -196,19 +242,7 @@ export function donneesStructurees(meta, url, { site, nomSite, type }) {
       isPartOf: { '@type': 'WebSite', name: nomSite, url: site },
     },
   ];
-  if (meta.faq.length > 0) {
-    graphe.push({
-      '@type': 'FAQPage',
-      '@id': `${url}#faq`,
-      url,
-      inLanguage: 'fr',
-      mainEntity: meta.faq.map(({ question, reponse }) => ({
-        '@type': 'Question',
-        name: question,
-        acceptedAnswer: { '@type': 'Answer', text: reponse },
-      })),
-    });
-  }
+  if (faq) graphe.push(faq);
   if (ariane) graphe.push(ariane);
   return { '@context': 'https://schema.org', '@graph': graphe };
 }
@@ -225,7 +259,8 @@ export function balisesHead(meta, url, options) {
     `<meta ${cle}="${propriete}" content="${attribut(valeur)}" />`;
   return [
     `<link rel="canonical" href="${attribut(url)}" />`,
-    meta_('og:type', 'website'),
+    // Un guide est un article ; l'accueil, les outils et les pages d'information sont des pages de site.
+    meta_('og:type', options.type === 'guide' ? 'article' : 'website'),
     meta_('og:site_name', nomSite),
     meta_('og:locale', 'fr_FR'),
     meta_('og:title', meta.titre),
@@ -274,7 +309,7 @@ export function referencement({ site, nomSite, pages }) {
     url: new URL('og-image.png', site).href,
     largeur: 1200,
     hauteur: 630,
-    alt: `${nomSite} : calculateurs IPv4 et IPv6, recherche DNS et générateur de mots de passe, gratuits. Exemple de calcul du sous-réseau 192.168.10.77/26.`,
+    alt: `${nomSite} (labo-reseau.fr) : calculateurs IPv4, VLSM, IPv6 et DNS, cours et exercices corrigés ; gratuit, sans inscription, hors ligne. Exemple : découpage VLSM de 172.16.0.0/22.`,
   };
   return {
     name: 'referencement',

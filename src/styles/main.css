@@ -517,6 +517,29 @@ button:active {
   color: var(--texte-doux);
 }
 
+/* Guides : le texte garde la largeur de lecture, les tableaux et les cartes prennent toute la page. */
+.page-guide {
+  max-width: 66rem;
+}
+
+.page-guide > :is(p, h1),
+.page-guide section > :is(p, ul, ol, h2, h3) {
+  max-width: 75ch;
+}
+
+.page-guide .tableau-defilant {
+  margin: 1rem 0;
+}
+
+.page-guide .resultats td.mono,
+.page-guide .resultats th.mono {
+  white-space: nowrap;
+}
+
+.page-guide .note {
+  margin-top: 1rem;
+}
+
 /* ---------- Titres des pages ------------------------------------------------------------- */
 
 /* Fil d'Ariane : Accueil › page courante. */
@@ -1890,6 +1913,17 @@ input[type="range"] {
 
 .cartes-compactes {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+/* Guides cités sous les cartes de « Voir aussi » (outils et guides). */
+.guides-lies {
+  margin: 1.25rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.guides-lies li {
+  max-width: 75ch;
+  line-height: 1.6;
 }
 
 .cartes-compactes .carte {

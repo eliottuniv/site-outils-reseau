@@ -33,7 +33,9 @@ npm run preview    # sert dist/ en local (seul mode où le service worker est ac
 
 Les icônes PNG de `public/` sont générées depuis le dessin du favicon par `node scripts/icones.js`, sans dépendance.
 
-L’image de partage `public/og-image.png` (1200 × 630, Open Graph et Twitter) est rendue par Chrome headless depuis le modèle `scripts/image-og.html` : `node scripts/image-og.js` (variable `CHROME` si Chrome n’est pas à son emplacement habituel).
+L’image de partage `public/og-image.png` (1200 × 630, Open Graph et Twitter) est rendue par Chrome headless depuis le modèle `scripts/image-og.html` : `npm run image-og` (variable `CHROME` si Chrome n’est pas à son emplacement habituel ; Edge convient aussi).
+
+Une démonstration animée du calculateur VLSM (GIF d’environ 9 s, pour les publications) est produite à partir du build : `npm run build` puis `npm run demo:vlsm -- chemin/demo-vlsm.gif` (par défaut `dist/demo-vlsm.gif`). Le script pilote Chrome ou Edge headless par le protocole DevTools, tape l’exercice du guide VLSM et encode lui-même le GIF : aucune dépendance.
 
 ## Organisation
 
@@ -43,10 +45,13 @@ src/lib/                    calculs purs, sans DOM, couverts par tests/
 src/ui/                     lecture des formulaires et affichage
 src/ui/shared/              en-tête, navigation, thème, service worker, icônes SVG, résultats,
                             bouton « Copier », partage par URL (url-state.js)
+guides/*.html               cours et exercices corrigés (VLSM, CIDR)
 src/styles/main.css         styles : jetons light-dark(), thèmes, animations (prefers-reduced-motion)
 ```
 
 Pour ajouter un outil : une page dans `outils/` (avec `<header id="entete"></header>`, `<main id="contenu">` et `<footer id="pied"></footer>` vides), un module dans `src/lib/` (avec ses tests), un module dans `src/ui/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `OUTILS` (`src/lib/catalogue.js`, avec trois outils `lies` pour « Voir aussi »).
+
+Pour ajouter un guide (cours et exercices corrigés) : une page dans `guides/` (mêmes emplacements vides, `<main id="contenu" class="page-info page-guide">`, une date `<p class="maj">… <time datetime="AAAA-MM-JJ">` et une FAQ), une entrée dans `pagesGuides` (`vite.config.js`) et dans `GUIDES` (`src/lib/catalogue.js`, avec les `outils` qu’il met en pratique). Le guide apparaît alors sur l’accueil et dans le pied de page ; ses outils le citent sous « Voir aussi », et `scripts/seo.js` le décrit comme un `Article` (avec `FAQPage` et `BreadcrumbList`).
 
 Au build (et en développement), `scripts/gabarit.js` écrit dans chaque page l’en-tête, la navigation, le fil d’Ariane, l’encadré « Voir aussi », les cartes de l’accueil et le pied de page à partir du catalogue : le HTML servi contient tous les liens sans attendre JavaScript. `src/ui/shared/layout.js` n’y branche que le menu mobile et le bouton de thème. `scripts/seo.js` ajoute ensuite canonique, Open Graph et JSON-LD (dont `BreadcrumbList`), puis le plugin `audience` (`scripts/gabarit.js`) place le script Umami Cloud (mesure d’audience sans cookies, comptée seulement sur le domaine public, sans les paramètres d’URL) juste avant `</head>` ; `404.html` est servie par GitHub Pages pour toute adresse inconnue (non indexée, hors du sitemap).
 

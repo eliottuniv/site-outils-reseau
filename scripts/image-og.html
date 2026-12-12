@@ -20,10 +20,10 @@
       body {
         position: relative;
         display: grid;
-        grid-template-columns: 1fr 470px;
+        grid-template-columns: 1fr 460px;
         align-items: center;
-        gap: 56px;
-        padding: 64px 72px;
+        gap: 48px;
+        padding: 56px 64px;
         font-family: "Inter", system-ui, "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
         color: #e6ebf3;
         background: #0a0e16;
@@ -68,7 +68,7 @@
         display: flex;
         align-items: center;
         gap: 18px;
-        margin-bottom: 30px;
+        margin-bottom: 26px;
       }
 
       .marque svg {
@@ -78,16 +78,15 @@
         box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 10px 30px rgb(31 95 191 / 0.5);
       }
 
-      .surtitre {
-        font-size: 17px;
+      .domaine {
+        font-size: 30px;
         font-weight: 700;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: #78a9ff;
+        letter-spacing: -0.01em;
+        color: #4fd1c5;
       }
 
       h1 {
-        font-size: 84px;
+        font-size: 82px;
         font-weight: 800;
         line-height: 1;
         letter-spacing: -0.035em;
@@ -95,97 +94,120 @@
 
       .chapeau {
         margin-top: 22px;
-        font-size: 28px;
-        line-height: 1.35;
-        color: #b4c0d3;
+        font-size: 31px;
+        line-height: 1.3;
+        color: #c3cddc;
       }
 
-      .outils {
+      /* Promesses, lisibles même réduites au tiers dans un fil mobile. */
+      .atouts {
         display: flex;
         flex-wrap: wrap;
-        gap: 9px 8px;
+        gap: 10px;
         margin-top: 34px;
         padding: 0;
         list-style: none;
       }
 
-      .outils li {
-        padding: 7px 13px;
-        font-size: 17.5px;
-        font-weight: 600;
-        color: #cfe0ff;
-        background: rgb(120 169 255 / 0.12);
-        border: 1px solid rgb(120 169 255 / 0.3);
+      .atouts li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px 8px 10px;
+        font-size: 21px;
+        font-weight: 650;
+        color: #e9fbf8;
+        background: rgb(79 209 197 / 0.12);
+        border: 1.5px solid rgb(79 209 197 / 0.45);
         border-radius: 999px;
       }
 
-      /* Carte de démonstration : un calcul de sous-réseau. */
+      .atouts svg {
+        width: 22px;
+        height: 22px;
+        flex: none;
+      }
+
+      /* Carte de démonstration : le plan VLSM du guide (172.16.0.0/22). */
       .carte {
-        padding: 30px 32px;
-        background: rgb(17 23 34 / 0.92);
+        padding: 28px 30px 26px;
+        background: rgb(17 23 34 / 0.94);
         border: 1px solid #2a3850;
         border-radius: 22px;
-        box-shadow: 0 30px 60px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(120 169 255 / 0.08), 0 0 60px rgb(120 169 255 / 0.12);
+        box-shadow: 0 30px 60px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(120 169 255 / 0.08), 0 0 60px rgb(120 169 255 / 0.14);
+      }
+
+      .carte-titre {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #78a9ff;
       }
 
       .saisie {
-        padding: 14px 18px;
-        font-size: 30px;
+        margin-top: 12px;
+        padding: 12px 18px;
+        font-size: 32px;
         font-weight: 600;
         background: #0a0e16;
         border: 2px solid #78a9ff;
         border-radius: 12px;
       }
 
-      .binaire {
-        margin: 20px 0 22px;
-        font-size: 15.5px;
-        letter-spacing: 0.02em;
-        white-space: nowrap;
+      /* Occupation du /22 : largeurs proportionnelles (512, 128, 64, 32 et 288 adresses libres sur 1 024). */
+      .barre {
+        display: flex;
+        gap: 3px;
+        height: 22px;
+        margin: 20px 0 18px;
       }
 
-      .binaire .r {
-        color: #8fbaff;
+      .barre span {
+        border-radius: 5px;
       }
 
-      .binaire .h {
-        color: #ffb870;
-      }
-
-      .binaire .p {
-        color: #5b6d8c;
-      }
-
-      dl {
+      .lignes {
         display: grid;
-        grid-template-columns: auto 1fr;
-        align-items: baseline;
-        row-gap: 12px;
-        column-gap: 20px;
-        font-size: 21px;
+        grid-template-columns: 16px 1fr auto;
+        align-items: center;
+        row-gap: 11px;
+        column-gap: 14px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        font-size: 23px;
       }
 
-      dt {
-        color: #9aa8bd;
+      .lignes li {
+        display: contents;
       }
 
-      dd {
-        text-align: right;
+      .pastille {
+        width: 16px;
+        height: 16px;
+        border-radius: 5px;
+      }
+
+      .nom {
+        color: #c3cddc;
+      }
+
+      .cidr {
         font-weight: 600;
+        text-align: right;
       }
 
-      .url {
-        position: absolute;
-        bottom: 34px;
-        left: 72px;
-        font-size: 19px;
+      .libre .nom,
+      .libre .cidr {
         color: #7f8ea6;
       }
 
-      .url strong {
-        color: #4fd1c5;
-        font-weight: 600;
-      }
+      .c1 { background: #78a9ff; }
+      .c2 { background: #4fd1c5; }
+      .c3 { background: #ffb870; }
+      .c4 { background: #c9a7ff; }
+      .c5 { background: repeating-linear-gradient(135deg, #2a3850 0 6px, #1b2536 6px 12px); }
     </style>
   </head>
   <body>
@@ -196,38 +218,34 @@
           <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16 9v6M9 22v-4h14v4M16 15v3" /></g>
           <g fill="#fff"><circle cx="16" cy="7.5" r="3" /><circle cx="9" cy="24.5" r="3" /><circle cx="23" cy="24.5" r="3" /></g>
         </svg>
-        <span class="surtitre">Boîte à outils d’adressage IP</span>
+        <span class="domaine">labo-reseau.fr</span>
       </div>
       <h1>Outils réseau</h1>
-      <p class="chapeau">Sous-réseaux IPv4 et IPv6, DNS et mots de passe : gratuit, dans votre navigateur.</p>
-      <ul class="outils">
-        <li>Sous-réseau</li>
-        <li>VLSM</li>
-        <li>IPv6</li>
-        <li>DNS</li>
-        <li>Agrégation</li>
-        <li>Chevauchements</li>
-        <li>Conversions</li>
-        <li>Mots de passe</li>
+      <p class="chapeau">Sous-réseaux IPv4, VLSM, IPv6, CIDR et DNS : calculs instantanés, cours et exercices corrigés.</p>
+      <ul class="atouts">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Gratuit</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Sans inscription</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Hors ligne</li>
       </ul>
     </main>
 
     <div class="carte" aria-hidden="true">
-      <div class="saisie mono">192.168.10.77/26</div>
-      <!-- 26 bits réseau (bleu), 6 bits hôte (orange). -->
-      <p class="binaire mono"><span class="r">11000000</span><span class="p">.</span><span class="r">10101000</span><span class="p">.</span><span class="r">00001010</span><span class="p">.</span><span class="r">01</span><span class="h">001101</span></p>
-      <dl>
-        <dt>Masque</dt>
-        <dd class="mono">255.255.255.192</dd>
-        <dt>Réseau</dt>
-        <dd class="mono">192.168.10.64</dd>
-        <dt>Diffusion</dt>
-        <dd class="mono">192.168.10.127</dd>
-        <dt>Hôtes</dt>
-        <dd class="mono">62</dd>
-      </dl>
+      <p class="carte-titre">Découpage VLSM</p>
+      <div class="saisie mono">172.16.0.0/22</div>
+      <div class="barre">
+        <span class="c1" style="flex: 512"></span>
+        <span class="c2" style="flex: 128"></span>
+        <span class="c3" style="flex: 64"></span>
+        <span class="c4" style="flex: 32"></span>
+        <span class="c5" style="flex: 288"></span>
+      </div>
+      <ul class="lignes">
+        <li><span class="pastille c1"></span><span class="nom">Production</span><span class="cidr mono">172.16.0.0/23</span></li>
+        <li><span class="pastille c2"></span><span class="nom">Administration</span><span class="cidr mono">172.16.2.0/25</span></li>
+        <li><span class="pastille c3"></span><span class="nom">R&amp;D</span><span class="cidr mono">172.16.2.128/26</span></li>
+        <li><span class="pastille c4"></span><span class="nom">Serveurs</span><span class="cidr mono">172.16.2.192/27</span></li>
+        <li class="libre"><span class="pastille c5"></span><span class="nom">Libre</span><span class="cidr mono">288 adresses</span></li>
+      </ul>
     </div>
-
-    <p class="url"><strong>labo-reseau.fr</strong></p>
   </body>
 </html>

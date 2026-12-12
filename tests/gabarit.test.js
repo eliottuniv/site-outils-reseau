@@ -5,14 +5,25 @@ import {
   ajouterAudience,
   appliquerGabarit,
   carte,
+  carteGuide,
   echapper,
   entete,
   filAriane,
   pied,
   scriptAudience,
   voirAussi,
+  voirAussiGuide,
 } from '../scripts/gabarit.js';
-import { normaliserChemin, OUTILS, outilDe, PAGES_INFO, PIED_LOCAL } from '../src/lib/catalogue.js';
+import {
+  GUIDES,
+  guideDe,
+  guidesDe,
+  normaliserChemin,
+  OUTILS,
+  outilDe,
+  PAGES_INFO,
+  PIED_LOCAL,
+} from '../src/lib/catalogue.js';
 
 const OPTIONS = { base: '/', annee: 2026, domaine: 'exemple.fr' };
 const racine = resolve(import.meta.dirname, '..');
@@ -39,6 +50,33 @@ describe('catalogue', () => {
       for (const chemin of outil.lies) {
         expect(outilDe(chemin), chemin).toBeDefined();
         expect(chemin).not.toBe(outil.chemin);
+      }
+    }
+  });
+});
+
+describe('guides du catalogue', () => {
+  it('ont un fichier, une entrée de build, une description courte et des outils existants', () => {
+    const config = readFileSync(resolve(racine, 'vite.config.js'), 'utf8');
+    for (const guide of GUIDES) {
+      expect(guide.chemin).toMatch(/^guides\/[a-z0-9-]+\.html$/);
+      expect(readFileSync(resolve(racine, guide.chemin), 'utf8')).toContain('<footer id="pied"></footer>');
+      expect(config).toContain(`'${guide.chemin}'`);
+      expect(guide.description.length).toBeLessThanOrEqual(160);
+      expect(guide.outils.length).toBeGreaterThan(0);
+      for (const chemin of guide.outils) expect(outilDe(chemin), chemin).toBeDefined();
+      expect(guideDe(`/${guide.chemin}`)).toBe(guide);
+    }
+  });
+  it('relient chaque outil cité à ses guides', () => {
+    expect(guidesDe('/outils/vlsm.html').map((g) => g.chemin)).toContain(GUIDES[0].chemin);
+    expect(guidesDe('/outils/dns-lookup.html')).toEqual([]);
+  });
+  it('sont tous liés depuis le guide de chaque outil qu’ils citent', () => {
+    for (const guide of GUIDES) {
+      for (const chemin of guide.outils) {
+        const html = readFileSync(resolve(racine, guide.chemin), 'utf8');
+        expect(html, `${guide.chemin} → ${chemin}`).toContain(`href="/${chemin}`);
       }
     }
   });
@@ -79,6 +117,12 @@ describe('pied', () => {
     expect(html).toContain('<a href="/contact.html" aria-current="page">Contact</a>');
     expect(html).toContain('© 2026 Outils réseau · exemple.fr');
   });
+  it('lie chaque guide dans une navigation dédiée', () => {
+    const html = pied(`/${GUIDES[1].chemin}`, '/', OPTIONS);
+    expect(html).toContain('aria-label="Guides et exercices corrigés"');
+    for (const { chemin } of GUIDES) expect(html).toContain(`href="/${chemin}"`);
+    expect(html).toContain(`<a href="/${GUIDES[1].chemin}" aria-current="page">`);
+  });
 });
 
 describe('cartes et voir aussi', () => {
@@ -94,6 +138,26 @@ describe('cartes et voir aussi', () => {
     expect(html.match(/class="carte"/g)).toHaveLength(3);
     for (const chemin of vlsm.lies) expect(html).toContain(`href="/${chemin}"`);
     expect(html).not.toContain('class="etiquettes"');
+  });
+  it('cite sous un outil les guides qui le mettent en pratique', () => {
+    const vlsm = /** @type {import('../src/lib/catalogue.js').Outil} */ (outilDe('outils/vlsm.html'));
+    expect(voirAussi(vlsm, '/')).toContain(`<ul class="guides-lies"`);
+    expect(voirAussi(vlsm, '/')).toContain(`href="/${GUIDES[0].chemin}"`);
+    const dns = /** @type {import('../src/lib/catalogue.js').Outil} */ (outilDe('outils/dns-lookup.html'));
+    expect(voirAussi(dns, '/')).not.toContain('guides-lies');
+  });
+  it('propose sous un guide ses outils et les autres guides', () => {
+    const html = voirAussiGuide(GUIDES[0], '/');
+    expect(html.match(/class="carte"/g)).toHaveLength(GUIDES[0].outils.length);
+    for (const chemin of GUIDES[0].outils) expect(html).toContain(`href="/${chemin}"`);
+    expect(html).toContain(`href="/${GUIDES[1].chemin}"`);
+    expect(html).not.toContain(`href="/${GUIDES[0].chemin}"`);
+    expect(() => voirAussiGuide({ ...GUIDES[0], outils: ['outils/absent.html'] }, '/')).toThrow(/inconnu/);
+  });
+  it('écrit une carte de guide liée', () => {
+    const html = carteGuide(GUIDES[0], 1, '/');
+    expect(html).toContain(`<h3><a href="/${GUIDES[0].chemin}">${echapper(GUIDES[0].titre)}</a></h3>`);
+    expect(html).toContain('Cours · exercices');
   });
   it('refuse un outil lié inconnu', () => {
     expect(() => voirAussi({ ...OUTILS[0], lies: ['outils/absent.html'] }, '/')).toThrow(/inconnu/);
@@ -116,6 +180,22 @@ describe('appliquerGabarit', () => {
     expect(html).toContain(`<main id="contenu" class="page-info">\n      ${filAriane('Mentions légales', '/')}`);
     expect(html).not.toContain('voir-aussi');
   });
+  it('ajoute à un guide son fil d’Ariane et son « Voir aussi », sans avis JavaScript', () => {
+    const source = page('<h1>Guide</h1>').replace(
+      '<main id="contenu">',
+      '<main id="contenu" class="page-info page-guide">',
+    );
+    const html = appliquerGabarit(source, `/${GUIDES[0].chemin}`, OPTIONS);
+    expect(html).toContain(filAriane(GUIDES[0].titre, '/'));
+    expect(html).toMatch(/<section class="voir-aussi"[\s\S]*<\/section>\s*<\/main>/);
+    expect(html).not.toContain('<noscript>');
+  });
+  it('remplit les cartes des guides de l’accueil', () => {
+    const html = appliquerGabarit(page('<ul class="cartes cartes-compactes" id="guides"></ul>'), '/', OPTIONS);
+    for (const { chemin } of GUIDES) expect(html).toContain(`<h3><a href="/${chemin}">`);
+    const accueil = readFileSync(resolve(racine, 'index.html'), 'utf8');
+    expect(accueil).toContain('<ul class="cartes cartes-compactes" id="guides"></ul>');
+  });
   it('n’ajoute ni fil d’Ariane ni « Voir aussi » à l’accueil ou à la 404, mais remplit les cartes', () => {
     for (const chemin of ['/', '/404.html']) {
       const html = appliquerGabarit(page('<ul class="cartes" id="cartes"></ul>'), chemin, OPTIONS);
@@ -125,7 +205,13 @@ describe('appliquerGabarit', () => {
     }
   });
   it('trouve ses emplacements vides dans chaque page du site', () => {
-    const chemins = ['index.html', '404.html', ...OUTILS.map((o) => o.chemin), ...PAGES_INFO.map((p) => p.chemin)];
+    const chemins = [
+      'index.html',
+      '404.html',
+      ...OUTILS.map((o) => o.chemin),
+      ...GUIDES.map((g) => g.chemin),
+      ...PAGES_INFO.map((p) => p.chemin),
+    ];
     for (const chemin of chemins) {
       const html = readFileSync(resolve(racine, chemin), 'utf8');
       expect(html, chemin).toContain('<header id="entete"></header>');
@@ -133,7 +219,7 @@ describe('appliquerGabarit', () => {
       expect(html, chemin).toMatch(/<main id="contenu"[^>]*>/);
       const rendu = appliquerGabarit(html, `/${chemin}`, OPTIONS);
       expect(rendu.match(/<h1[\s>]/g), chemin).toHaveLength(1);
-      if (outilDe(chemin)) expect(rendu, chemin).toContain('fil-ariane');
+      if (outilDe(chemin) || guideDe(chemin)) expect(rendu, chemin).toContain('fil-ariane');
     }
   });
 });
@@ -155,7 +241,13 @@ describe('mesure d’audience (Umami)', () => {
     expect(ajouterAudience(html, 'exemple.fr')).toBe(html);
   });
   it('trouve </head> dans chaque page du site', () => {
-    const chemins = ['index.html', '404.html', ...OUTILS.map((o) => o.chemin), ...PAGES_INFO.map((p) => p.chemin)];
+    const chemins = [
+      'index.html',
+      '404.html',
+      ...OUTILS.map((o) => o.chemin),
+      ...GUIDES.map((g) => g.chemin),
+      ...PAGES_INFO.map((p) => p.chemin),
+    ];
     for (const chemin of chemins) {
       const html = ajouterAudience(readFileSync(resolve(racine, chemin), 'utf8'), 'exemple.fr');
       expect(html.match(/cloud\.umami\.is\/script\.js/g), chemin).toHaveLength(1);
