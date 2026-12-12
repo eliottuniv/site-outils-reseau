@@ -37,23 +37,55 @@ const estCourant = (chemin, courant) => normaliserChemin(chemin) === normaliserC
 const ariaCurrent = (chemin, courant) => (estCourant(chemin, courant) ? ' aria-current="page"' : '');
 
 /**
+ * Un lien d'un menu déroulant : icône, titre et description courte.
+ * @param {{ chemin: string, titre: string, description: string, icone: import('../src/ui/shared/icones.js').NomIcone }} page
+ * @param {string} courant
+ * @param {string} base
+ */
+const lienMenu = (page, courant, base) =>
+  `<li><a href="${echapper(base + page.chemin)}"${ariaCurrent(page.chemin, courant)}>${iconeHTML(page.icone)}` +
+  `<span class="menu-texte"><span class="menu-titre">${echapper(page.titre)}</span>` +
+  `<span class="menu-description">${echapper(page.description)}</span></span></a></li>`;
+
+/**
+ * Menu déroulant de la navigation : un <details> (il s'ouvre sans JavaScript, et ses liens sont dans le
+ * HTML servi, lus par les moteurs). Le même attribut name rend les menus exclusifs : en ouvrir un ferme
+ * l'autre. layout.js ajoute la fermeture par Échap et par un clic à l'extérieur.
+ * @param {string} titre
+ * @param {string} classe
+ * @param {string} liens
+ * @param {boolean} actif la page courante est dans ce menu
+ */
+const menuDeroulant = (titre, classe, liens, actif) =>
+  `<li class="nav-groupe"><details class="nav-menu ${classe}" name="menu-principal"${actif ? ' data-actif=""' : ''}>` +
+  `<summary>${echapper(titre)}</summary><div class="nav-panneau"><ul>${liens}</ul></div></details></li>`;
+
+/**
  * Contenu de <header id="entete"> : lien d'évitement, logo, bouton du menu mobile, navigation, bouton de thème.
+ * La barre montre les outils principaux, puis deux menus : tous les outils et les guides.
  * Le bouton de thème n'a pas encore d'aria-pressed : layout.js le pose selon le thème réel (voir main.css).
  * @param {string} courant chemin de la page (ex. /outils/vlsm.html)
  * @param {string} base préfixe des liens (base de Vite, terminée par /)
  */
 export function entete(courant, base) {
-  const liens = OUTILS.map(
-    (o) =>
-      `<li><a href="${echapper(base + o.chemin)}"${ariaCurrent(o.chemin, courant)}>${iconeHTML(o.icone)}` +
-      `<span class="libelle-court">${echapper(o.court)}</span><span class="libelle-long">${echapper(o.titre)}</span></a></li>`,
-  ).join('');
+  const directs = OUTILS.filter((o) => o.principal)
+    .map(
+      (o) =>
+        `<li><a href="${echapper(base + o.chemin)}"${ariaCurrent(o.chemin, courant)}>${iconeHTML(o.icone)}` +
+        `<span class="libelle-court">${echapper(o.court)}</span><span class="libelle-long">${echapper(o.titre)}</span></a></li>`,
+    )
+    .join('');
+  const outils = OUTILS.map((o) => lienMenu(o, courant, base)).join('');
+  const guides = GUIDES.map((g) => lienMenu(g, courant, base)).join('');
   return [
     '<a href="#contenu" class="lien-evitement">Aller au contenu</a>',
     `<a href="${echapper(base)}" class="logo">${iconeHTML('logo', 'icone logo-icone')}<span>${echapper(NOM_SITE)}</span></a>`,
     '<button type="button" class="bouton-icone bouton-menu" aria-controls="navigation" aria-expanded="false"' +
-      ` aria-label="Menu des outils">${iconeHTML('menu', 'icone icone-ouvrir')}${iconeHTML('fermer', 'icone icone-fermer')}</button>`,
-    `<nav id="navigation" aria-label="Outils"><ul>${liens}</ul></nav>`,
+      ` aria-label="Menu des outils et des guides">${iconeHTML('menu', 'icone icone-ouvrir')}${iconeHTML('fermer', 'icone icone-fermer')}</button>`,
+    `<nav id="navigation" aria-label="Navigation principale"><ul class="nav-liens">${directs}` +
+      menuDeroulant('Tous les outils', 'menu-outils', outils, Boolean(outilDe(courant))) +
+      menuDeroulant('Guides', 'menu-guides', guides, Boolean(guideDe(courant))) +
+      '</ul></nav>',
     '<button type="button" class="bouton-icone bouton-theme" aria-label="Thème sombre" title="Changer de thème">' +
       `${iconeHTML('lune', 'icone icone-lune')}${iconeHTML('soleil', 'icone icone-soleil')}</button>`,
   ].join('');
@@ -113,15 +145,67 @@ export function carteGuide(guide, rang, base) {
   return (
     `<li class="carte" style="--i: ${rang}">` +
     `<div class="carte-entete"><span class="carte-icone" aria-hidden="true">${iconeHTML(guide.icone)}</span>` +
-    '<span class="badge">Cours · exercices</span></div>' +
+    `<span class="badge">${echapper(guide.badge ?? 'Cours · exercices')}</span></div>` +
     `<h3><a href="${echapper(base + guide.chemin)}">${echapper(guide.titre)}</a></h3>` +
     `<p>${echapper(guide.description)}</p>${iconeHTML('fleche', 'icone carte-fleche')}</li>`
   );
 }
 
-/** Cartes de tous les outils, pour l'accueil. @param {string} base */
+/**
+ * Aperçus décoratifs des cartes « À la une » (textes et couleurs fixes, aucune donnée saisie) : une
+ * topologie miniature pour le schéma réseau, une série de résultats pour l'entraînement.
+ * @type {Partial<Record<string, string>>}
+ */
+const APERCUS = {
+  schema:
+    '<svg class="apercu apercu-schema" viewBox="0 0 240 72" aria-hidden="true" focusable="false">' +
+    '<path class="apercu-lien seg-0" d="M52 36C90 36 92 12 128 12"/><path class="apercu-lien seg-1" d="M52 36H128"/>' +
+    '<path class="apercu-lien seg-2" d="M52 36C90 36 92 60 128 60"/>' +
+    '<circle class="apercu-noeud" cx="34" cy="36" r="18"/>' +
+    '<path class="apercu-fleches" d="M37 33 43 27M39 27h4v4M31 39 25 45M29 45h-4v-4M25 27 31 33M27 33h4v-4M43 45 37 39M41 39h-4v4"/>' +
+    '<rect class="apercu-vlan seg-0" x="128" y="3" width="104" height="18" rx="5"/>' +
+    '<rect class="apercu-vlan seg-1" x="128" y="27" width="104" height="18" rx="5"/>' +
+    '<rect class="apercu-vlan seg-2" x="128" y="51" width="104" height="18" rx="5"/></svg>',
+  entrainement:
+    '<div class="apercu apercu-entrainement" aria-hidden="true">' +
+    '<p class="apercu-question"><span class="mono">10.20.37.200/20</span><span>réseau ?</span>' +
+    '<span class="mono apercu-reponse">10.20.32.0</span></p>' +
+    '<p class="apercu-score">' +
+    `${'<span class="apercu-case juste"></span>'.repeat(3)}<span class="apercu-case faux"></span>` +
+    `${'<span class="apercu-case juste"></span>'.repeat(5)}<span class="apercu-case faux"></span>` +
+    '<strong>8/10</strong></p></div>',
+};
+
+/**
+ * Grande carte d'un outil « à la une » (accueil) : aperçu décoratif, description et notions.
+ * @param {Outil} outil
+ * @param {number} rang décale l'animation d'apparition
+ * @param {string} base
+ */
+export function carteVedette(outil, rang, base) {
+  return (
+    `<li class="carte carte-vedette" style="--i: ${rang}">` +
+    `<div class="carte-entete"><span class="carte-icone" aria-hidden="true">${iconeHTML(outil.icone)}</span>` +
+    `<span class="badge">${echapper(outil.badge)}</span></div>` +
+    `<h3><a href="${echapper(base + outil.chemin)}">${echapper(outil.titre)}</a></h3>` +
+    `<p>${echapper(outil.description)}</p>${APERCUS[outil.icone] ?? ''}` +
+    `<ul class="etiquettes" aria-label="Notions">${outil.etiquettes.map((e) => `<li>${echapper(e)}</li>`).join('')}</ul>` +
+    `${iconeHTML('fleche', 'icone carte-fleche')}</li>`
+  );
+}
+
+/** Cartes de la grille des outils (accueil, 404) : les outils « à la une » ont leur propre bloc. @param {string} base */
 export function cartes(base) {
-  return OUTILS.map((o, i) => carte(o, i, base)).join('');
+  return OUTILS.filter((o) => !o.vedette)
+    .map((o, i) => carte(o, i, base))
+    .join('');
+}
+
+/** Grandes cartes des outils « à la une ». @param {string} base */
+export function cartesVedette(base) {
+  return OUTILS.filter((o) => o.vedette)
+    .map((o, i) => carteVedette(o, i, base))
+    .join('');
 }
 
 /**
@@ -197,8 +281,8 @@ export const AVIS_SANS_JS =
 
 /**
  * Écrit le gabarit dans une page. Les emplacements attendus sont vides dans les sources
- * (<header id="entete"></header>, <footer id="pied"></footer>, et sur l'accueil <ul class="cartes" id="cartes"></ul>
- * et <ul class="cartes cartes-compactes" id="guides"></ul>).
+ * (<header id="entete"></header>, <footer id="pied"></footer>, et sur l'accueil <ul class="cartes" id="cartes"></ul>,
+ * <ul class="cartes cartes-vedette" id="vedettes"></ul> et <ul class="cartes cartes-compactes" id="guides"></ul>).
  * @param {string} html
  * @param {string} courant chemin de la page servie
  * @param {{ base: string, annee: number, domaine: string }} options
@@ -209,6 +293,10 @@ export function appliquerGabarit(html, courant, { base, annee, domaine }) {
     .replace('<header id="entete"></header>', `<header id="entete">${entete(courant, base)}</header>`)
     .replace('<footer id="pied"></footer>', `<footer id="pied">${pied(courant, base, { annee, domaine })}</footer>`)
     .replace('<ul class="cartes" id="cartes"></ul>', `<ul class="cartes" id="cartes">${cartes(base)}</ul>`)
+    .replace(
+      '<ul class="cartes cartes-vedette" id="vedettes"></ul>',
+      `<ul class="cartes cartes-vedette" id="vedettes">${cartesVedette(base)}</ul>`,
+    )
     .replace(
       '<ul class="cartes cartes-compactes" id="guides"></ul>',
       `<ul class="cartes cartes-compactes" id="guides">${GUIDES.map((g, i) => carteGuide(g, i, base)).join('')}</ul>`,

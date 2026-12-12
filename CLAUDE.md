@@ -1,0 +1,82 @@
+# Outils réseau — labo-reseau.fr
+
+Site statique en JavaScript vanilla : calculateurs réseau, schéma d'adressage, entraînement et guides, tous
+calculés dans le navigateur. Chaque push sur `main` vérifie, construit et publie le site sur GitHub Pages
+(`.github/workflows/deploy.yml`). Ce fichier complète `../../CLAUDE.md` (espace de travail) et
+`../../obsidian/CLAUDE.md` (règles des notes).
+
+## Avant de coder
+- Lire toutes les notes de `../../obsidian/01-Projets/site-outils-reseau/` : cahier des charges, suivi, diffusion.
+- Lire `README.md` : outils, organisation, ajout d'un outil ou d'un guide.
+
+## Commandes
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | serveur Vite, gabarit et SEO appliqués à la volée |
+| `npm run check` | Biome (lint et format, HTML compris) + `tsc` (JSDoc, `checkJs`) + Vitest : 0 erreur, 0 avertissement |
+| `npm run build` | `dist/` : 21 pages, `sitemap.xml`, `robots.txt`, service worker |
+| `npm run preview` | sert `dist/` (seul mode où le service worker est actif) |
+| `npx vitest run tests/x.test.js` | un seul fichier de tests |
+| `npm run image-og`, `npm run demo:vlsm` | image de partage, GIF de démo (Chrome ou Edge headless, variable `CHROME`) |
+
+Environnement : Windows, Node 26, pas de Python (scripts d'appoint en `node -`). Pour les contrôles visuels,
+Edge headless (`msedge.exe` sous `C:/Program Files (x86)/Microsoft/EdgeCore/<version>/`) piloté par le protocole
+DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lancés.
+
+## Architecture
+- `index.html`, `outils/*.html`, `guides/*.html`, pages d'information : HTML source avec des emplacements vides
+  (`<header id="entete">`, `<footer id="pied">`, listes `#cartes`, `#vedettes`, `#guides`) remplis au build.
+- `src/lib/` : calculs purs, sans DOM, tous testés (`ipv4`, `ipv6`, `vlsm`, `schema-reseau`, `entrainement`, `ports`…).
+- `src/lib/catalogue.js` : outils (`principal` = lien direct dans la barre, `vedette` = carte « Nouveau » de
+  l'accueil, `lies` = « Voir aussi ») et guides. Il pilote navigation, cartes, pied de page et fil d'Ariane.
+- `src/ui/` : un module par page. `src/ui/shared/` : `layout.js` (menus, thème, `creer`, `annoncer`),
+  `url-state.js` (`partagerParURL`), `resultats.js` (saisie, copie, téléchargement), `binaire.js`,
+  `icones.js`, `exemples.js`.
+- `scripts/gabarit.js` et `scripts/seo.js` sont des plugins Vite : en-tête, menus, cartes, « Voir aussi », pied,
+  canonique, Open Graph, JSON-LD, sitemap. Le HTML servi contient tous les liens sans attendre JavaScript.
+- `src/styles/main.css` : un seul fichier, jetons `light-dark()` (`--fond`, `--surface`, `--texte-doux`, `--accent`…).
+
+## Ajouter une page
+- Outil : `outils/x.html`, `src/lib/x.js` et ses tests, `src/ui/x.js` (appelle `partagerParURL` avant son premier
+  calcul), entrées `pages` et `raccourcis` de `vite.config.js`, entrée `OUTILS` du catalogue (trois outils `lies`).
+- Guide : `guides/x.html` (`<main id="contenu" class="page-info page-guide">`, `<p class="maj"><time datetime>`,
+  FAQ en `details.faq-question`), entrée `pagesGuides` de `vite.config.js`, entrée `GUIDES` (outils cités, `badge`).
+- Ensuite : chemin et nombre de questions de FAQ dans `tests/seo.test.js`, nombre de pages dans `vite.config.js`,
+  accueil, `a-propos.html` et `README.md`.
+
+## Règles de code
+- Noms en français, JSDoc typé (vérifié par `tsc`), fonctions courtes, aucun code mort.
+- Logique dans `src/lib/` (testée sous Node, sans DOM) ; lecture des formulaires et affichage dans `src/ui/`.
+- **Jamais `innerHTML`** sur une saisie ou une donnée d'URL : `creer()` + `textContent`, `replaceChildren`.
+  Le gabarit échappe tout ce qu'il écrit (`echapper`). Le SVG du schéma est construit puis sérialisé échappé.
+- Paramètres d'URL : lus par `partagerParURL` ou par `URLSearchParams` avec validation. `tests/liens.test.js`
+  vérifie qu'un lien interne ne passe que des clés lues par la page visée, et que chaque cible et ancre existe.
+- Tests hors ligne : `fetch` simulé, aucun appel réseau réel. L'aléatoire testable est à graine (entraînement).
+- CSS : un composant qui fixe `display` doit laisser `[hidden]` efficace (`.x[hidden] { display: none; }` ou
+  `:not([hidden])`) ; pas de `!important`, une spécificité plus forte à la place.
+- Biome lint aussi le HTML (rôles ARIA, titres vides, `tabindex`) : corriger plutôt que désactiver la règle.
+
+## Design et accessibilité
+- Thèmes clair et sombre (`prefers-color-scheme` et bouton mémorisé), contraste ≥ 4,5:1 dans les deux.
+- De 320 à 1 280 px, aucun débordement horizontal de la page : tableaux et schémas défilent dans leur cadre ; les
+  tableaux de référence des guides passent en fiches sous 640 px.
+- Libellés sur tous les champs, erreurs et résultats annoncés (`aria-live`, `annoncer`), focus déplacé avec
+  `preventScroll`, animations seulement sous `prefers-reduced-motion: no-preference`.
+- L'en-tête est collant : `scroll-padding-top` le compense pour les ancres ; un défilement scripté doit s'arrêter
+  sous lui (voir `ramener` dans `src/ui/entrainement.js`).
+
+## SEO
+- Titre ≤ 70 caractères, description de 100 à 170, uniques : testés par `tests/seo.test.js`.
+- Le JSON-LD reprend le texte visible : `FAQPage` = les `details.faq-question` de la page ; guides = `Article` daté.
+- Chaque page est reliée depuis la navigation (outils `principal`, menus « Tous les outils » et « Guides »), les
+  cartes de l'accueil, les « Voir aussi » et le pied de page. Le sitemap est produit au build.
+- Chiffres des corrigés et exemples : recalculés avec `src/lib/`, jamais recopiés à la main.
+
+## Définition de « fini »
+1. `npm run check` et `npm run build` sans erreur ni avertissement.
+2. Contrôle visuel des pages touchées sur le build servi en local : clair et sombre, 1 280, 390 et 320 px, console
+   sans erreur.
+3. Note de suivi Obsidian à jour : commande `/finir`.
+4. Commit en français, terminé par la ligne `Co-Authored-By` en vigueur. Push sur `main` seulement avec l'accord
+   explicite de l'utilisateur : il publie le site.
+5. Jamais dans un commit : `dist/`, `.claude/settings.local.json`, un secret, une donnée personnelle.

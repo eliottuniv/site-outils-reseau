@@ -43,26 +43,59 @@ export function annoncer(message) {
   }, 50);
 }
 
-/** Branche le menu mobile et le bouton de thème écrits dans l'en-tête, et y ajoute la zone d'annonces. */
+/** Branche le menu mobile, les menus déroulants et le bouton de thème de l'en-tête, et y ajoute la zone d'annonces. */
 function brancherEntete() {
   const entete = document.getElementById('entete');
   if (!entete) return;
   const menu = entete.querySelector('.bouton-menu');
   const theme = entete.querySelector('.bouton-theme');
-  if (menu instanceof HTMLButtonElement) brancherMenu(entete, menu);
+  const deroulants = /** @type {HTMLDetailsElement[]} */ ([...entete.querySelectorAll('details.nav-menu')]);
+  brancherDeroulants(deroulants);
+  if (menu instanceof HTMLButtonElement) brancherMenu(entete, menu, deroulants);
   if (theme instanceof HTMLButtonElement) brancherTheme(theme);
   entete.append(zoneAnnonce);
+}
+
+/**
+ * Menus déroulants de la navigation (« Tous les outils », « Guides ») : ce sont des <details>, qui
+ * s'ouvrent sans script. Ce module ajoute la fermeture par Échap (le focus revient au titre du menu),
+ * par un clic à l'extérieur, et l'exclusivité pour les navigateurs qui ignorent l'attribut name.
+ * @param {HTMLDetailsElement[]} deroulants
+ */
+function brancherDeroulants(deroulants) {
+  for (const menu of deroulants) {
+    menu.addEventListener('toggle', () => {
+      if (!menu.open) return;
+      for (const autre of deroulants) if (autre !== menu) autre.open = false;
+    });
+  }
+  document.addEventListener('click', (e) => {
+    for (const menu of deroulants) {
+      if (menu.open && e.target instanceof Node && !menu.contains(e.target)) menu.open = false;
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const ouvert = deroulants.find((menu) => menu.open);
+    if (!ouvert) return;
+    ouvert.open = false;
+    ouvert.querySelector('summary')?.focus();
+    // Échap ne referme ensuite pas le menu mobile : une seule action par appui.
+    e.stopImmediatePropagation();
+  });
 }
 
 /**
  * Bouton « menu » affiché sur mobile : ouvre et ferme la navigation.
  * @param {HTMLElement} entete
  * @param {HTMLButtonElement} bouton
+ * @param {HTMLDetailsElement[]} deroulants refermés avec le menu
  */
-function brancherMenu(entete, bouton) {
+function brancherMenu(entete, bouton, deroulants) {
   const basculer = (/** @type {boolean} */ ouvert) => {
     bouton.setAttribute('aria-expanded', String(ouvert));
     entete.classList.toggle('menu-ouvert', ouvert);
+    if (!ouvert) for (const menu of deroulants) menu.open = false;
   };
   bouton.addEventListener('click', () => basculer(bouton.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => {

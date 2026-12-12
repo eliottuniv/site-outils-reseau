@@ -70,7 +70,8 @@ describe('guides du catalogue', () => {
   });
   it('relient chaque outil cité à ses guides', () => {
     expect(guidesDe('/outils/vlsm.html').map((g) => g.chemin)).toContain(GUIDES[0].chemin);
-    expect(guidesDe('/outils/dns-lookup.html')).toEqual([]);
+    expect(guidesDe('/outils/dns-lookup.html').map((g) => g.chemin)).toEqual(['guides/ports-tcp-udp-essentiels.html']);
+    expect(guidesDe('/outils/generateur-mot-de-passe.html')).toEqual([]);
   });
   it('sont tous liés depuis le guide de chaque outil qu’ils citent', () => {
     for (const guide of GUIDES) {
@@ -89,12 +90,33 @@ describe('echapper', () => {
 });
 
 describe('entete', () => {
-  it('lie chaque outil et marque la page courante', () => {
+  it('lie chaque outil et chaque guide, et marque la page courante', () => {
     const html = entete('/outils/vlsm.html', '/');
     for (const outil of OUTILS) expect(html).toContain(`href="/${outil.chemin}"`);
-    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
-    expect(html).toContain('<a href="/outils/vlsm.html" aria-current="page">');
+    for (const guide of GUIDES) expect(html).toContain(`href="/${guide.chemin}"`);
+    // Un outil principal est marqué deux fois : son lien direct et son entrée du menu « Tous les outils ».
+    expect(html.match(/aria-current="page"/g)).toHaveLength(2);
+    expect(html.match(/<a href="\/outils\/vlsm\.html" aria-current="page">/g)).toHaveLength(2);
     expect(html).toContain('class="lien-evitement"');
+  });
+  it('met en avant les outils principaux, puis range tous les outils et les guides dans deux menus', () => {
+    const html = entete('/', '/');
+    const directs = html.slice(0, html.indexOf('<li class="nav-groupe">'));
+    const principaux = OUTILS.filter((o) => o.principal);
+    expect(principaux.length).toBeGreaterThanOrEqual(3);
+    expect(directs.match(/<li><a href=/g)).toHaveLength(principaux.length);
+    for (const outil of principaux) expect(directs).toContain(`href="/${outil.chemin}"`);
+    expect(html.match(/<details class="nav-menu/g)).toHaveLength(2);
+    expect(html.match(/name="menu-principal"/g)).toHaveLength(2);
+    expect(html).not.toContain('data-actif');
+  });
+  it('signale le menu qui contient la page courante', () => {
+    const outil = entete('/outils/ipv6.html', '/');
+    expect(outil.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(outil).toMatch(/<details class="nav-menu menu-outils"[^>]*data-actif/);
+    const guide = entete(`/${GUIDES[0].chemin}`, '/');
+    expect(guide).toMatch(/<details class="nav-menu menu-guides"[^>]*data-actif/);
+    expect(guide).not.toMatch(/menu-outils"[^>]*data-actif/);
   });
   it('écrit le bouton de thème sans aria-pressed (posé par layout.js selon le thème réel)', () => {
     const bouton = entete('/', '/').match(/<button[^>]*bouton-theme[^>]*>/)?.[0];
@@ -143,8 +165,8 @@ describe('cartes et voir aussi', () => {
     const vlsm = /** @type {import('../src/lib/catalogue.js').Outil} */ (outilDe('outils/vlsm.html'));
     expect(voirAussi(vlsm, '/')).toContain(`<ul class="guides-lies"`);
     expect(voirAussi(vlsm, '/')).toContain(`href="/${GUIDES[0].chemin}"`);
-    const dns = /** @type {import('../src/lib/catalogue.js').Outil} */ (outilDe('outils/dns-lookup.html'));
-    expect(voirAussi(dns, '/')).not.toContain('guides-lies');
+    const mdp = /** @type {import('../src/lib/catalogue.js').Outil} */ (outilDe('outils/generateur-mot-de-passe.html'));
+    expect(voirAussi(mdp, '/')).not.toContain('guides-lies');
   });
   it('propose sous un guide ses outils et les autres guides', () => {
     const html = voirAussiGuide(GUIDES[0], '/');
@@ -201,7 +223,20 @@ describe('appliquerGabarit', () => {
       const html = appliquerGabarit(page('<ul class="cartes" id="cartes"></ul>'), chemin, OPTIONS);
       expect(html).not.toContain('fil-ariane');
       expect(html).not.toContain('voir-aussi');
-      expect(html.match(/class="carte"/g)).toHaveLength(OUTILS.length);
+      expect(html.match(/class="carte"/g)).toHaveLength(OUTILS.filter((o) => !o.vedette).length);
+    }
+  });
+  it('remplit les cartes « à la une » de l’accueil et de la 404, avec leur aperçu', () => {
+    const vedettes = OUTILS.filter((o) => o.vedette);
+    expect(vedettes.length).toBe(2);
+    const html = appliquerGabarit(page('<ul class="cartes cartes-vedette" id="vedettes"></ul>'), '/', OPTIONS);
+    expect(html.match(/class="carte carte-vedette"/g)).toHaveLength(vedettes.length);
+    for (const { chemin } of vedettes) expect(html).toContain(`<h3><a href="/${chemin}">`);
+    expect(html.match(/class="apercu/g)?.length).toBeGreaterThanOrEqual(vedettes.length);
+    for (const chemin of ['index.html', '404.html']) {
+      const source = readFileSync(resolve(racine, chemin), 'utf8');
+      expect(source, chemin).toContain('<ul class="cartes cartes-vedette" id="vedettes"></ul>');
+      expect(source, chemin).toContain('<ul class="cartes" id="cartes"></ul>');
     }
   });
   it('trouve ses emplacements vides dans chaque page du site', () => {

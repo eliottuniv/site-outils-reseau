@@ -8,6 +8,7 @@
  */
 
 import { ErreurSaisie, formatIPv4, prefixeVersMasque } from './ipv4.js';
+import { tableauCSV, tableauMarkdown } from './tableaux.js';
 
 /** Nombre maximal de besoins, pour garder une page réactive. */
 export const MAX_BESOINS = 1000;
@@ -231,22 +232,12 @@ export function cellules(s) {
 }
 
 /**
- * Cellule CSV : neutralise les formules (une cellule commençant par = + - @ serait exécutée par
- * un tableur) puis applique les guillemets de la RFC 4180 si nécessaire.
- * @param {string} valeur
- */
-function celluleCSV(valeur) {
-  const sure = /^[=+\-@\t\r\n]/.test(valeur) ? `'${valeur}` : valeur;
-  return /[;"\r\n]/.test(sure) ? `"${sure.replaceAll('"', '""')}"` : sure;
-}
-
-/**
  * Export CSV, séparé par des points-virgules (ouvert correctement par un tableur en français).
  * @param {ResultatVLSM} resultat
  * @returns {string}
  */
 export function versCSV(resultat) {
-  return [COLONNES, ...resultat.sousReseaux.map(cellules)].map((ligne) => ligne.map(celluleCSV).join(';')).join('\r\n');
+  return tableauCSV([COLONNES, ...resultat.sousReseaux.map(cellules)]);
 }
 
 /**
@@ -255,11 +246,5 @@ export function versCSV(resultat) {
  * @returns {string}
  */
 export function versMarkdown(resultat) {
-  const ligne = (/** @type {string[]} */ valeurs) =>
-    `| ${valeurs.map((v) => v.replaceAll('\\', '\\\\').replaceAll('|', '\\|')).join(' | ')} |`;
-  return [
-    ligne(COLONNES),
-    `|${COLONNES.map(() => ' --- ').join('|')}|`,
-    ...resultat.sousReseaux.map((s) => ligne(cellules(s).map((v) => v || '—'))),
-  ].join('\n');
+  return tableauMarkdown(COLONNES, resultat.sousReseaux.map(cellules));
 }

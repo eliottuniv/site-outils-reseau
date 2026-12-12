@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Exercices de sous-réseaux IPv4 et IPv6 générés à l’infini et corrigés bit à bit : réseau, diffusion, masque, binaire. Trois niveaux, un défi à partager." />
+    <title>Exercices de sous-réseaux corrigés, IPv4 et IPv6 · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/entrainement.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Entraînement et défi réseau</h1>
+      <p class="chapeau">
+        Des exercices de sous-réseaux générés à l’infini et corrigés à chaque réponse, bit à bit. Choisissez un
+        niveau, répondez aux 10 questions, puis défiez vos camarades sur la même série.
+      </p>
+
+      <section class="depart" id="depart" aria-labelledby="titre-depart">
+        <h2 id="titre-depart">Choisissez votre niveau</h2>
+        <p class="defi-recu" id="defi-recu" hidden></p>
+        <fieldset class="niveaux">
+          <legend class="visuellement-cache">Niveau</legend>
+          <label class="niveau">
+            <input type="radio" name="niveau" value="debutant" checked />
+            <span class="niveau-nom">Débutant</span>
+            <span class="niveau-plages mono">/8 · /16 · /24 · binaire</span>
+            <span class="niveau-contenu">
+              Classes d’adresses, masques simples, plages privées et conversions entre binaire et décimal.
+            </span>
+          </label>
+          <label class="niveau">
+            <input type="radio" name="niveau" value="intermediaire" />
+            <span class="niveau-nom">Intermédiaire</span>
+            <span class="niveau-plages mono">/17 à /30</span>
+            <span class="niveau-contenu">
+              Masques variables : réseau, diffusion, plage d’hôtes, masque inversé et appartenance d’une adresse.
+            </span>
+          </label>
+          <label class="niveau">
+            <input type="radio" name="niveau" value="examen" />
+            <span class="niveau-nom">Examen R&amp;T</span>
+            <span class="niveau-plages mono">pièges · /31 · IPv6</span>
+            <span class="niveau-contenu">
+              Adresses limites, masques invalides, liaisons /31, puis IPv6 : compression, préfixes et types.
+            </span>
+          </label>
+        </fieldset>
+        <div class="boutons">
+          <button type="button" class="bouton-principal" id="commencer">Commencer la série</button>
+        </div>
+        <p class="aide">
+          10 questions, corrigées au fur et à mesure. Rien n’est enregistré : tout se passe dans votre navigateur.
+        </p>
+      </section>
+
+      <section class="exercice" id="exercice" aria-labelledby="consigne" hidden>
+        <div class="progression">
+          <p id="numero"></p>
+          <ol class="cases" id="cases" aria-hidden="true"></ol>
+        </div>
+        <h2 class="consigne" id="consigne">Question</h2>
+        <p class="donnee mono" id="donnee"></p>
+
+        <form class="reponse" id="formulaire-reponse" novalidate>
+          <div class="reponse-ligne" id="zone-saisie">
+            <input id="reponse" name="reponse" type="text" class="mono" autocomplete="off" spellcheck="false"
+              autocapitalize="off" enterkeyhint="done" aria-labelledby="consigne donnee"
+              aria-describedby="erreur-reponse" />
+            <button type="submit" class="bouton-principal" id="valider">Valider</button>
+          </div>
+          <fieldset class="choix" id="zone-choix" aria-labelledby="consigne donnee" hidden></fieldset>
+          <p class="erreur" id="erreur-reponse" aria-live="polite"></p>
+          <button type="button" class="bouton-discret" id="passer">Je ne sais pas, voir la correction</button>
+        </form>
+
+        <div class="correction" id="correction" hidden>
+          <p class="verdict" id="verdict"></p>
+          <p class="note" id="remarque" hidden></p>
+          <h3>Correction</h3>
+          <ol class="etapes" id="etapes"></ol>
+          <figure class="binaire" id="figure-binaire">
+            <div id="lignes-binaire"></div>
+            <figcaption id="legende-binaire">
+              <span class="pastille reseau" aria-hidden="true"></span> partie réseau
+              <span class="pastille hote" aria-hidden="true"></span> partie hôte
+            </figcaption>
+          </figure>
+          <div class="boutons">
+            <button type="button" class="bouton-principal" id="suivante">Question suivante</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="bilan" id="bilan" aria-labelledby="titre-bilan" hidden>
+        <h2 id="titre-bilan" tabindex="-1">Votre score</h2>
+        <div class="carte-score">
+          <p class="score-niveau" id="score-niveau"></p>
+          <p class="score"><span id="score"></span><span class="sur"> / 10</span></p>
+          <p class="score-temps" id="score-temps"></p>
+          <ol class="cases cases-bilan" id="cases-bilan" aria-hidden="true"></ol>
+          <p class="appreciation" id="appreciation"></p>
+          <p class="score-signature" aria-hidden="true">labo-reseau.fr</p>
+        </div>
+
+        <h3>Partagez votre score</h3>
+        <p class="aide">
+          Prêt à coller dans Discord, LinkedIn ou un message : le lien redonne exactement les mêmes questions.
+        </p>
+        <pre class="texte-bilan" id="texte-bilan"></pre>
+        <div class="boutons" id="partage-bilan"></div>
+
+        <h3>Et maintenant ?</h3>
+        <div class="boutons">
+          <button type="button" class="bouton-principal" id="nouvelle-serie">Nouvelle série</button>
+          <button type="button" id="meme-serie">Refaire la même série</button>
+          <button type="button" id="changer-niveau">Changer de niveau</button>
+        </div>
+
+        <details class="recapitulatif">
+          <summary>Revoir les 10 questions</summary>
+          <ol id="recapitulatif"></ol>
+        </details>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Réussir les exercices de sous-réseaux</h2>
+        <p>
+          Les mêmes questions reviennent à chaque contrôle de réseau : trouver le réseau d’une adresse, sa
+          diffusion, ses hôtes, ou vérifier qu’un masque est valide. Trois réflexes suffisent à les résoudre sans
+          calculatrice.
+        </p>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>La méthode du bloc</h3>
+            <p>
+              Repérez l’octet où le masque n’est ni 255 ni 0, et retranchez sa valeur de 256 : vous obtenez la
+              taille des blocs. Avec <code>/27</code>, l’octet vaut 224 et les blocs font 32 : les réseaux
+              commencent à 0, 32, 64, 96…
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Les poids des bits</h3>
+            <p>
+              Un octet, ce sont huit bits qui valent 128, 64, 32, 16, 8, 4, 2 et 1. Les masques n’utilisent que
+              leurs sommes successives : 128, 192, 224, 240, 248, 252, 254 et 255. À connaître par cœur.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Les deux adresses retirées</h3>
+            <p>
+              Un réseau de 2<sup>n</sup> adresses offre 2<sup>n</sup> − 2 hôtes : la première est l’adresse du
+              réseau, la dernière celle de diffusion. Seules exceptions : le <code>/31</code> des liaisons point à
+              point et le <code>/32</code>.
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple corrigé : 192.168.10.77/27</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Le masque.</strong> <code>/27</code> donne 27 bits à 1 : <code>255.255.255.224</code>. L’octet
+            utile est le quatrième.
+          </li>
+          <li>
+            <strong>Le bloc.</strong> 256 − 224 = 32 : 77 tombe dans le bloc 64 à 95. Le réseau est
+            <code>192.168.10.64</code> et la diffusion <code>192.168.10.95</code>.
+          </li>
+          <li>
+            <strong>Les hôtes.</strong> De <code>192.168.10.65</code> à <code>192.168.10.94</code>, soit 32 − 2 =
+            30 adresses utilisables.
+          </li>
+        </ol>
+        <p>
+          Pour vérifier un calcul ou revoir la méthode en détail, utilisez le
+          <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a> et le guide
+          <a href="/guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html">comprendre la notation CIDR</a>.
+        </p>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Les questions sont-elles toujours les mêmes ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non : chaque série est tirée au hasard parmi des milliards de combinaisons d’adresses et de masques.
+                Seul le lien de défi fixe la série, pour que la personne qui l’ouvre reçoive exactement les mêmes
+                dix questions que vous.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment défier quelqu’un sur la même série ?</summary>
+            <div class="faq-reponse">
+              <p>
+                À la fin de la série, copiez le texte du score ou le lien du défi, puis envoyez-le sur Discord,
+                LinkedIn ou par message. Le lien contient le niveau et le code de la série : il redonne les mêmes
+                questions, sans compte ni inscription.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Que contient le niveau Examen R&amp;T ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Les pièges classiques des contrôles de BUT Réseaux et Télécoms et de BTS SIO : adresses de réseau ou
+                de diffusion proposées comme hôtes, masques aux bits non contigus, liaisons /31, puis cinq questions
+                IPv6 sur la compression, les préfixes et les types d’adresses.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Faut-il écrire les adresses IPv6 en minuscules ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Pour la forme canonique, oui : la RFC 5952 impose les minuscules, la suppression des zéros en tête
+                de chaque groupe et le remplacement de la plus longue suite de groupes nuls par « :: ». Une adresse
+                juste mais mal écrite est refusée, avec la règle qui n’est pas respectée.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Mes réponses ou mon score sont-ils enregistrés ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non. Les questions sont générées et corrigées dans votre navigateur ; rien n’est envoyé à un serveur
+                ni conservé après la fermeture de la page. Le score n’existe que dans le texte que vous choisissez
+                de partager.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

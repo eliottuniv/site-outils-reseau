@@ -214,8 +214,8 @@ export function gestionSaisieMultiple(champs, zoneErreur, zoneResultat) {
 }
 
 /**
- * Propose un texte au téléchargement sous forme de fichier.
- * @param {string} contenu
+ * Propose un contenu (texte ou image déjà produite) au téléchargement sous forme de fichier.
+ * @param {string | Blob} contenu
  * @param {string} nomFichier
  * @param {string} type type MIME
  */

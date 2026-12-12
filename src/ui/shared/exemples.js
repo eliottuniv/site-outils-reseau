@@ -23,10 +23,11 @@ import { annoncer, creer } from './layout.js';
  * @param {HTMLFormElement} formulaire
  * @param {Exemple[]} exemples
  * @param {() => void} synchroniserURL
+ * @param {string} [intitule] texte placé devant les boutons
  */
-export function ajouterExemples(formulaire, exemples, synchroniserURL) {
+export function ajouterExemples(formulaire, exemples, synchroniserURL, intitule = 'Exemples :') {
   const zone = creer('div', { class: 'exemples', role: 'group' });
-  const titre = creer('span', { class: 'exemples-titre', id: `${formulaire.id}-exemples` }, 'Exemples :');
+  const titre = creer('span', { class: 'exemples-titre', id: `${formulaire.id}-exemples` }, intitule);
   zone.setAttribute('aria-labelledby', titre.id);
   zone.append(titre);
 

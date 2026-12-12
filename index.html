@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
-    <meta name="description" content="Outils réseau gratuits et sans inscription : calculateur de sous-réseau IPv4, VLSM, IPv6, agrégation de routes, recherche DNS, générateur de mot de passe sécurisé." />
+    <meta name="description" content="Outils réseau gratuits et sans inscription : sous-réseau IPv4, VLSM, schéma réseau VLAN, exercices corrigés, IPv6, recherche DNS, mots de passe." />
     <title>Outils réseau en ligne : sous-réseau IPv4, VLSM, IPv6, CIDR</title>
     <script>
       try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
@@ -22,9 +22,9 @@
         <p class="surtitre">Boîte à outils d’adressage IP</p>
         <h1 id="titre-accueil">Outils réseau</h1>
         <p class="chapeau">
-          Des outils simples pour calculer et vérifier vos plans d’adressage, en cours comme en production,
-          pour connaître votre adresse IP publique, interroger le DNS d’un domaine et créer des mots de passe
-          robustes. Tous les calculs se font dans votre navigateur.
+          Des outils simples pour calculer, dessiner et vérifier vos plans d’adressage, en cours comme en
+          production, vous entraîner aux sous-réseaux avant un examen, interroger le DNS d’un domaine et créer des
+          mots de passe robustes. Tous les calculs se font dans votre navigateur.
         </p>
         <ul class="points-forts" aria-label="Points forts">
           <li>Calculs dans votre navigateur</li>
@@ -32,11 +32,15 @@
           <li>Utilisable hors ligne</li>
         </ul>
       </section>
-      <h2 class="visuellement-cache">Outils disponibles</h2>
+      <section class="a-la-une" aria-labelledby="titre-une">
+        <h2 id="titre-une" class="titre-une">Nouveau : dessinez et entraînez-vous</h2>
+        <ul class="cartes cartes-vedette" id="vedettes"></ul>
+      </section>
+      <h2 class="titre-une">Tous les calculateurs</h2>
       <ul class="cartes" id="cartes"></ul>
 
       <section class="guide" aria-labelledby="titre-cours">
-        <h2 id="titre-cours">Cours et exercices corrigés</h2>
+        <h2 id="titre-cours">Cours, mémos et exercices corrigés</h2>
         <p>
           Pour réviser un examen ou préparer un TP : la méthode expliquée pas à pas, des tableaux de référence et des
           exercices corrigés, chacun relié au calculateur qui permet de vérifier le résultat.
@@ -53,7 +57,8 @@
               Partez du bloc attribué à votre site et du nombre de machines par service. Le
               <a href="/outils/vlsm.html">découpage VLSM</a> place les sous-réseaux du plus grand au plus petit,
               sans chevauchement ; le <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a> détaille
-              ensuite chaque bloc : adresse réseau, passerelle possible, diffusion et masque à configurer.
+              ensuite chaque bloc, et le <a href="/outils/schema-reseau.html">schéma réseau</a> dessine le plan
+              avec ses VLAN, ses passerelles et la configuration Cisco à coller.
             </p>
           </article>
           <article class="guide-carte">
@@ -86,8 +91,9 @@
             <h3>Réviser un cours ou un examen</h3>
             <p>
               Chaque outil est suivi d’un guide : principe, méthode, exemple résolu pas à pas et questions
-              fréquentes. Le <a href="/outils/convertisseur.html">convertisseur</a> entraîne aux passages entre
-              décimal, binaire et hexadécimal, base de tout calcul de masque.
+              fréquentes. L’<a href="/outils/entrainement.html">entraînement</a> génère ensuite des exercices sans
+              fin, corrigés bit à bit, et le <a href="/outils/convertisseur.html">convertisseur</a> fait travailler
+              les passages entre décimal, binaire et hexadécimal.
             </p>
           </article>
           <article class="guide-carte">

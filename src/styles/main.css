@@ -86,6 +86,8 @@ html {
   background: var(--fond);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Les ancres et les défilements automatiques s'arrêtent sous l'en-tête collant. */
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -241,6 +243,13 @@ button:active {
   transform: translateY(1px);
 }
 
+/* Bouton inactif (réponse déjà validée…) : estompé, sans survol ni clic. */
+button:disabled {
+  pointer-events: none;
+  opacity: 0.55;
+  box-shadow: none;
+}
+
 .bouton-icone {
   width: 2.4rem;
   height: 2.4rem;
@@ -289,21 +298,24 @@ button:active {
   box-shadow: var(--lueur);
 }
 
-#navigation ul {
+/* Barre : les outils principaux, puis deux menus déroulants (<details>) : tous les outils, les guides. */
+.nav-liens {
   display: flex;
   flex-wrap: wrap; /* police très agrandie : les liens passent à la ligne plutôt que de déborder */
-  gap: 0.25rem;
+  align-items: center;
+  gap: 0.15rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-#navigation a {
+.nav-liens > li > a,
+.nav-menu > summary {
   white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.4rem 0.7rem;
+  padding: 0.4rem 0.65rem;
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--texte-doux);
@@ -314,14 +326,125 @@ button:active {
     background-color var(--duree);
 }
 
-#navigation a:hover {
+.nav-liens > li > a:hover,
+.nav-menu > summary:hover,
+.nav-menu[open] > summary {
   color: var(--texte);
   background: var(--surface-2);
 }
 
-#navigation a[aria-current="page"] {
+.nav-liens > li > a[aria-current="page"],
+.nav-menu[data-actif] > summary {
   color: var(--accent);
   background: var(--accent-doux);
+}
+
+.nav-menu > summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+
+.nav-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Chevron dessiné par deux bordures, comme dans la FAQ. */
+.nav-menu > summary::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  margin: -0.2rem 0 0 0.1rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--duree) var(--courbe);
+}
+
+.nav-menu[open] > summary::after {
+  margin-top: 0.2rem;
+  transform: rotate(-135deg);
+}
+
+.nav-groupe {
+  position: relative;
+}
+
+.nav-panneau {
+  position: absolute;
+  top: calc(100% + 0.65rem);
+  right: 0;
+  z-index: 30;
+  width: min(44rem, calc(100vw - 2.5rem));
+  padding: 0.55rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-survol), var(--lueur);
+  animation: derouler 0.2s var(--courbe);
+}
+
+.menu-guides .nav-panneau {
+  width: min(27rem, calc(100vw - 2.5rem));
+}
+
+.nav-panneau ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-guides .nav-panneau ul {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.nav-panneau a {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  color: var(--texte);
+  text-decoration: none;
+  border-radius: var(--rayon);
+  transition: background-color var(--duree);
+}
+
+.nav-panneau a:hover {
+  background: var(--surface-2);
+}
+
+.nav-panneau a[aria-current="page"] {
+  background: var(--accent-doux);
+}
+
+.nav-panneau .icone {
+  margin-top: 0.15rem;
+  color: var(--accent);
+}
+
+.menu-texte {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.menu-titre {
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.nav-panneau a[aria-current="page"] .menu-titre {
+  color: var(--accent);
+}
+
+.menu-description {
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--texte-doux);
 }
 
 /* Interrupteur de thème : la lune propose le sombre, le soleil propose le clair. */
@@ -372,49 +495,26 @@ button:active {
   z-index: 20;
 }
 
-/* Barre horizontale : libellés courts. Le menu déroulant (mobile) affiche les titres complets. */
+/* Barre horizontale : libellés courts. Le menu mobile affiche les titres complets. */
 #navigation .libelle-long {
   display: none;
 }
 
-/* Barre horizontale : la navigation tient sur une ligne sans les icônes (gardées dans le menu mobile,
-   les cartes de l'accueil et les titres). Avec 9 outils, la barre avec icônes dépasserait la largeur
-   maximale du contenu (66rem, soit 1 016px utiles) ; sans icônes, elle demande environ 964px avec le
-   nom du site, 860px sans (mesuré avec Chromium, police par défaut) ; les seuils gardent environ
-   4 % de marge pour les polices système plus larges.
-   Seuils en em : ils suivent la taille de police choisie dans le navigateur, comme les libellés. */
-@media (width > 56em) {
+/* Barre horizontale : les liens directs n'ont pas d'icône (gardée dans le menu mobile, les menus
+   déroulants, les cartes et les titres). Seuils en em : ils suivent la taille de police choisie dans le
+   navigateur, comme les libellés (largeurs mesurées dans Edge, police par défaut, voir le suivi). */
+@media (width > 50em) {
   #entete {
     column-gap: 0.75rem;
   }
 
-  #navigation ul {
-    gap: 0.1rem;
-  }
-
-  #navigation a {
-    padding: 0.4rem 0.5rem;
-  }
-
-  #navigation a .icone {
+  .nav-liens > li > a .icone {
     display: none;
   }
 }
 
-/* Juste au-dessus du menu burger : le logo garde son icône, son nom reste lu par les lecteurs d'écran. */
-@media (56em < width < 62em) {
-  .logo span {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-}
-
-/* Navigation mobile : menu déroulant sous l'en-tête. */
-@media (width <= 56em) {
+/* Navigation mobile : menu sous l'en-tête ; les menus déroulants s'y ouvrent en place. */
+@media (width <= 50em) {
   .bouton-menu {
     display: inline-flex;
     order: 1;
@@ -430,19 +530,29 @@ button:active {
     flex-basis: 100%;
   }
 
+  /* Le menu complet peut dépasser la hauteur de l'écran : il défile sous l'en-tête collant. */
   .menu-ouvert #navigation {
     display: block;
+    max-height: calc(100dvh - 4.5rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     animation: derouler 0.25s var(--courbe);
   }
 
-  #navigation ul {
+  .nav-liens {
     flex-direction: column;
+    align-items: stretch;
     padding: 0.25rem 0 0.5rem;
   }
 
-  #navigation a {
+  .nav-liens > li > a,
+  .nav-menu > summary {
     padding: 0.65rem 0.75rem;
     font-size: 1rem;
+  }
+
+  .nav-menu > summary {
+    justify-content: space-between;
   }
 
   #navigation .libelle-court {
@@ -451,6 +561,24 @@ button:active {
 
   #navigation .libelle-long {
     display: inline;
+  }
+
+  .nav-panneau {
+    position: static;
+    width: auto;
+    padding: 0 0 0.35rem 0.75rem;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    animation: none;
+  }
+
+  .nav-panneau ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .menu-description {
+    display: none;
   }
 }
 
@@ -1912,7 +2040,7 @@ input[type="range"] {
 }
 
 .cartes-compactes {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
 }
 
 /* Guides cités sous les cartes de « Voir aussi » (outils et guides). */
@@ -2453,4 +2581,990 @@ select option {
   .resultats.tableau-types-dns td {
     padding: 0.55rem 0.6rem;
   }
+}
+
+/* ---------- Accueil : outils à la une ----------------------------------------------------- */
+
+/* Deux grandes cartes au-dessus de la grille : l'aperçu décoratif montre ce que fait l'outil. */
+.cartes-vedette {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 680px) {
+  .cartes-vedette {
+    grid-template-columns: 1fr;
+  }
+}
+
+.carte-vedette {
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 60%),
+    var(--surface);
+}
+
+.carte-vedette h3 {
+  font-size: 1.35rem;
+}
+
+.apercu {
+  margin: 0.4rem 0 0;
+}
+
+.apercu-schema {
+  width: 100%;
+  max-width: 20rem;
+  height: auto;
+}
+
+.apercu-lien {
+  fill: none;
+  stroke: var(--seg);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.apercu-noeud {
+  fill: var(--accent);
+}
+
+.apercu-fleches {
+  fill: none;
+  stroke: var(--accent-texte);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.apercu-vlan {
+  fill: var(--surface-2);
+  stroke: var(--seg);
+  stroke-width: 1.5;
+}
+
+.apercu-entrainement {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.apercu-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--texte-doux);
+}
+
+.apercu-question .mono {
+  padding: 0.15rem 0.5rem;
+  color: var(--texte);
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-radius: 6px;
+}
+
+.apercu-question .apercu-reponse {
+  color: var(--succes);
+  border-color: color-mix(in srgb, var(--succes) 45%, transparent);
+}
+
+.apercu-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+}
+
+.apercu-case {
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 4px;
+}
+
+.apercu-case.juste {
+  background: var(--succes);
+}
+
+.apercu-case.faux {
+  background: var(--erreur);
+}
+
+.apercu-score strong {
+  margin-left: 0.5rem;
+  font-family: var(--police-mono);
+  color: var(--texte);
+}
+
+/* ---------- Schéma réseau ----------------------------------------------------------------- */
+
+.facultatif {
+  font-weight: 400;
+  color: var(--texte-doux);
+}
+
+.reglages-schema {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+@media (max-width: 680px) {
+  .reglages-schema {
+    grid-template-columns: 1fr;
+  }
+}
+
+.reglages-schema label {
+  margin-bottom: 0.35rem;
+}
+
+.reglages-schema input,
+.reglages-schema select {
+  max-width: none;
+}
+
+.reglages-schema .aide {
+  margin: 0.35rem 0 0;
+}
+
+.import-vlsm {
+  margin-top: 0.5rem;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface-2);
+}
+
+.import-vlsm summary {
+  padding: 0.7rem 1rem;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.import-corps {
+  padding: 0 1rem 1rem;
+}
+
+.import-corps .aide:first-child {
+  margin-top: 0;
+}
+
+.import-corps button {
+  margin-top: 1rem;
+}
+
+.schema-barre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.schema-theme label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.bouton-export[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.75;
+}
+
+.bouton-export[data-etat="fait"] {
+  border-color: var(--succes);
+}
+
+.bouton-export[data-etat="echec"] {
+  border-color: var(--erreur);
+}
+
+/* L'aperçu garde une largeur lisible : sur un petit écran, il défile plutôt que de rapetisser. */
+.schema-cadre {
+  overflow-x: auto;
+  background: var(--fond);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-2);
+}
+
+.schema-cadre svg {
+  display: block;
+  width: 100%;
+  min-width: 44rem;
+  height: auto;
+}
+
+.schema-legende {
+  margin: 0.6rem 0 1.25rem;
+}
+
+#remarques:not([hidden]) {
+  margin-bottom: 1.5rem;
+}
+
+.config-ios + .config-ios {
+  margin-top: 1.25rem;
+}
+
+.config-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.config-entete h3 {
+  margin: 0;
+  font-family: var(--police-mono);
+}
+
+.config-code {
+  max-height: 26rem;
+  margin: 0;
+  padding: 0.9rem 1.1rem;
+  overflow: auto;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
+
+.config-code code {
+  padding: 0;
+  font-size: inherit;
+  background: none;
+  border: none;
+}
+
+/* Lien vers l'outil suivant d'un parcours (découpage VLSM → schéma). */
+.suite-schema {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 1.25rem 0 0;
+}
+
+.suite-schema .aide {
+  margin: 0;
+}
+
+.lien-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  background: var(--accent-doux);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  border-radius: var(--rayon);
+  transition:
+    background-color var(--duree),
+    border-color var(--duree);
+}
+
+.lien-action:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border-color: var(--accent);
+}
+
+/* Chiffres sans partie réseau ni hôte (un octet converti, une adresse IPv6 à réécrire). */
+.bits .neutre {
+  padding: 0.05em 0;
+  color: var(--texte);
+  background: var(--surface-2);
+}
+
+/* ---------- Entraînement ---------------------------------------------------------------- */
+
+.niveaux {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  min-width: 0;
+  margin: 0 0 1.1rem;
+  padding: 0;
+  border: 0;
+}
+
+@media (width <= 720px) {
+  .niveaux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Carte cliquable : tout le libellé coche le bouton radio qu'il contient. */
+.niveau {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem 1.05rem 2.85rem;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-1);
+  transition:
+    border-color var(--duree),
+    background-color var(--duree),
+    box-shadow var(--duree);
+}
+
+.niveau:hover {
+  border-color: var(--bordure-forte);
+}
+
+.niveau input {
+  position: absolute;
+  top: 1.2rem;
+  left: 1.05rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.niveau:has(input:checked) {
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--ombre-2);
+}
+
+.niveau:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.niveau-nom {
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.niveau-plages {
+  justify-self: start;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+  color: var(--accent);
+  background: var(--accent-doux);
+  border-radius: 999px;
+}
+
+.niveau-contenu {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--texte-doux);
+}
+
+.defi-recu {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--accent-2) 10%, transparent);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
+
+.exercice {
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-2);
+}
+
+.progression {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.progression p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--texte-doux);
+}
+
+/* Une case par question : à venir, en cours, juste ou fausse. */
+.cases {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cases li {
+  width: 1.05rem;
+  height: 1.05rem;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure-forte);
+  border-radius: 0.3rem;
+}
+
+.cases li.en-cours {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.cases li.juste {
+  background: var(--succes);
+  border-color: var(--succes);
+}
+
+.cases li.faux {
+  background: var(--erreur);
+  border-color: var(--erreur);
+}
+
+.consigne {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+}
+
+.consigne:focus {
+  outline: none;
+}
+
+.donnee {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0 0 1.1rem;
+  padding: 0.4rem 0.8rem;
+  font-size: clamp(1.05rem, 3.4vw, 1.45rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.reponse-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.reponse-ligne input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  font-size: 1.05rem;
+}
+
+.reponse-ligne input:read-only {
+  color: var(--texte-doux);
+}
+
+.choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* L'attribut hidden doit l'emporter sur le display de ces composants (et sur button { display }). */
+.reponse-ligne[hidden],
+.choix[hidden],
+.bouton-discret[hidden],
+.filtres-ports[hidden],
+.suite-schema[hidden] {
+  display: none;
+}
+
+.choix .option {
+  min-width: 6.5rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 1rem;
+}
+
+.choix .option:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.choix .option.bonne,
+.choix .option.choisie {
+  opacity: 1;
+}
+
+.choix .option.bonne {
+  color: var(--succes);
+  background: color-mix(in srgb, var(--succes) 10%, var(--surface));
+  border-color: var(--succes);
+  box-shadow: 0 0 0 1px var(--succes);
+}
+
+.choix .option.choisie {
+  color: var(--erreur);
+  text-decoration: line-through;
+  border-color: var(--erreur);
+}
+
+.bouton-discret {
+  margin-top: 0.75rem;
+  padding: 0.25rem 0;
+  font-size: 0.875rem;
+  color: var(--texte-doux);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.bouton-discret:hover {
+  color: var(--accent);
+  background: none;
+}
+
+.correction {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--bordure);
+}
+
+.correction h3 {
+  margin: 0.25rem 0 0;
+}
+
+.correction .binaire {
+  margin-bottom: 1rem;
+  box-shadow: none;
+}
+
+.verdict.faux {
+  background: color-mix(in srgb, var(--erreur) 8%, transparent);
+  border-left-color: var(--erreur);
+}
+
+.verdict strong {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.bilan h3 {
+  margin-top: 1.75rem;
+}
+
+/* Carte de score : lisible d'un coup d'œil, et pensée pour la capture d'écran. */
+.carte-score {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 1.75rem 1.25rem 1.5rem;
+  overflow: hidden;
+  text-align: center;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+    radial-gradient(120% 140% at 100% 100%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 55%),
+    var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-2);
+}
+
+.carte-score p {
+  margin: 0;
+}
+
+.score-niveau {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+
+.score {
+  font-size: clamp(3rem, 13vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.score .sur {
+  font-size: 0.42em;
+  font-weight: 600;
+  color: var(--texte-doux);
+}
+
+.score-temps {
+  color: var(--texte-doux);
+}
+
+.cases-bilan {
+  justify-content: center;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.cases-bilan li {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 0.4rem;
+}
+
+.appreciation {
+  max-width: 34rem;
+  font-weight: 500;
+}
+
+.carte-score .score-signature {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--texte-doux);
+}
+
+.texte-bilan {
+  margin: 0 0 0.9rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.recapitulatif {
+  margin-top: 1.5rem;
+}
+
+.recapitulatif summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.recapitulatif ol {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recapitulatif li {
+  padding: 0.6rem 0.9rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-left: 3px solid var(--succes);
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+}
+
+.recapitulatif li.faux {
+  border-left-color: var(--erreur);
+}
+
+.recapitulatif p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.recap-etat {
+  font-weight: 650;
+  color: var(--succes);
+}
+
+.recapitulatif li.faux .recap-etat {
+  color: var(--erreur);
+}
+
+.recapitulatif .recap-detail {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--texte-doux);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bilan:not([hidden]) .carte-score {
+    animation: apparition-score 0.45s ease-out;
+  }
+}
+
+@keyframes apparition-score {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+}
+
+/* ---------- Guide des ports ------------------------------------------------------------- */
+
+.filtres-ports {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: end;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0 0.6rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-grand);
+  box-shadow: var(--ombre-1);
+}
+
+.filtres-ports label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.filtres-ports button {
+  min-height: 2.75rem;
+}
+
+@media (width <= 760px) {
+  .filtres-ports {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .filtre-recherche {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (width <= 420px) {
+  .filtres-ports {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.page-guide .compte-ports {
+  margin: 0;
+}
+
+.page-guide .compte-ports + .tableau-defilant {
+  margin-top: 0.5rem;
+}
+
+.tableau-ports tr.groupe th {
+  padding-top: 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: var(--surface-2);
+}
+
+.tableau-ports tbody th[scope="row"] {
+  white-space: nowrap;
+}
+
+.tableau-ports td:last-child {
+  min-width: 18rem;
+}
+
+.memo-ports {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.memo-ports li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.55rem 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+}
+
+.memo-ports .mono {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ---------- Guide des adresses spéciales ------------------------------------------------- */
+
+/* Colonne « Usage » : avant-dernière des deux tableaux (IPv4 avec « Portée », IPv6 sans). */
+.tableau-plages td:nth-last-child(2) {
+  min-width: 20rem;
+}
+
+.tableau-plages td:last-child {
+  white-space: nowrap;
+}
+
+.lien-test {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-weight: 500;
+}
+
+.page-guide .test-adresse {
+  max-width: 44rem;
+  margin: 1.25rem 0 0;
+  padding: 1.1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-left: 3px solid var(--accent-2);
+  border-radius: 0 var(--rayon-grand) var(--rayon-grand) 0;
+  box-shadow: var(--ombre-1);
+}
+
+/*
+ * Tableaux de référence des guides (ports, plages d'adresses) sur petit écran : une fiche par ligne
+ * plutôt qu'un tableau à faire défiler de côté. Le HTML reste un tableau : les en-têtes de colonnes
+ * sont seulement masqués à l'écran et chaque fiche se lit dans l'ordre de ses cellules. Les lignes
+ * et groupes masqués par le filtre des ports ([hidden]) restent masqués.
+ */
+@media (width <= 640px) {
+  :is(.tableau-ports, .tableau-plages),
+  :is(.tableau-ports, .tableau-plages) tbody:not([hidden]),
+  .tableau-ports tr.groupe,
+  .tableau-ports tr.groupe th {
+    display: block;
+  }
+
+  :is(.tableau-ports, .tableau-plages) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :is(.tableau-ports, .tableau-plages) tbody tr:not(.groupe, [hidden]) {
+    display: grid;
+    gap: 0.25rem 0.65rem;
+    padding: 0.85rem 1rem;
+    border-bottom: 1px solid var(--bordure);
+  }
+
+  :is(.tableau-ports, .tableau-plages) tbody:last-of-type tr:last-child {
+    border-bottom: none;
+  }
+
+  :is(.tableau-ports, .tableau-plages) tbody tr:not(.groupe) > * {
+    min-width: 0;
+    padding: 0;
+    white-space: normal;
+    border: none;
+  }
+
+  /* Ports : « 22  SSH ··· TCP », puis la couche OSI, puis l'usage. */
+  .tableau-ports tbody tr:not(.groupe, [hidden]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "port protocole transport"
+      "couche couche couche"
+      "usage usage usage";
+    align-items: baseline;
+  }
+
+  .tableau-ports tbody tr:not(.groupe) > :nth-child(1) {
+    grid-area: port;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .tableau-ports tbody tr:not(.groupe) > :nth-child(2) {
+    grid-area: transport;
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+    text-align: right;
+  }
+
+  .tableau-ports tbody tr:not(.groupe) > :nth-child(3) {
+    grid-area: protocole;
+  }
+
+  .tableau-ports tbody tr:not(.groupe) > :nth-child(4) {
+    grid-area: couche;
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+  }
+
+  .tableau-ports tbody tr:not(.groupe) > :nth-child(4)::before {
+    content: "Couche ";
+  }
+
+  .tableau-ports tbody tr:not(.groupe) > :nth-child(5) {
+    grid-area: usage;
+    margin-top: 0.15rem;
+  }
+
+  /* Plages : la plage, son type (et sa portée en IPv4), l'usage, puis le lien de test. */
+  .tableau-plages tbody tr {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tableau-plages tbody th {
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .tableau-plages tbody td:nth-child(2) {
+    font-weight: 600;
+  }
+
+  #plages-ipv4 td:nth-child(3) {
+    font-size: 0.85rem;
+    color: var(--texte-doux);
+  }
+
+  #plages-ipv4 td:nth-child(3)::before {
+    content: "Portée : ";
+  }
+
+  .tableau-plages tbody td:last-child {
+    margin-top: 0.2rem;
+  }
+}
+
+.test-adresse h3 {
+  margin: 0 0 0.6rem;
+}
+
+.test-adresse label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+}
+
+.test-adresse .aide {
+  margin: 0.6rem 0 0;
+}
+
+/* Intitulés des deux blocs de cartes de l'accueil. */
+.titre-une {
+  margin: 2.5rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--texte-doux);
+}
+
+.titre-une + .cartes {
+  margin-top: 0.9rem;
 }

@@ -292,8 +292,12 @@ describe('pages du site', () => {
     'outils/mon-ip.html',
     'outils/generateur-mot-de-passe.html',
     'outils/dns-lookup.html',
+    'outils/schema-reseau.html',
+    'outils/entrainement.html',
     'guides/calculer-masque-vlsm-etape-par-etape.html',
     'guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html',
+    'guides/ports-tcp-udp-essentiels.html',
+    'guides/adresses-ip-privees-et-reservees.html',
     'a-propos.html',
     'contact.html',
     'mentions-legales.html',
@@ -311,7 +315,7 @@ describe('pages du site', () => {
     }
   });
   it('ont chacune trois à cinq questions fréquentes, sauf les pages d’information', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 3, 3, 0, 0, 0, 0]);
+    expect(metas.map((m) => m.faq.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 5, 5, 3, 3, 5, 5, 0, 0, 0, 0]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);

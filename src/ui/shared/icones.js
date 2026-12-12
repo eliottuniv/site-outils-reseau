@@ -55,6 +55,48 @@ const FORMES = {
     ['rect', { x: '4.5', y: '10.5', width: '15', height: '10.5', rx: '2' }],
     ['path', { d: 'M8 10.5V7a4 4 0 0 1 8 0v3.5M12 14.5v2.5' }],
   ],
+  // Topologie : un équipement cœur relié à trois sous-réseaux.
+  schema: [
+    ['rect', { x: '9', y: '2.5', width: '6', height: '5', rx: '1.2' }],
+    ['rect', { x: '2.5', y: '16.5', width: '5', height: '5', rx: '1.2' }],
+    ['rect', { x: '9.5', y: '16.5', width: '5', height: '5', rx: '1.2' }],
+    ['rect', { x: '16.5', y: '16.5', width: '5', height: '5', rx: '1.2' }],
+    ['path', { d: 'M12 7.5v9M12 12H5v4.5M12 12h7v4.5' }],
+  ],
+  // Cible et flèche : s'entraîner, viser juste.
+  entrainement: [
+    ['circle', { cx: '11', cy: '13', r: '8' }],
+    ['circle', { cx: '11', cy: '13', r: '4' }],
+    ['circle', { cx: '11', cy: '13', r: '0.9', fill: 'currentColor' }],
+    ['path', { d: 'M11 13 19.5 4.5M16.5 4.5h3v3' }],
+  ],
+  // Prise réseau (RJ45) : les ports.
+  ports: [
+    ['rect', { x: '3', y: '4', width: '18', height: '16', rx: '2' }],
+    ['path', { d: 'M7 9h10v6h-2v2H9v-2H7Z' }],
+    ['path', { d: 'M9.5 9v2.5M12 9v2.5M14.5 9v2.5' }],
+  ],
+  // Étiquette : les plages d'adresses réservées à un usage.
+  adresses: [
+    [
+      'path',
+      {
+        d: 'M3 12.2V4.5A1.5 1.5 0 0 1 4.5 3h7.7a1.5 1.5 0 0 1 1.06.44l7.3 7.3a1.5 1.5 0 0 1 0 2.12l-7.7 7.7a1.5 1.5 0 0 1-2.12 0l-7.3-7.3A1.5 1.5 0 0 1 3 12.2Z',
+      },
+    ],
+    ['circle', { cx: '8', cy: '8', r: '1.5' }],
+  ],
+  // Image : exports PNG.
+  image: [
+    ['rect', { x: '3', y: '4', width: '18', height: '16', rx: '2' }],
+    ['circle', { cx: '9', cy: '9.5', r: '1.75' }],
+    ['path', { d: 'm21 16-5-5-8 8' }],
+  ],
+  // Coupe : le bilan d'une série d'exercices.
+  trophee: [
+    ['path', { d: 'M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z' }],
+    ['path', { d: 'M7 6H4.5a2.5 2.5 0 0 0 2.6 4.3M17 6h2.5a2.5 2.5 0 0 1-2.6 4.3' }],
+  ],
   // Deux flèches en cercle : tirer un nouveau résultat.
   regenerer: [['path', { d: 'M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4' }]],
   copier: [

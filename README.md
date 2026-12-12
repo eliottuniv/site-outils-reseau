@@ -7,6 +7,8 @@ Site statique d'outils réseau : tous les calculs se font dans le navigateur, au
 - **Calculateur de sous-réseau IPv4** : adresse réseau, diffusion, plage d'hôtes, masque inversé (wildcard), type d'adresse (privée, CGNAT, loopback…), classe historique et représentation binaire. Gère `/0`, `/31` (RFC 3021) et `/32`.
 - **Convertisseur** : décimal ↔ binaire ↔ hexadécimal, masque ↔ préfixe CIDR, adresse IPv4 ↔ entier.
 - **Découpage VLSM** : besoins triés par taille décroissante, réseau de départ normalisé, `/31` en option, espace libre restant, export CSV (protégé contre l'injection de formules) et Markdown.
+- **Schéma réseau et plan d'adressage** : une ligne par VLAN (`Nom ; VLAN ; réseau/préfixe ; passerelle`, ou un export CSV/Markdown du VLSM collé tel quel), trois architectures de routage inter-VLAN (router-on-a-stick, commutateur de niveau 3, une interface par réseau), schéma SVG dessiné à mesure (clair ou sombre), export PNG haute définition et SVG signés, plan d'adressage en CSV et Markdown, configuration Cisco IOS prête à coller, trois modèles (PME 3 VLAN, campus multi-bâtiments, labo inter-VLAN) et lien qui redessine le schéma.
+- **Entraînement et défi réseau** : séries de 10 exercices générés à l'infini sur trois niveaux (Débutant, Intermédiaire /17 à /30, Examen R&T avec pièges et IPv6), correction pas à pas et bit à bit, carte de score et texte à partager. Une série est fixée par son niveau et son code (`?niveau=examen&defi=abc234`) : le lien redonne les mêmes questions (générateur pseudo-aléatoire à graine, identique dans tous les navigateurs).
 - **Calculateur IPv6** (BigInt, 128 bits) : forme compressée RFC 5952 et étendue, préfixe, plage, nombre d'adresses et de `/64`, type d'adresse (ULA, lien local, NAT64, documentation…), nom inverse `ip6.arpa`, MAC ↔ EUI-64.
 - **Appartenance et chevauchement** : à partir d'une liste de réseaux (un par ligne, nom facultatif, CIDR ou masque pointé, adresse seule = `/32`), indique quels réseaux contiennent une adresse et lequel l'emporte par correspondance la plus longue (comme une table de routage), signale si l'adresse est l'adresse réseau ou de diffusion, et détecte toutes les paires qui se chevauchent (inclusions et doublons) par un balayage en O(n log n), avec un rapport texte à copier.
 - **Agrégation de routes** (supernetting) : à partir de la même liste de préfixes, donne le **résumé exact** (le moins de blocs CIDR possible, couvrant exactement les mêmes adresses : union des plages puis découpage en blocs maximaux alignés), avec pour chaque bloc les préfixes qu'il regroupe et les préfixes redondants, et le **super-réseau minimal** (plus long préfixe commun), avec les adresses couvertes en trop détaillées en blocs CIDR. Listes copiables en CIDR ou en « adresse masque ».
@@ -44,8 +46,8 @@ index.html, outils/*.html   une page par outil
 src/lib/                    calculs purs, sans DOM, couverts par tests/
 src/ui/                     lecture des formulaires et affichage
 src/ui/shared/              en-tête, navigation, thème, service worker, icônes SVG, résultats,
-                            bouton « Copier », partage par URL (url-state.js)
-guides/*.html               cours et exercices corrigés (VLSM, CIDR)
+                            bouton « Copier », partage par URL (url-state.js), lignes binaires
+guides/*.html               cours, mémos et exercices corrigés (VLSM, CIDR, ports, adresses spéciales)
 src/styles/main.css         styles : jetons light-dark(), thèmes, animations (prefers-reduced-motion)
 ```
 

@@ -34,12 +34,16 @@ const defautDe = (/** @type {Champ} */ c) => {
  * Un « groupe » réunit des champs synchronisés entre eux (ex. décimal, binaire, hexadécimal) :
  * seul le dernier modifié est écrit dans l'URL, et seul le premier présent dans l'URL est restauré.
  * @param {[string, Champ][]} liste paires clé dans l'URL → champ, dans l'ordre voulu dans l'URL
- * @param {{ groupes?: string[][], aide?: string }} [options] aide : texte affiché à côté du bouton
- *   « Copier le lien »
- * @returns {{ restaures: Set<string>, synchroniser: () => void }} clés restaurées depuis l'URL, et
- *   fonction qui réécrit l'URL tout de suite (sans attendre la fin de la frappe)
+ * @param {{ groupes?: string[][], aide?: string, bouton?: string }} [options] aide : texte affiché à côté
+ *   du bouton de copie du lien ; bouton : texte de ce bouton
+ * @returns {{ restaures: Set<string>, synchroniser: () => void, lien: () => string }} clés restaurées
+ *   depuis l'URL ; fonction qui réécrit l'URL tout de suite (sans attendre la fin de la frappe) ; lien
+ *   à partager, construit à partir des champs (lève ErreurSaisie si la saisie est trop longue)
  */
-export function partagerParURL(liste, { groupes = [], aide = 'Le lien conserve vos saisies.' } = {}) {
+export function partagerParURL(
+  liste,
+  { groupes = [], aide = 'Le lien conserve vos saisies.', bouton = 'Copier le lien' } = {},
+) {
   const champs = new Map(liste);
   const cles = [...champs.keys()];
   const defauts = new Map(liste.map(([cle, champ]) => [cle, defautDe(champ)]));
@@ -122,12 +126,13 @@ export function partagerParURL(liste, { groupes = [], aide = 'Le lien conserve v
     });
   }
 
-  ajouterBoutonPartage(() => {
+  const lien = () => {
     const url = urlActuelle();
     url.hash = ''; // pas d'ancre (#contenu du lien d'évitement) dans le lien partagé
     return url.href;
-  }, aide);
-  return { restaures, synchroniser: reecrireURL };
+  };
+  ajouterBoutonPartage(lien, aide, bouton);
+  return { restaures, synchroniser: reecrireURL, lien };
 }
 
 /**
@@ -136,11 +141,12 @@ export function partagerParURL(liste, { groupes = [], aide = 'Le lien conserve v
  * Si la saisie est trop longue pour un lien, la copie échoue avec un message explicite.
  * @param {() => string} url
  * @param {string} aide
+ * @param {string} texte texte du bouton
  */
-function ajouterBoutonPartage(url, aide) {
+function ajouterBoutonPartage(url, aide, texte) {
   const titre = document.querySelector('main h1');
   if (!titre) return;
-  const bouton = boutonCopier(url, 'Lien vers ce résultat', 'Copier le lien');
+  const bouton = boutonCopier(url, 'Lien vers ce résultat', texte);
   bouton.setAttribute('aria-describedby', 'aide-partage');
   const zone = creer('div', { class: 'partage' });
   zone.append(bouton, creer('span', { class: 'aide', id: 'aide-partage' }, aide));

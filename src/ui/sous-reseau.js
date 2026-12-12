@@ -6,8 +6,8 @@ import {
   parseAdresseEtMasque,
   typeAdresse,
 } from '../lib/ipv4.js';
+import { ligneChiffres } from './shared/binaire.js';
 import { ajouterExemples } from './shared/exemples.js';
-import { creer } from './shared/layout.js';
 import { afficherLignes, element, gestionSaisie } from './shared/resultats.js';
 import { partagerParURL } from './shared/url-state.js';
 
@@ -57,35 +57,12 @@ function calculer() {
 }
 
 /**
- * Une ligne de 32 bits, colorés selon qu'ils appartiennent à la partie réseau ou hôte.
- * Les lecteurs d'écran lisent une description textuelle à la place des 32 chiffres.
+ * Les 32 bits d'une valeur, colorés selon qu'ils appartiennent à la partie réseau ou hôte.
  * @param {string} libelle
  * @param {number} valeur
  * @param {number} prefixe
  */
-function ligneBinaire(libelle, valeur, prefixe) {
-  const bits = enBinaire(valeur);
-  // role="img" : un paragraphe ne peut pas porter d'aria-label, une image si.
-  const ligne = creer('div', { class: 'ligne-binaire', role: 'img' });
-  // Chiffres séparés par des espaces : sinon « 11000000 » serait lu « onze millions ».
-  const octets = (bits.match(/.{8}/g) ?? []).map((octet) => [...octet].join(' '));
-  const partieReseau =
-    prefixe === 0
-      ? 'Aucun bit ne forme la partie réseau.'
-      : prefixe === 1
-        ? 'Le premier bit forme la partie réseau.'
-        : `Les ${prefixe} premiers bits forment la partie réseau.`;
-  ligne.setAttribute('aria-label', `${libelle} en binaire : ${octets.join(', point, ')}. ${partieReseau}`);
-
-  ligne.append(creer('span', { class: 'libelle', 'aria-hidden': 'true' }, libelle));
-  const chiffres = creer('span', { class: 'bits mono', 'aria-hidden': 'true' });
-  [...bits].forEach((bit, i) => {
-    if (i > 0 && i % 8 === 0) chiffres.append(creer('span', { class: 'point' }, '.'));
-    chiffres.append(creer('span', { class: i < prefixe ? 'reseau' : 'hote' }, bit));
-  });
-  ligne.append(chiffres);
-  return ligne;
-}
+const ligneBinaire = (libelle, valeur, prefixe) => ligneChiffres(`${libelle} en binaire`, enBinaire(valeur), prefixe);
 
 const { synchroniser } = partagerParURL([['ip', champ]]);
 ajouterExemples(

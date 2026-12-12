@@ -1,5 +1,6 @@
-import { formatIPv4, parseAdresseEtMasque } from '../lib/ipv4.js';
+import { ErreurSaisie, formatIPv4, parseAdresseEtMasque } from '../lib/ipv4.js';
 import { calculerVLSM, cellules, parseBesoins, versCSV, versMarkdown } from '../lib/vlsm.js';
+import { lignesDepuisVLSM } from '../lib/vlsm-vers-schema.js';
 import { ajouterExemples } from './shared/exemples.js';
 import { icone } from './shared/icones.js';
 import { creer } from './shared/layout.js';
@@ -16,6 +17,11 @@ const note = element('note', HTMLParagraphElement);
 const resume = element('resume', HTMLParagraphElement);
 const barre = element('occupation', HTMLDivElement);
 const libre = element('libre', HTMLUListElement);
+const zoneSchema = element('zone-schema', HTMLParagraphElement);
+const lienSchema = element('lien-schema', HTMLAnchorElement);
+/** Adresse de l'outil de schéma, telle qu'écrite dans la page (préfixe de base compris). */
+const adresseSchema = lienSchema.getAttribute('href') ?? '';
+lienSchema.prepend(icone('schema'));
 
 const formulaire = gestionSaisieMultiple(
   [champReseau, champBesoins],
@@ -68,6 +74,8 @@ function calculer() {
     }),
   );
 
+  afficherLienSchema(r, reseau);
+
   libre.replaceChildren(
     ...(r.espaceLibre.length === 0
       ? [creer('li', { class: 'vide' }, 'Aucun : le réseau est entièrement utilisé.')]
@@ -95,6 +103,23 @@ function afficherOccupation(r, taux) {
     'aria-label',
     `Occupation du réseau : ${taux} % des adresses allouées à ${r.sousReseaux.length} sous-réseau${r.sousReseaux.length > 1 ? 'x' : ''}.`,
   );
+}
+
+/**
+ * Lien « Dessiner le schéma de ce plan » : l'outil de schéma s'ouvre avec ce découpage (VLAN 10, 20…),
+ * sans lien WAN. Masqué si le découpage compte plus de sous-réseaux qu'un schéma n'en accepte.
+ * @param {ResultatVLSM} r
+ * @param {string} reseau réseau découpé, en notation CIDR
+ */
+function afficherLienSchema(r, reseau) {
+  try {
+    const parametres = new URLSearchParams({ titre: `Plan VLSM · ${reseau}`, wan: '', reseaux: lignesDepuisVLSM(r) });
+    lienSchema.href = `${adresseSchema}?${parametres}`;
+    zoneSchema.hidden = false;
+  } catch (erreur) {
+    if (!(erreur instanceof ErreurSaisie)) throw erreur;
+    zoneSchema.hidden = true;
+  }
 }
 
 /** Les exports lisent le dernier résultat valide au moment du clic. */

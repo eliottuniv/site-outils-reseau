@@ -19,6 +19,9 @@ export const NOM_SITE = 'Outils réseau';
  * @property {string[]} etiquettes notions couvertes, affichées sur la carte d'accueil
  * @property {string[]} lies chemins des outils proposés en « Voir aussi » sous l'outil
  * @property {string} [externe] l'outil interroge un service externe : phrase qui le signale dans le pied de page
+ * @property {boolean} [principal] lien direct dans la barre de navigation (les autres outils sont dans le menu
+ *   « Tous les outils »)
+ * @property {boolean} [vedette] grande carte « À la une » sur l'accueil, au-dessus de la grille des outils
  */
 
 /** @type {Outil[]} Liens de navigation : ajouter ici chaque nouvel outil. */
@@ -31,7 +34,8 @@ export const OUTILS = [
     icone: 'sous-reseau',
     badge: 'IPv4',
     etiquettes: ['CIDR', 'Wildcard', 'Binaire'],
-    lies: ['outils/vlsm.html', 'outils/convertisseur.html', 'outils/appartenance.html'],
+    lies: ['outils/vlsm.html', 'outils/entrainement.html', 'outils/appartenance.html'],
+    principal: true,
   },
   {
     chemin: 'outils/convertisseur.html',
@@ -41,7 +45,7 @@ export const OUTILS = [
     icone: 'convertisseur',
     badge: 'Bases',
     etiquettes: ['Bin', 'Hex', 'Masques'],
-    lies: ['outils/sous-reseau.html', 'outils/ipv6.html', 'outils/vlsm.html'],
+    lies: ['outils/sous-reseau.html', 'outils/entrainement.html', 'outils/ipv6.html'],
   },
   {
     chemin: 'outils/vlsm.html',
@@ -51,7 +55,34 @@ export const OUTILS = [
     icone: 'vlsm',
     badge: 'IPv4',
     etiquettes: ['VLSM', 'RFC 3021', 'CSV'],
-    lies: ['outils/sous-reseau.html', 'outils/agregation.html', 'outils/appartenance.html'],
+    lies: ['outils/schema-reseau.html', 'outils/sous-reseau.html', 'outils/agregation.html'],
+    principal: true,
+  },
+  {
+    chemin: 'outils/schema-reseau.html',
+    titre: 'Schéma réseau et plan d’adressage',
+    court: 'Schéma',
+    description:
+      'Topologie de vos VLAN dessinée automatiquement, plan d’adressage et configuration Cisco, export PNG et SVG.',
+    icone: 'schema',
+    badge: 'Conception',
+    etiquettes: ['VLAN', 'Inter-VLAN', 'PNG · SVG'],
+    lies: ['outils/vlsm.html', 'outils/sous-reseau.html', 'outils/appartenance.html'],
+    principal: true,
+    vedette: true,
+  },
+  {
+    chemin: 'outils/entrainement.html',
+    titre: 'Entraînement et défi réseau',
+    court: 'Entraînement',
+    description:
+      'Exercices corrigés bit à bit à l’infini : réseau, diffusion, masques, binaire, IPv6. Trois niveaux, score à partager.',
+    icone: 'entrainement',
+    badge: 'Révisions',
+    etiquettes: ['Quiz', 'Bit à bit', 'Défi'],
+    lies: ['outils/sous-reseau.html', 'outils/convertisseur.html', 'outils/ipv6.html'],
+    principal: true,
+    vedette: true,
   },
   {
     chemin: 'outils/ipv6.html',
@@ -123,6 +154,7 @@ export const OUTILS = [
  * @property {string} titre titre court, affiché dans le fil d'Ariane, les cartes et le pied de page
  * @property {string} description
  * @property {import('../ui/shared/icones.js').NomIcone} icone
+ * @property {string} [badge] nature du guide sur sa carte ; par défaut « Cours · exercices »
  * @property {string[]} outils chemins des outils mis en pratique, proposés en « Voir aussi » sous le guide ;
  *   chacun de ces outils renvoie à son tour vers le guide
  */
@@ -143,6 +175,24 @@ export const GUIDES = [
     description: 'Tableau des préfixes /8 à /32, calcul mental du masque et de la plage d’hôtes, exercices corrigés.',
     icone: 'sous-reseau',
     outils: ['outils/sous-reseau.html', 'outils/appartenance.html', 'outils/convertisseur.html'],
+  },
+  {
+    chemin: 'guides/ports-tcp-udp-essentiels.html',
+    titre: 'Ports TCP et UDP essentiels',
+    description:
+      'Tableau filtrable des ports à connaître (HTTP, SSH, DNS, DHCP, BGP, SNMP, LDAP, RDP, WireGuard…), couche OSI et usage.',
+    icone: 'ports',
+    badge: 'Mémo · tableau',
+    outils: ['outils/dns-lookup.html', 'outils/mon-ip.html', 'outils/appartenance.html'],
+  },
+  {
+    chemin: 'guides/adresses-ip-privees-et-reservees.html',
+    titre: 'Adresses IP privées et réservées',
+    description:
+      'RFC 1918, CGNAT, APIPA, bouclage, multicast, TEST-NET, ULA et lien local : les plages IPv4 et IPv6 spéciales.',
+    icone: 'adresses',
+    badge: 'Mémo · plages',
+    outils: ['outils/appartenance.html', 'outils/sous-reseau.html', 'outils/ipv6.html'],
   },
 ];
 
