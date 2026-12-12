@@ -6,24 +6,27 @@ calculés dans le navigateur. Chaque push sur `main` vérifie, construit et publ
 `../../obsidian/CLAUDE.md` (règles des notes).
 
 ## Avant de coder
+
 - Lire toutes les notes de `../../obsidian/01-Projets/site-outils-reseau/` : cahier des charges, suivi, diffusion.
 - Lire `README.md` : outils, organisation, ajout d'un outil ou d'un guide.
 
 ## Commandes
-| Commande | Rôle |
-| --- | --- |
-| `npm run dev` | serveur Vite, gabarit et SEO appliqués à la volée |
-| `npm run check` | Biome (lint et format, HTML compris) + `tsc` (JSDoc, `checkJs`) + Vitest : 0 erreur, 0 avertissement |
-| `npm run build` | `dist/` : 21 pages, `sitemap.xml`, `robots.txt`, service worker |
-| `npm run preview` | sert `dist/` (seul mode où le service worker est actif) |
-| `npx vitest run tests/x.test.js` | un seul fichier de tests |
-| `npm run image-og`, `npm run demo:vlsm` | image de partage, GIF de démo (Chrome ou Edge headless, variable `CHROME`) |
+
+| Commande                                | Rôle                                                                                                 |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `npm run dev`                           | serveur Vite, gabarit et SEO appliqués à la volée                                                    |
+| `npm run check`                         | Biome (lint et format, HTML compris) + `tsc` (JSDoc, `checkJs`) + Vitest : 0 erreur, 0 avertissement |
+| `npm run build`                         | `dist/` : 21 pages, `sitemap.xml`, `robots.txt`, service worker                                      |
+| `npm run preview`                       | sert `dist/` (seul mode où le service worker est actif)                                              |
+| `npx vitest run tests/x.test.js`        | un seul fichier de tests                                                                             |
+| `npm run image-og`, `npm run demo:vlsm` | image de partage, GIF de démo (Chrome ou Edge headless, variable `CHROME`)                           |
 
 Environnement : Windows, Node 26, pas de Python (scripts d'appoint en `node -`). Pour les contrôles visuels,
 Edge headless (`msedge.exe` sous `C:/Program Files (x86)/Microsoft/EdgeCore/<version>/`) piloté par le protocole
 DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lancés.
 
 ## Architecture
+
 - `index.html`, `outils/*.html`, `guides/*.html`, pages d'information : HTML source avec des emplacements vides
   (`<header id="entete">`, `<footer id="pied">`, listes `#cartes`, `#vedettes`, `#guides`) remplis au build.
 - `src/lib/` : calculs purs, sans DOM, tous testés (`ipv4`, `ipv6`, `vlsm`, `schema-reseau`, `entrainement`, `ports`…).
@@ -37,6 +40,7 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 - `src/styles/main.css` : un seul fichier, jetons `light-dark()` (`--fond`, `--surface`, `--texte-doux`, `--accent`…).
 
 ## Ajouter une page
+
 - Outil : `outils/x.html`, `src/lib/x.js` et ses tests, `src/ui/x.js` (appelle `partagerParURL` avant son premier
   calcul), entrées `pages` et `raccourcis` de `vite.config.js`, entrée `OUTILS` du catalogue (trois outils `lies`).
 - Guide : `guides/x.html` (`<main id="contenu" class="page-info page-guide">`, `<p class="maj"><time datetime>`,
@@ -45,6 +49,7 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
   accueil, `a-propos.html` et `README.md`.
 
 ## Règles de code
+
 - Noms en français, JSDoc typé (vérifié par `tsc`), fonctions courtes, aucun code mort.
 - Logique dans `src/lib/` (testée sous Node, sans DOM) ; lecture des formulaires et affichage dans `src/ui/`.
 - **Jamais `innerHTML`** sur une saisie ou une donnée d'URL : `creer()` + `textContent`, `replaceChildren`.
@@ -57,6 +62,7 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 - Biome lint aussi le HTML (rôles ARIA, titres vides, `tabindex`) : corriger plutôt que désactiver la règle.
 
 ## Design et accessibilité
+
 - Thèmes clair et sombre (`prefers-color-scheme` et bouton mémorisé), contraste ≥ 4,5:1 dans les deux.
 - De 320 à 1 280 px, aucun débordement horizontal de la page : tableaux et schémas défilent dans leur cadre ; les
   tableaux de référence des guides passent en fiches sous 640 px.
@@ -66,6 +72,7 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
   sous lui (voir `ramener` dans `src/ui/entrainement.js`).
 
 ## SEO
+
 - Titre ≤ 70 caractères, description de 100 à 170, uniques : testés par `tests/seo.test.js`.
 - Le JSON-LD reprend le texte visible : `FAQPage` = les `details.faq-question` de la page ; guides = `Article` daté.
 - Chaque page est reliée depuis la navigation (outils `principal`, menus « Tous les outils » et « Guides »), les
@@ -73,7 +80,9 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 - Chiffres des corrigés et exemples : recalculés avec `src/lib/`, jamais recopiés à la main.
 
 ## Définition de « fini »
-1. `npm run check` et `npm run build` sans erreur ni avertissement.
+
+1. `npm run check` et `npm run build` sans erreur ni avertissement, relancés après la dernière modification :
+   Biome formate aussi le Markdown (`README.md`, `CLAUDE.md`), mais pas `.claude/` (exclu dans `biome.json`).
 2. Contrôle visuel des pages touchées sur le build servi en local : clair et sombre, 1 280, 390 et 320 px, console
    sans erreur.
 3. Note de suivi Obsidian à jour : commande `/finir`.
