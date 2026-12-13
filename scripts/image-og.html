@@ -1,9 +1,15 @@
 <!doctype html>
-<!-- Modèle de l'image Open Graph (1200 × 630), rendu en PNG par scripts/image-og.js. -->
+<!--
+  Modèle de l'image Open Graph (1200 × 630), rendu en PNG par scripts/image-og.js dans chaque langue :
+  image-og.html (français) et image-og.html?lang=en (anglais). Les textes de l'autre langue sont masqués.
+-->
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <title>Image Open Graph · Outils réseau</title>
+    <script>
+      if (new URLSearchParams(location.search).get('lang') === 'en') document.documentElement.lang = 'en';
+    </script>
     <style>
       * {
         box-sizing: border-box;
@@ -203,6 +209,11 @@
         color: #7f8ea6;
       }
 
+      html[lang="fr"] [lang="en"],
+      html[lang="en"] [lang="fr"] {
+        display: none;
+      }
+
       .c1 { background: #78a9ff; }
       .c2 { background: #4fd1c5; }
       .c3 { background: #ffb870; }
@@ -218,19 +229,28 @@
           <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16 9v6M9 22v-4h14v4M16 15v3" /></g>
           <g fill="#fff"><circle cx="16" cy="7.5" r="3" /><circle cx="9" cy="24.5" r="3" /><circle cx="23" cy="24.5" r="3" /></g>
         </svg>
-        <span class="domaine">labo-reseau.fr</span>
+        <span class="domaine" lang="fr">labo-reseau.fr</span>
+        <span class="domaine" lang="en">labo-reseau.fr/en/</span>
       </div>
-      <h1>Outils réseau</h1>
-      <p class="chapeau">Sous-réseaux IPv4, VLSM, IPv6, CIDR et DNS : calculs instantanés, cours et exercices corrigés.</p>
-      <ul class="atouts">
+      <h1 lang="fr">Outils réseau</h1>
+      <h1 lang="en">Network Tools</h1>
+      <p class="chapeau" lang="fr">Sous-réseaux IPv4, VLSM, IPv6, CIDR et DNS : calculs instantanés, cours et exercices corrigés.</p>
+      <p class="chapeau" lang="en">IPv4 subnets, VLSM, IPv6, CIDR and DNS: instant calculations, lessons and worked exercises.</p>
+      <ul class="atouts" lang="fr">
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Gratuit</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Sans inscription</li>
         <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Hors ligne</li>
       </ul>
+      <ul class="atouts" lang="en">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Free</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>No sign-up</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Offline PWA</li>
+      </ul>
     </main>
 
     <div class="carte" aria-hidden="true">
-      <p class="carte-titre">Découpage VLSM</p>
+      <p class="carte-titre" lang="fr">Découpage VLSM</p>
+      <p class="carte-titre" lang="en">VLSM subnetting</p>
       <div class="saisie mono">172.16.0.0/22</div>
       <div class="barre">
         <span class="c1" style="flex: 512"></span>
@@ -243,8 +263,8 @@
         <li><span class="pastille c1"></span><span class="nom">Production</span><span class="cidr mono">172.16.0.0/23</span></li>
         <li><span class="pastille c2"></span><span class="nom">Administration</span><span class="cidr mono">172.16.2.0/25</span></li>
         <li><span class="pastille c3"></span><span class="nom">R&amp;D</span><span class="cidr mono">172.16.2.128/26</span></li>
-        <li><span class="pastille c4"></span><span class="nom">Serveurs</span><span class="cidr mono">172.16.2.192/27</span></li>
-        <li class="libre"><span class="pastille c5"></span><span class="nom">Libre</span><span class="cidr mono">288 adresses</span></li>
+        <li><span class="pastille c4"></span><span class="nom" lang="fr">Serveurs</span><span class="nom" lang="en">Servers</span><span class="cidr mono">172.16.2.192/27</span></li>
+        <li class="libre"><span class="pastille c5"></span><span class="nom" lang="fr">Libre</span><span class="nom" lang="en">Free space</span><span class="cidr mono" lang="fr">288 adresses</span><span class="cidr mono" lang="en">288 addresses</span></li>
       </ul>
     </div>
   </body>

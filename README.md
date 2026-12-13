@@ -36,7 +36,7 @@ npm run preview    # sert dist/ en local (seul mode où le service worker est ac
 
 Les icônes PNG de `public/` sont générées depuis le dessin du favicon par `node scripts/icones.js`, sans dépendance.
 
-L’image de partage `public/og-image.png` (1200 × 630, Open Graph et Twitter) est rendue par Chrome headless depuis le modèle `scripts/image-og.html` : `npm run image-og` (variable `CHROME` si Chrome n’est pas à son emplacement habituel ; Edge convient aussi).
+Les images de partage `public/og-image.png` (pages françaises) et `public/og-image-en.png` (pages `/en/`), en 1200 × 630 pour Open Graph et Twitter, sont rendues par Chrome headless depuis le modèle bilingue `scripts/image-og.html` (`?lang=en` pour l’anglais) : `npm run image-og` (variable `CHROME` si Chrome n’est pas à son emplacement habituel ; Edge convient aussi).
 
 Une démonstration animée du calculateur VLSM (GIF d’environ 9 s, pour les publications) est produite à partir du build : `npm run build` puis `npm run demo:vlsm -- chemin/demo-vlsm.gif` (par défaut `dist/demo-vlsm.gif`). Le script pilote Chrome ou Edge headless par le protocole DevTools, tape l’exercice du guide VLSM et encode lui-même le GIF : aucune dépendance.
 

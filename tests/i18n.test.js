@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { appliquerGabarit, selecteurLangue } from '../scripts/gabarit.js';
-import { lireMeta, referencement, texteBrut } from '../scripts/seo.js';
+import { FICHIERS_IMAGE, lireMeta, referencement, texteBrut } from '../scripts/seo.js';
 import { parseReseaux } from '../src/lib/appartenance.js';
 import { equivalent, langueDe, outils, ROUTES } from '../src/lib/catalogue.js';
 import { formaterTTL, lireSaisie, messageErreurDNS, traduireStatut } from '../src/lib/dns.js';
@@ -199,6 +199,49 @@ describe('référencement multilingue', () => {
     expect(plan.match(/hreflang="x-default"/g)).toHaveLength(40);
     expect(plan).toContain(`<loc>${SITE}en/tools/subnet-calculator.html</loc>`);
     expect(plan).toContain(`<loc>${SITE}en/</loc>`);
+  });
+});
+
+describe('images de partage', () => {
+  /** @param {string} fichier */
+  const dimensions = (fichier) => {
+    const png = readFileSync(resolve(racine, 'public', fichier));
+    return [png.subarray(1, 4).toString(), png.readUInt32BE(16), png.readUInt32BE(20)];
+  };
+
+  it('existent dans chaque langue, en 1200 × 630, et diffèrent', () => {
+    expect(FICHIERS_IMAGE).toEqual({ fr: 'og-image.png', en: 'og-image-en.png' });
+    for (const fichier of Object.values(FICHIERS_IMAGE)) expect(dimensions(fichier)).toEqual(['PNG', 1200, 630]);
+    expect(
+      readFileSync(resolve(racine, 'public/og-image-en.png')).equals(
+        readFileSync(resolve(racine, 'public/og-image.png')),
+      ),
+    ).toBe(false);
+  });
+  it('sont référencées par og:image et twitter:image, l’anglaise sur toutes les pages /en/', () => {
+    for (const { fr, en } of ROUTES) {
+      for (const [chemin, fichier] of [
+        [fr, 'og-image.png'],
+        [en, 'og-image-en.png'],
+      ]) {
+        const html = servie(chemin);
+        expect(html, chemin).toContain(`<meta property="og:image" content="${SITE}${fichier}" />`);
+        expect(html, chemin).toContain(`<meta name="twitter:image" content="${SITE}${fichier}" />`);
+      }
+    }
+  });
+  it('sont générées depuis un même modèle bilingue, aux textes de l’image anglaise', () => {
+    const modele = lire('scripts/image-og.html');
+    for (const texte of [
+      'labo-reseau.fr/en/',
+      'Network Tools',
+      '>Free<',
+      '>No sign-up<',
+      '>Offline PWA<',
+      'VLSM subnetting',
+    ])
+      expect(modele).toContain(texte);
+    expect(lire('scripts/image-og.js')).toContain("'public/og-image-en.png'");
   });
 });
 

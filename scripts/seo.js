@@ -20,6 +20,9 @@ import { LANGUES } from '../src/lib/i18n.js';
 
 /** @typedef {import('../src/lib/i18n.js').Langue} Langue */
 
+/** Image de partage de chaque langue, à la racine du site (public/), produite par scripts/image-og.js. */
+export const FICHIERS_IMAGE = { fr: 'og-image.png', en: 'og-image-en.png' };
+
 /** Textes des données structurées et des balises, dans chaque langue. */
 const TEXTES = {
   fr: {
@@ -36,7 +39,7 @@ const TEXTES = {
     prerequis: 'Requires JavaScript',
     locale: 'en_US',
     altImage:
-      'Network Tools (labo-reseau.fr): IPv4, VLSM, IPv6 and DNS calculators, courses and worked exercises; free, no sign-up, works offline. Example: VLSM split of 172.16.0.0/22.',
+      'Network Tools (labo-reseau.fr/en/): IPv4 subnet, VLSM, IPv6, CIDR and DNS calculators, lessons and worked exercises; free, no sign-up, offline PWA. Example: VLSM subnetting of 172.16.0.0/22.',
   },
 };
 
@@ -385,7 +388,7 @@ export function robots(urlSitemap) {
  */
 export const imagePartage = (site, langue) => ({
   // Générée par scripts/image-og.js à partir de scripts/image-og.html.
-  url: new URL('og-image.png', site).href,
+  url: new URL(FICHIERS_IMAGE[langue], site).href,
   largeur: 1200,
   hauteur: 630,
   alt: TEXTES[langue].altImage,

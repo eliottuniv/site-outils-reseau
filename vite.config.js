@@ -149,8 +149,8 @@ export default defineConfig({
         // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
         // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
-        // L'image de partage ne sert qu'aux réseaux sociaux : inutile de la mettre en cache.
-        globIgnores: ['og-image.png'],
+        // Les images de partage ne servent qu'aux réseaux sociaux : inutile de les mettre en cache.
+        globIgnores: ['og-image.png', 'og-image-en.png'],
         // Partage par URL : ?ip=… doit servir la page en cache. Par défaut, Workbox n'ignore que
         // utm_* et fbclid, et une page avec d'autres paramètres échouerait hors ligne.
         ignoreURLParametersMatching: [/.*/],
