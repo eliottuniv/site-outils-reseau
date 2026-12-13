@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Summarize several IPv4 prefixes: exact CIDR route summarization and the smallest supernet, with the extra addresses it covers. Method, example and FAQ." />
+    <title>Route Summarization and Supernet Calculator · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/agregation.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Route summarization</h1>
+      <p class="chapeau">
+        Group several IPv4 prefixes into CIDR summary routes: the exact summary, as short as possible without covering
+        a single extra address, and the smallest single supernet that contains them all.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="reseaux">Prefixes to summarize</label>
+        <p class="aide" id="aide-reseaux">
+          One prefix per line, with an optional name before it: <code>Leeds branch 172.16.0.0/24</code>,
+          <code>10.8.0.0 255.255.255.0</code>. An address alone counts as a <code>/32</code>; lines starting with
+          <code>#</code> are ignored.
+        </p>
+        <textarea id="reseaux" name="reseaux" rows="7" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-reseaux">Leeds branch 172.16.0.0/24
+York branch 172.16.1.0/24
+Bristol branch 172.16.2.0/24
+Cardiff branch 172.16.3.0/24
+Servers 172.16.4.0/25</textarea>
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-label="Result">
+        <p class="note" id="note" hidden></p>
+
+        <h2>Exact summary</h2>
+        <p id="verdict-exact" class="verdict"></p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-agregation">
+            <caption class="visuellement-cache">Blocks of the exact summary</caption>
+            <thead>
+              <tr>
+                <th scope="col">Block</th>
+                <th scope="col">Subnet mask</th>
+                <th scope="col">Range</th>
+                <th scope="col" class="nombre">Addresses</th>
+                <th scope="col">Prefixes grouped</th>
+              </tr>
+            </thead>
+            <tbody id="blocs-exacts"></tbody>
+          </table>
+        </div>
+        <p class="note" id="redondants" hidden></p>
+        <div class="boutons" id="exports-exact"></div>
+
+        <h2>Smallest supernet</h2>
+        <p id="verdict-super" class="verdict"></p>
+        <div class="tableau-defilant">
+          <table class="resultats">
+            <caption class="visuellement-cache">Smallest supernet</caption>
+            <tbody id="super-reseau"></tbody>
+          </table>
+        </div>
+        <div id="zone-en-trop">
+          <h3 id="titre-en-trop">Extra addresses covered</h3>
+          <p class="aide" id="resume-en-trop"></p>
+          <ul class="liste-blocs mono" id="blocs-en-trop" aria-labelledby="titre-en-trop"></ul>
+          <div class="boutons" id="exports-en-trop"></div>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Understanding route summarization</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>The principle</h3>
+            <p>
+              Route summarization (or route aggregation, <em>supernetting</em>) advertises a single prefix instead
+              of several. Routing tables get smaller, and an outage in one subnet does not ripple through the whole
+              network.
+            </p>
+            <p>
+              The <strong>exact summary</strong> covers exactly the same addresses; the <strong>supernet</strong>
+              merges them into a single block, even if it covers others too.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>The method</h3>
+            <p>Two blocks of the same size merge if they are neighbours and the first one is aligned:</p>
+            <pre class="formule">A/n + (A + 2^(32 − n))/n = A/(n − 1)
+if A is a multiple of 2^(33 − n)</pre>
+            <p>
+              The smallest supernet comes from counting the leading bits shared by the first and the last address:
+              that count is its prefix length.
+            </p>
+          </article>
+        </div>
+
+        <h3>Worked example: five branches in 172.16.0.0</h3>
+        <p>
+          Prefixes: <code>172.16.0.0/24</code>, <code>172.16.1.0/24</code>, <code>172.16.2.0/24</code>,
+          <code>172.16.3.0/24</code> and <code>172.16.4.0/25</code>.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Merges.</strong> .0/24 and .1/24 give <code>172.16.0.0/23</code>; .2/24 and .3/24 give
+            <code>172.16.2.0/23</code>; the two /23s give <code>172.16.0.0/22</code>.
+          </li>
+          <li>
+            <strong>Exact summary.</strong> The /25 comes right after the /22, but together (1,152 addresses) they
+            are not a CIDR block: the exact summary has two blocks, <code>172.16.0.0/22</code> and
+            <code>172.16.4.0/25</code>.
+          </li>
+          <li>
+            <strong>Supernet.</strong> The third octet goes from 0 (<code>00000000</code>) to 4
+            (<code>00000100</code>): its first 5 bits are shared. 16 + 5 = 21, hence <code>172.16.0.0/21</code>.
+          </li>
+          <li>
+            <strong>Cost.</strong> The /21 has 2,048 addresses for 1,152 useful ones: 896 extra addresses (43.75%)
+            are covered.
+          </li>
+        </ol>
+
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Why don’t 10.0.1.0/24 and 10.0.2.0/24 make a /23?</summary>
+            <div class="faq-reponse">
+              <p>
+                A /23 always starts on an even third octet: <code>10.0.0.0/23</code> covers .0 and .1,
+                <code>10.0.2.0/23</code> covers .2 and .3. Blocks .1 and .2 are neighbours but not aligned: the
+                smallest block that contains them is <code>10.0.0.0/22</code>, with 512 extra addresses.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Should I advertise the exact summary or the supernet?</summary>
+            <div class="faq-reponse">
+              <p>
+                The exact summary covers no extra address, but it may take several routes. The supernet takes only
+                one, but also attracts the traffic meant for the extra addresses. If those addresses are used
+                elsewhere, the traffic goes the wrong way; otherwise, a route to <code>Null0</code> prevents routing
+                loops.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Where is a summary route configured?</summary>
+            <div class="faq-reponse">
+              <p>
+                On the router at the edge of the area to summarize. On a Cisco router: <code>area 1 range</code> on
+                an OSPF area border router, <code>ip summary-address eigrp</code> on an EIGRP interface,
+                <code>aggregate-address</code> in BGP. A static route to the summary works too.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

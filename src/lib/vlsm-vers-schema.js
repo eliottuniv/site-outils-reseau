@@ -3,6 +3,7 @@
  * besoin que de ces lignes pour construire son lien « Dessiner le schéma de ce plan ».
  */
 
+import { tr } from './i18n.js';
 import { ErreurSaisie, formatIPv4 } from './ipv4.js';
 
 /** Nombre maximal de sous-réseaux sur un schéma : au-delà, il ne se lit plus d'un coup d'œil. */
@@ -18,7 +19,10 @@ export const MAX_SOUS_RESEAUX = 24;
 export function lignesDepuisVLSM(resultat) {
   if (resultat.sousReseaux.length > MAX_SOUS_RESEAUX) {
     throw new ErreurSaisie(
-      `Le schéma accepte ${MAX_SOUS_RESEAUX} sous-réseaux au plus : ce découpage en compte ${resultat.sousReseaux.length}.`,
+      tr(
+        `Le schéma accepte ${MAX_SOUS_RESEAUX} sous-réseaux au plus : ce découpage en compte ${resultat.sousReseaux.length}.`,
+        `The diagram accepts at most ${MAX_SOUS_RESEAUX} subnets: this plan has ${resultat.sousReseaux.length}.`,
+      ),
     );
   }
   return resultat.sousReseaux

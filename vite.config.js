@@ -2,7 +2,9 @@ import { resolve } from 'node:path';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import { audience, gabarit } from './scripts/gabarit.js';
+import { manifesteAnglais } from './scripts/manifeste.js';
 import { referencement } from './scripts/seo.js';
+import { equivalent, ROUTES } from './src/lib/catalogue.js';
 
 /** Adresse publique du site : URL canoniques, Open Graph, sitemap.xml et robots.txt. */
 const SITE = 'https://labo-reseau.fr/';
@@ -39,25 +41,78 @@ const pagesGuides = {
   'guide-adresses': 'guides/adresses-ip-privees-et-reservees.html',
 };
 
-const toutesLesPages = { ...pages, ...pagesGuides, ...pagesInfo };
+/**
+ * Version anglaise de chaque page, sous /en/ (table ROUTES de src/lib/catalogue.js) : en-index, en-vlsm…
+ * @type {Record<string, string>}
+ */
+const pagesAnglaises = Object.fromEntries(
+  Object.entries({ ...pages, ...pagesGuides, ...pagesInfo }).map(([nom, chemin]) => {
+    const anglais = equivalent(chemin, 'en');
+    if (!anglais) throw new Error(`Page sans version anglaise dans ROUTES : ${chemin}`);
+    return [`en-${nom}`, anglais];
+  }),
+);
+if (Object.keys(pagesAnglaises).length !== ROUTES.length) throw new Error('ROUTES et les pages du build divergent.');
+
+const toutesLesPages = { ...pages, ...pagesGuides, ...pagesInfo, ...pagesAnglaises };
 
 /** Page servie par GitHub Pages pour toute adresse inconnue : construite, mais hors du sitemap. */
 const pageErreur = { 404: '404.html' };
 
 /** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
-/** @type {Record<string, string>} */
+/** @type {Record<string, Record<'fr' | 'en', string>>} */
 const raccourcis = {
-  'sous-reseau': 'Calculateur de sous-réseau',
-  convertisseur: 'Convertisseur',
-  vlsm: 'Découpage VLSM',
-  'schema-reseau': 'Schéma réseau',
-  entrainement: 'Entraînement',
-  ipv6: 'Calculateur IPv6',
-  appartenance: 'Appartenance et chevauchement',
-  agregation: 'Agrégation de routes',
-  'mon-ip': 'Mon adresse IP publique',
-  'generateur-mot-de-passe': 'Générateur de mots de passe',
-  'dns-lookup': 'Recherche DNS',
+  'sous-reseau': { fr: 'Calculateur de sous-réseau', en: 'Subnet calculator' },
+  convertisseur: { fr: 'Convertisseur', en: 'Converter' },
+  vlsm: { fr: 'Découpage VLSM', en: 'VLSM calculator' },
+  'schema-reseau': { fr: 'Schéma réseau', en: 'Network diagram' },
+  entrainement: { fr: 'Entraînement', en: 'Subnetting practice' },
+  ipv6: { fr: 'Calculateur IPv6', en: 'IPv6 calculator' },
+  appartenance: { fr: 'Appartenance et chevauchement', en: 'IP in subnet and overlap' },
+  agregation: { fr: 'Agrégation de routes', en: 'Route summarization' },
+  'mon-ip': { fr: 'Mon adresse IP publique', en: 'My public IP address' },
+  'generateur-mot-de-passe': { fr: 'Générateur de mots de passe', en: 'Password generator' },
+  'dns-lookup': { fr: 'Recherche DNS', en: 'DNS lookup' },
+};
+
+/** Icônes de l'application, en chemins absolus : le manifeste anglais est publié dans /en/. */
+const icones = [
+  { src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+  { src: '/pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+  { src: '/maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml' },
+];
+
+/**
+ * Raccourcis de l'application installée, vers les outils de la langue.
+ * @param {'fr' | 'en'} langue
+ */
+const raccourcisDe = (langue) =>
+  Object.entries(pages)
+    .filter(([nom]) => nom !== 'accueil')
+    .map(([nom, chemin]) => ({ name: raccourcis[nom][langue], url: `/${equivalent(chemin, langue)}` }));
+
+/** Réglages communs aux deux manifestes. @type {Partial<import('vite-plugin-pwa').ManifestOptions>} */
+const manifesteCommun = {
+  dir: 'ltr',
+  display: 'standalone',
+  theme_color: '#1f5fbf',
+  background_color: '#f5f7fb',
+  icons: icones,
+};
+
+/** Manifeste des pages anglaises (scripts/manifeste.js) : même application, textes et accueil anglais. */
+const manifesteEN = {
+  name: 'Network Tools',
+  short_name: 'Network Tools',
+  description:
+    'IPv4 subnet calculator, VLSM, network diagram and IP addressing plan, subnetting practice, IPv6 calculator, IP in subnet and overlap checker, route summarization, converter, password generator: all usable offline. Plus your public IP address and DNS lookup.',
+  lang: 'en',
+  id: '/en/',
+  start_url: '/en/',
+  scope: '/',
+  ...manifesteCommun,
+  shortcuts: raccourcisDe('en'),
 };
 
 export default defineConfig({
@@ -66,7 +121,7 @@ export default defineConfig({
   plugins: [
     // Le gabarit (en-tête, fil d'Ariane, pied de page) d'abord : le référencement lit le fil d'Ariane écrit.
     gabarit({ domaine: new URL(SITE).hostname }),
-    referencement({ site: SITE, nomSite: 'Outils réseau', pages: Object.values(toutesLesPages) }),
+    referencement({ site: SITE, pages: Object.values(toutesLesPages) }),
     // Mesure d'audience Umami (sans cookies), dernier élément de <head> de chaque page.
     audience({ domaine: new URL(SITE).hostname }),
     VitePWA({
@@ -83,22 +138,14 @@ export default defineConfig({
         description:
           'Calculateur de sous-réseau IPv4, découpage VLSM, schéma réseau et plan d’adressage, entraînement corrigé, calculateur IPv6, appartenance et chevauchement de réseaux, agrégation de routes, convertisseur, générateur de mots de passe : utilisables hors ligne. Affichage de votre adresse IP publique et recherche DNS.',
         lang: 'fr',
-        dir: 'ltr',
-        display: 'standalone',
-        theme_color: '#1f5fbf',
-        background_color: '#f5f7fb',
-        icons: [
-          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
-          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
-          { src: 'maskable-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-          { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml' },
-        ],
-        shortcuts: Object.entries(pages)
-          .filter(([nom]) => nom !== 'accueil')
-          .map(([nom, chemin]) => ({ name: raccourcis[nom], url: chemin })),
+        id: '/',
+        start_url: '/',
+        scope: '/',
+        ...manifesteCommun,
+        shortcuts: raccourcisDe('fr'),
       },
       workbox: {
-        // Tout le site (21 pages avec la 404, scripts, styles, icônes) est mis en cache à l'installation. Les pages
+        // Tout le site (41 pages : 20 en français, 20 en anglais et la 404, scripts, styles, icônes) est mis en cache à l'installation. Les pages
         // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
         // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
         globPatterns: ['**/*.{html,js,css,svg,png}'],
@@ -112,6 +159,8 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
     }),
+    // Après vite-plugin-pwa : les pages anglaises sont reliées au manifeste anglais.
+    manifesteAnglais({ manifeste: manifesteEN }),
   ],
   build: {
     rolldownOptions: {

@@ -3,6 +3,7 @@
  * et met à jour l'URL partageable, comme une saisie de l'utilisateur.
  */
 
+import { tr } from '../../lib/i18n.js';
 import { annoncer, creer } from './layout.js';
 
 /** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Champ */
@@ -25,7 +26,7 @@ import { annoncer, creer } from './layout.js';
  * @param {() => void} synchroniserURL
  * @param {string} [intitule] texte placé devant les boutons
  */
-export function ajouterExemples(formulaire, exemples, synchroniserURL, intitule = 'Exemples :') {
+export function ajouterExemples(formulaire, exemples, synchroniserURL, intitule = tr('Exemples :', 'Examples:')) {
   const zone = creer('div', { class: 'exemples', role: 'group' });
   const titre = creer('span', { class: 'exemples-titre', id: `${formulaire.id}-exemples` }, intitule);
   zone.setAttribute('aria-labelledby', titre.id);
@@ -44,7 +45,7 @@ export function ajouterExemples(formulaire, exemples, synchroniserURL, intitule 
         champ.dispatchEvent(new Event(typeof valeur === 'boolean' ? 'change' : 'input', { bubbles: true }));
       }
       synchroniserURL();
-      annoncer(`Exemple chargé : ${libelle}.`);
+      annoncer(tr(`Exemple chargé : ${libelle}.`, `Example loaded: ${libelle}.`));
     });
     zone.append(bouton);
   }

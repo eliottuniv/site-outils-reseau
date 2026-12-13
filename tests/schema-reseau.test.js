@@ -12,7 +12,7 @@ import {
   lireVLAN,
   lireWAN,
   MAX_SOUS_RESEAUX,
-  MODELES,
+  modeles,
   nomFichier,
   PALETTES,
   parseSousReseaux,
@@ -253,12 +253,12 @@ describe('dessin et exports', () => {
 
 describe('modèles', () => {
   it('donnent tous un plan valide, sans avertissement', () => {
-    expect(MODELES.map((m) => m.libelle)).toEqual([
+    expect(modeles().map((m) => m.libelle)).toEqual([
       'Architecture PME 3 VLAN',
       'Campus multi-bâtiments',
       'Labo routage inter-VLAN',
     ]);
-    for (const m of MODELES) {
+    for (const m of modeles()) {
       const p = construirePlan({ ...m, wan: lireWAN(m.wan), lignes: parseSousReseaux(m.reseaux) });
       expect(p.avertissements, m.libelle).toEqual([]);
       expect(configurationIOS(p).length).toBeGreaterThan(0);
@@ -266,7 +266,7 @@ describe('modèles', () => {
   });
   it('le premier est la saisie par défaut de la page', () => {
     const html = readFileSync(resolve(import.meta.dirname, '../outils/schema-reseau.html'), 'utf8');
-    const [defaut] = MODELES;
+    const [defaut] = modeles();
     const textarea = /<textarea id="reseaux"[^>]*>([\s\S]*?)<\/textarea>/.exec(html)?.[1];
     expect(textarea).toBe(defaut.reseaux);
     expect(html).toContain(`id="titre" name="titre" type="text" value="${defaut.titre}"`);

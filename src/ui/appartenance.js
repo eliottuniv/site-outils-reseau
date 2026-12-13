@@ -8,6 +8,7 @@ import {
   rapportChevauchements,
   roleAdresse,
 } from '../lib/appartenance.js';
+import { compte, nombre, tr } from '../lib/i18n.js';
 import { formatIPv4 } from '../lib/ipv4.js';
 import { ajouterExemples } from './shared/exemples.js';
 import { creer } from './shared/layout.js';
@@ -35,10 +36,13 @@ const formulaire = gestionSaisieMultiple(
   element('resultat', HTMLElement),
 );
 
-const ROLES = { reseau: 'Adresse réseau', diffusion: 'Adresse de diffusion', hote: 'Hôte' };
-
-const pluriel = (/** @type {number} */ n, /** @type {string} */ mot) =>
-  `${n.toLocaleString('fr-FR')} ${mot}${n > 1 ? 's' : ''}`;
+/** Rôle d'une adresse dans un bloc. @param {'reseau' | 'diffusion' | 'hote'} role */
+const nomRole = (role) =>
+  ({
+    reseau: tr('Adresse réseau', 'Network address'),
+    diffusion: tr('Adresse de diffusion', 'Broadcast address'),
+    hote: tr('Hôte', 'Host'),
+  })[role];
 
 /** @type {ResultatChevauchements | null} */
 let dernierResultat = null;
@@ -74,7 +78,10 @@ function afficherNote(reseaux) {
 function afficherAppartenance(adresse, reseaux) {
   if (adresse === null) {
     verdict.className = 'verdict invite';
-    verdict.textContent = 'Saisissez une adresse pour savoir à quels réseaux elle appartient.';
+    verdict.textContent = tr(
+      'Saisissez une adresse pour savoir à quels réseaux elle appartient.',
+      'Enter an address to find out which networks it belongs to.',
+    );
     zoneContenants.hidden = true;
     return;
   }
@@ -85,8 +92,11 @@ function afficherAppartenance(adresse, reseaux) {
     verdict.className = 'verdict non';
     verdict.textContent =
       reseaux.length === 1
-        ? `${ip} n’appartient pas à ${cidr(reseaux[0])}.`
-        : `${ip} n’appartient à aucun des ${reseaux.length.toLocaleString('fr-FR')} réseaux.`;
+        ? tr(`${ip} n’appartient pas à ${cidr(reseaux[0])}.`, `${ip} is not in ${cidr(reseaux[0])}.`)
+        : tr(
+            `${ip} n’appartient à aucun des ${nombre(reseaux.length)} réseaux.`,
+            `${ip} is in none of the ${nombre(reseaux.length)} networks.`,
+          );
     zoneContenants.hidden = true;
     return;
   }
@@ -95,28 +105,35 @@ function afficherAppartenance(adresse, reseaux) {
   const avertissement =
     role === 'hote'
       ? ''
-      : ` Attention : c’est l’${role === 'reseau' ? 'adresse réseau' : 'adresse de diffusion'} de ce bloc, qu’on n’attribue pas à un hôte.`;
+      : tr(
+          ` Attention : c’est l’${role === 'reseau' ? 'adresse réseau' : 'adresse de diffusion'} de ce bloc, qu’on n’attribue pas à un hôte.`,
+          ` Warning: this is the ${role === 'reseau' ? 'network address' : 'broadcast address'} of this block, which is not assigned to a host.`,
+        );
   const nom = plusSpecifique.nom ? `${plusSpecifique.nom}, ` : '';
   verdict.className = role === 'hote' ? 'verdict oui' : 'verdict attention';
-  verdict.textContent =
-    `${ip} appartient à ${contenants.length.toLocaleString('fr-FR')} ${contenants.length > 1 ? 'réseaux' : 'réseau'} sur ${reseaux.length.toLocaleString('fr-FR')}. ` +
-    `Correspondance la plus longue : ${nom}${cidr(plusSpecifique)} (ligne ${plusSpecifique.ligne}).${avertissement}`;
+  verdict.textContent = tr(
+    `${ip} appartient à ${compte(contenants.length, ['réseau', 'réseaux'], ['network', 'networks'])} sur ${nombre(reseaux.length)}. ` +
+      `Correspondance la plus longue : ${nom}${cidr(plusSpecifique)} (ligne ${plusSpecifique.ligne}).${avertissement}`,
+    `${ip} is in ${compte(contenants.length, ['réseau', 'réseaux'], ['network', 'networks'])} out of ${nombre(reseaux.length)}. ` +
+      `Longest prefix match: ${nom}${cidr(plusSpecifique)} (line ${plusSpecifique.ligne}).${avertissement}`,
+  );
 
-  legendeContenants.textContent = `Réseaux qui contiennent ${ip}`;
+  legendeContenants.textContent = tr(`Réseaux qui contiennent ${ip}`, `Networks that contain ${ip}`);
   corpsContenants.replaceChildren(
     ...contenants.map((r) => {
-      const tr = creer('tr', r === plusSpecifique ? { class: 'retenu' } : {});
+      const ligne = creer('tr', r === plusSpecifique ? { class: 'retenu' } : {});
       const th = creer('th', { scope: 'row', class: 'nombre' }, String(r.ligne));
       const tdNom = creer('td', {}, r.nom || '—');
-      if (r === plusSpecifique) tdNom.append(' ', creer('span', { class: 'badge' }, 'Plus spécifique'));
-      tr.append(
+      if (r === plusSpecifique)
+        tdNom.append(' ', creer('span', { class: 'badge' }, tr('Plus spécifique', 'Most specific')));
+      ligne.append(
         th,
         tdNom,
         creer('td', { class: 'mono' }, cidr(r)),
         creer('td', { class: 'mono' }, `${formatIPv4(r.debut)} – ${formatIPv4(r.fin)}`),
-        creer('td', {}, ROLES[roleAdresse(adresse, r)]),
+        creer('td', {}, nomRole(roleAdresse(adresse, r))),
       );
-      return tr;
+      return ligne;
     }),
   );
   zoneContenants.hidden = false;
@@ -131,25 +148,32 @@ function afficherChevauchements({ paires, total }, nbReseaux) {
     resumeChevauchements.className = 'verdict oui';
     resumeChevauchements.textContent =
       nbReseaux === 1
-        ? 'Un seul réseau : rien à comparer.'
-        : `Aucun chevauchement : les ${nbReseaux.toLocaleString('fr-FR')} réseaux sont disjoints.`;
+        ? tr('Un seul réseau : rien à comparer.', 'A single network: nothing to compare.')
+        : tr(
+            `Aucun chevauchement : les ${nombre(nbReseaux)} réseaux sont disjoints.`,
+            `No overlap: the ${nombre(nbReseaux)} networks are disjoint.`,
+          );
     zoneChevauchements.hidden = true;
     return;
   }
   resumeChevauchements.className = 'verdict attention';
-  resumeChevauchements.textContent =
-    `${pluriel(total, 'chevauchement')} entre les ${nbReseaux.toLocaleString('fr-FR')} réseaux.` +
-    (total > paires.length ? ` Les ${paires.length} premiers sont détaillés.` : '');
+  const nbChevauchements = compte(total, ['chevauchement', 'chevauchements'], ['overlap', 'overlaps']);
+  resumeChevauchements.textContent = tr(
+    `${nbChevauchements} entre les ${nombre(nbReseaux)} réseaux.` +
+      (total > paires.length ? ` Les ${paires.length} premiers sont détaillés.` : ''),
+    `${nbChevauchements} among the ${nombre(nbReseaux)} networks.` +
+      (total > paires.length ? ` The first ${paires.length} are listed.` : ''),
+  );
 
   corpsChevauchements.replaceChildren(
     ...paires.map((p) => {
-      const tr = creer('tr');
-      tr.append(
+      const ligne = creer('tr');
+      ligne.append(
         celluleReseau(p.englobant, 'th'),
-        creer('td', {}, p.relation === 'identique' ? 'identique à' : 'contient'),
+        creer('td', {}, p.relation === 'identique' ? tr('identique à', 'identical to') : tr('contient', 'contains')),
         celluleReseau(p.inclus, 'td'),
       );
-      return tr;
+      return ligne;
     }),
   );
   zoneChevauchements.hidden = false;
@@ -165,7 +189,7 @@ function celluleReseau(r, balise) {
   cellule.append(
     creer('span', { class: 'mono' }, cidr(r)),
     ' ',
-    creer('span', { class: 'detail' }, `ligne ${r.ligne}${r.nom ? ` · ${r.nom}` : ''}`),
+    creer('span', { class: 'detail' }, `${tr('ligne', 'line')} ${r.ligne}${r.nom ? ` · ${r.nom}` : ''}`),
   );
   return cellule;
 }
@@ -173,8 +197,8 @@ function celluleReseau(r, balise) {
 element('exports', HTMLDivElement).replaceChildren(
   boutonCopier(
     () => (dernierResultat ? rapportChevauchements(dernierResultat) : ''),
-    'Liste des chevauchements',
-    'Copier la liste',
+    tr('Liste des chevauchements', 'List of overlaps'),
+    tr('Copier la liste', 'Copy the list'),
   ),
 );
 
@@ -196,23 +220,41 @@ ajouterExemples(
   formulaireHTML,
   [
     {
-      libelle: 'Plus long préfixe',
+      libelle: tr('Plus long préfixe', 'Longest prefix'),
       valeurs: [
-        [champReseaux, 'Défaut 0.0.0.0/0\nOpérateur 10.0.0.0/8\nSite 10.1.0.0/16\nVLAN 10.1.5.0/24'],
+        [
+          champReseaux,
+          tr(
+            'Défaut 0.0.0.0/0\nOpérateur 10.0.0.0/8\nSite 10.1.0.0/16\nVLAN 10.1.5.0/24',
+            'Default 0.0.0.0/0\nCarrier 10.0.0.0/8\nSite 10.1.0.0/16\nVLAN 10.1.5.0/24',
+          ),
+        ],
         [champAdresse, '10.1.5.42'],
       ],
     },
     {
-      libelle: 'Doublons et inclusions',
+      libelle: tr('Doublons et inclusions', 'Duplicates and nesting'),
       valeurs: [
-        [champReseaux, 'VPN A 172.16.0.0/16\nVPN B 172.16.0.0 255.255.0.0\nBureau 172.16.8.0/22\nDMZ 192.168.50.0/24'],
+        [
+          champReseaux,
+          tr(
+            'VPN A 172.16.0.0/16\nVPN B 172.16.0.0 255.255.0.0\nBureau 172.16.8.0/22\nDMZ 192.168.50.0/24',
+            'VPN A 172.16.0.0/16\nVPN B 172.16.0.0 255.255.0.0\nOffice 172.16.8.0/22\nDMZ 192.168.50.0/24',
+          ),
+        ],
         [champAdresse, '172.16.9.1'],
       ],
     },
     {
-      libelle: 'Aucun chevauchement',
+      libelle: tr('Aucun chevauchement', 'No overlap'),
       valeurs: [
-        [champReseaux, 'Paris 10.1.0.0/16\nLyon 10.2.0.0/16\nLille 10.3.0.0/16'],
+        [
+          champReseaux,
+          tr(
+            'Paris 10.1.0.0/16\nLyon 10.2.0.0/16\nLille 10.3.0.0/16',
+            'London 10.1.0.0/16\nLeeds 10.2.0.0/16\nBristol 10.3.0.0/16',
+          ),
+        ],
         [champAdresse, '10.4.0.1'],
       ],
     },

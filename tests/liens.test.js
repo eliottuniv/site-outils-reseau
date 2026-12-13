@@ -7,17 +7,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { appliquerGabarit } from '../scripts/gabarit.js';
-import { GUIDES, OUTILS, PAGES_INFO } from '../src/lib/catalogue.js';
+import { equivalent, langueDe, ROUTES } from '../src/lib/catalogue.js';
 
 const racine = resolve(import.meta.dirname, '..');
 const OPTIONS = { base: '/', annee: 2026, domaine: 'labo-reseau.fr' };
-const PAGES = [
-  'index.html',
-  '404.html',
-  ...OUTILS.map((o) => o.chemin),
-  ...GUIDES.map((g) => g.chemin),
-  ...PAGES_INFO.map((p) => p.chemin),
-];
+/** Toutes les pages : françaises, anglaises (sous /en/) et la 404. */
+const PAGES = ['404.html', ...ROUTES.flatMap((r) => [r.fr, r.en])];
 
 /** Page rendue par le gabarit, à partir de sa source. */
 const rendu = new Map(
@@ -27,8 +22,8 @@ const rendu = new Map(
   ]),
 );
 
-/** Page visée par un chemin d'URL : « / » est l'accueil. @param {string} chemin */
-const pageDe = (chemin) => (chemin === '/' ? 'index.html' : chemin.slice(1));
+/** Page visée par un chemin d'URL : « / » et « /en/ » sont les accueils. @param {string} chemin */
+const pageDe = (chemin) => (chemin.endsWith('/') ? `${chemin.slice(1)}index.html` : chemin.slice(1));
 
 /** Balises ouvrantes d'une page, avec leurs attributs. @param {string} html */
 function balises(html) {
@@ -69,7 +64,7 @@ describe('liens du site', () => {
           const cible = attributs[cle];
           if (!cible?.startsWith('/')) continue;
           const { pathname } = new URL(cible, 'https://labo-reseau.fr');
-          if (pathname === '/' || pathname.endsWith('.html')) {
+          if (pathname.endsWith('/') || pathname.endsWith('.html')) {
             expect(PAGES, `${chemin} → ${cible}`).toContain(pageDe(pathname));
           } else {
             const fichier = [resolve(racine, 'public', pathname.slice(1)), resolve(racine, pathname.slice(1))];
@@ -127,14 +122,14 @@ describe('liens du site', () => {
     }
   });
   it('relient chaque nouvelle page depuis la navigation de toutes les pages', () => {
-    for (const html of rendu.values()) {
+    for (const [chemin, html] of rendu) {
       for (const page of [
         'outils/schema-reseau.html',
         'outils/entrainement.html',
         'guides/ports-tcp-udp-essentiels.html',
         'guides/adresses-ip-privees-et-reservees.html',
       ]) {
-        expect(html).toContain(`href="/${page}"`);
+        expect(html, chemin).toContain(`href="/${equivalent(page, langueDe(chemin))}"`);
       }
     }
   });
@@ -142,5 +137,6 @@ describe('liens du site', () => {
     expect(clesLues('outils/entrainement.html')).toEqual(new Set(['niveau', 'defi']));
     expect(clesLues('guides/ports-tcp-udp-essentiels.html')).toEqual(new Set(['q', 'transport', 'categorie']));
     expect(clesLues('outils/appartenance.html')).toEqual(new Set(['reseaux', 'ip']));
+    for (const { fr, en } of ROUTES) expect(clesLues(en), en).toEqual(clesLues(fr));
   });
 });

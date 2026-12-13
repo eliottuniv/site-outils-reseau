@@ -7,6 +7,7 @@
  * Les réponses des services tiers sont validées avant affichage : une adresse mal formée est refusée.
  */
 
+import { langue, tr } from './i18n.js';
 import { formatIPv4, parseIPv4 } from './ipv4.js';
 import { formatCompresse, parseIPv6 } from './ipv6.js';
 import { DELAI_REQUETE, ErreurReseau, recupererJSON } from './reseau.js';
@@ -21,8 +22,11 @@ export { DELAI_REQUETE, ErreurReseau, recupererJSON };
 export const URL_IPV4 = 'https://api.ipify.org?format=json';
 /** Service joignable en IPv4 et en IPv6 : il répond avec l'adresse que le navigateur a utilisée (IPv6 si possible). */
 export const URL_IPV64 = 'https://api64.ipify.org?format=json';
-/** Informations sur l'adresse utilisée pour le joindre : opérateur, ASN, localisation, fuseau. */
-export const URL_INFOS = 'https://ipwho.is/?lang=fr';
+/**
+ * Informations sur l'adresse utilisée pour le joindre : opérateur, ASN, localisation, fuseau. Les noms de
+ * pays et de villes sont demandés dans la langue de la page.
+ */
+export const urlInfos = () => `https://ipwho.is/?lang=${langue()}`;
 
 /**
  * @typedef {object} Adresse
@@ -59,7 +63,11 @@ export function lireAdresse(texte) {
 export function adresseDepuisReponse(donnees) {
   const ip = donnees && typeof donnees === 'object' && 'ip' in donnees ? donnees.ip : undefined;
   const adresse = lireAdresse(ip);
-  if (!adresse) throw new ErreurReseau('reponse', 'Le service a renvoyé une adresse invalide.');
+  if (!adresse)
+    throw new ErreurReseau(
+      'reponse',
+      tr('Le service a renvoyé une adresse invalide.', 'The service returned an invalid address.'),
+    );
   return adresse;
 }
 
@@ -132,7 +140,12 @@ export function lireInfos(donnees) {
   const d = objet(donnees);
   if (d.success !== true) {
     const detail = texte(d.message);
-    throw new ErreurReseau('reponse', detail ? `Le service a refusé la requête (${detail}).` : 'Réponse inattendue.');
+    throw new ErreurReseau(
+      'reponse',
+      detail
+        ? tr(`Le service a refusé la requête (${detail}).`, `The service refused the request (${detail}).`)
+        : tr('Réponse inattendue.', 'Unexpected response.'),
+    );
   }
   const connexion = objet(d.connection);
   const fuseau = objet(d.timezone);
@@ -166,7 +179,7 @@ export function lireInfos(donnees) {
  * @returns {Promise<InfosConnexion>}
  */
 export async function recupererInfos(options = {}) {
-  return lireInfos(await recupererJSON(URL_INFOS, options));
+  return lireInfos(await recupererJSON(urlInfos(), options));
 }
 
 /* ---------- Mise en forme ---------------------------------------------------------------- */
@@ -177,10 +190,10 @@ export async function recupererInfos(options = {}) {
  * @param {string | null} ipv6
  */
 export function typeConnexion(ipv4, ipv6) {
-  if (ipv4 && ipv6) return 'IPv4 et IPv6 (double pile)';
-  if (ipv4) return 'IPv4 uniquement';
-  if (ipv6) return 'IPv6 uniquement';
-  return 'Non déterminé';
+  if (ipv4 && ipv6) return tr('IPv4 et IPv6 (double pile)', 'IPv4 and IPv6 (dual stack)');
+  if (ipv4) return tr('IPv4 uniquement', 'IPv4 only');
+  if (ipv6) return tr('IPv6 uniquement', 'IPv6 only');
+  return tr('Non déterminé', 'Unknown');
 }
 
 /** @param {number | null} asn */
@@ -221,24 +234,38 @@ export function formaterFuseau({ fuseau, decalageUTC }) {
 }
 
 /**
- * Message en français expliquant un échec, selon le service concerné.
+ * Message expliquant un échec, selon le service concerné, dans la langue de la page.
  * @param {unknown} erreur
  * @param {{ service: 'adresse' | 'infos', enLigne?: boolean }} contexte
  */
 export function messageErreur(erreur, { service, enLigne = true }) {
   if (!enLigne || (erreur instanceof ErreurReseau && erreur.code === 'hors-ligne')) {
-    return 'Vous semblez hors ligne : reconnectez-vous à Internet, puis cliquez sur « Actualiser ».';
+    return tr(
+      'Vous semblez hors ligne : reconnectez-vous à Internet, puis cliquez sur « Actualiser ».',
+      'You seem to be offline: reconnect to the Internet, then click “Refresh”.',
+    );
   }
   const quoi =
-    service === 'adresse' ? 'Le service de détection d’adresse (ipify)' : 'Le service d’informations (ipwho.is)';
+    service === 'adresse'
+      ? tr('Le service de détection d’adresse (ipify)', 'The address detection service (ipify)')
+      : tr('Le service d’informations (ipwho.is)', 'The information service (ipwho.is)');
   const code = erreur instanceof ErreurReseau ? erreur.code : 'reseau';
   switch (code) {
     case 'delai':
-      return `${quoi} n’a pas répondu en ${DELAI_REQUETE / 1000} secondes. Réessayez dans un instant.`;
+      return tr(
+        `${quoi} n’a pas répondu en ${DELAI_REQUETE / 1000} secondes. Réessayez dans un instant.`,
+        `${quoi} did not answer within ${DELAI_REQUETE / 1000} seconds. Try again in a moment.`,
+      );
     case 'http':
     case 'reponse':
-      return `${quoi} a renvoyé une réponse inutilisable. Réessayez plus tard.`;
+      return tr(
+        `${quoi} a renvoyé une réponse inutilisable. Réessayez plus tard.`,
+        `${quoi} returned an unusable response. Try again later.`,
+      );
     default:
-      return `${quoi} est injoignable : un bloqueur de publicités, un pare-feu ou un proxy l’empêche peut-être.`;
+      return tr(
+        `${quoi} est injoignable : un bloqueur de publicités, un pare-feu ou un proxy l’empêche peut-être.`,
+        `${quoi} cannot be reached: an ad blocker, a firewall or a proxy may be blocking it.`,
+      );
   }
 }

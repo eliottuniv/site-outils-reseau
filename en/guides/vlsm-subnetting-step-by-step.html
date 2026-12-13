@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="VLSM subnetting step by step with a worked exercise: split a /22 network for 4 departments, choose subnet masks, calculate host ranges and avoid traps." />
+    <title>VLSM Subnetting Step by Step: Worked Exercise · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/shared/layout.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info page-guide">
+      <p class="surtitre">Lesson and worked exercise</p>
+      <h1>VLSM subnetting step by step</h1>
+      <p class="chapeau">
+        VLSM subnetting comes up in labs, networking courses and certifications such as CCNA. This guide recalls the
+        four rules to know, then works through a typical exercise step by step: splitting a <code>/22</code> network
+        for four departments of different sizes.
+      </p>
+      <p class="maj">Updated on <time datetime="2026-12-13">13 December 2026</time>.</p>
+
+      <section aria-labelledby="titre-regles">
+        <h2 id="titre-regles">1. The four rules of VLSM</h2>
+        <p>
+          VLSM (<em>Variable Length Subnet Mask</em>) gives each subnet a mask sized to its number of hosts, instead of
+          a single mask for all of them. The whole calculation rests on four rules.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>A block size is a power of 2</strong>: 4, 8, 16, 32, 64, 128, 256, 512… addresses.
+          </li>
+          <li>
+            <strong>Two addresses are reserved</strong> in each block: the first one identifies the network, the last
+            one is the broadcast address. For <em>h</em> hosts, you therefore need at least <em>h</em> + 2 addresses.
+          </li>
+          <li>
+            <strong>A block starts on a multiple of its size</strong>: a block of 64 addresses starts at .0, .64, .128
+            or .192, never at .32.
+          </li>
+          <li>
+            <strong>Blocks are placed from largest to smallest</strong>: each block then naturally falls on an aligned
+            boundary, with no gap.
+          </li>
+        </ol>
+        <p>The prefix follows from the block size:</p>
+        <pre class="formule">block size = smallest power of 2 ≥ hosts + 2
+prefix     = 32 − log2(block size)</pre>
+        <p>The table below gives the sizes needed for the exercise.</p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Prefixes from /22 to /30: subnet mask, wildcard mask, addresses and usable hosts</caption>
+            <thead>
+              <tr><th scope="col">Prefix</th><th scope="col">Subnet mask</th><th scope="col">Wildcard mask</th><th scope="col" class="nombre">Addresses</th><th scope="col" class="nombre">Hosts</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row" class="mono">/22</th><td class="mono">255.255.252.0</td><td class="mono">0.0.3.255</td><td class="nombre">1,024</td><td class="nombre">1,022</td></tr>
+              <tr><th scope="row" class="mono">/23</th><td class="mono">255.255.254.0</td><td class="mono">0.0.1.255</td><td class="nombre">512</td><td class="nombre">510</td></tr>
+              <tr><th scope="row" class="mono">/24</th><td class="mono">255.255.255.0</td><td class="mono">0.0.0.255</td><td class="nombre">256</td><td class="nombre">254</td></tr>
+              <tr><th scope="row" class="mono">/25</th><td class="mono">255.255.255.128</td><td class="mono">0.0.0.127</td><td class="nombre">128</td><td class="nombre">126</td></tr>
+              <tr><th scope="row" class="mono">/26</th><td class="mono">255.255.255.192</td><td class="mono">0.0.0.63</td><td class="nombre">64</td><td class="nombre">62</td></tr>
+              <tr><th scope="row" class="mono">/27</th><td class="mono">255.255.255.224</td><td class="mono">0.0.0.31</td><td class="nombre">32</td><td class="nombre">30</td></tr>
+              <tr><th scope="row" class="mono">/28</th><td class="mono">255.255.255.240</td><td class="mono">0.0.0.15</td><td class="nombre">16</td><td class="nombre">14</td></tr>
+              <tr><th scope="row" class="mono">/29</th><td class="mono">255.255.255.248</td><td class="mono">0.0.0.7</td><td class="nombre">8</td><td class="nombre">6</td></tr>
+              <tr><th scope="row" class="mono">/30</th><td class="mono">255.255.255.252</td><td class="mono">0.0.0.3</td><td class="nombre">4</td><td class="nombre">2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The full table, from <code>/8</code> to <code>/32</code>, is in the guide
+          <a href="/en/guides/cidr-notation-explained.html">CIDR notation explained</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-enonce">
+        <h2 id="titre-enonce">2. The exercise</h2>
+        <p>
+          A company has the network <code>172.16.0.0/22</code>. It wants one subnet per department, with the following
+          number of hosts (gateway included):
+        </p>
+        <ul>
+          <li><strong>Production</strong>: 300 hosts;</li>
+          <li><strong>Administration</strong>: 120 hosts;</li>
+          <li><strong>R&amp;D</strong>: 60 hosts;</li>
+          <li><strong>Servers</strong>: 25 hosts.</li>
+        </ul>
+        <p>
+          For each department, give the subnet address, its subnet mask, the usable host range and the broadcast
+          address, then the space left free. Try it before reading the answer.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-corrige">
+        <h2 id="titre-corrige">3. The answer, step by step</h2>
+        <ol class="etapes">
+          <li>
+            <strong>Check that everything fits.</strong> A <code>/22</code> holds 2<sup>32−22</sup> = 1,024 addresses.
+            The blocks needed add up to 512 + 128 + 64 + 32 = 736 addresses (details below): that is less than 1,024,
+            so the split is possible.
+          </li>
+          <li>
+            <strong>Sort the requirements.</strong> From largest to smallest: Production (300), Administration (120),
+            R&amp;D (60), Servers (25). Here the exercise is already in order, which is not always the case.
+          </li>
+          <li>
+            <strong>Production, 300 hosts.</strong> It needs 302 addresses; 256 is not enough, so the block is 512 =
+            2<sup>9</sup> addresses, a <code>/23</code> (32 − 9). It starts at the beginning of the network:
+            <code>172.16.0.0/23</code>, subnet mask <code>255.255.254.0</code>. It spans two values of the third octet
+            (0 and 1): broadcast <code>172.16.1.255</code>, hosts from <code>172.16.0.1</code> to
+            <code>172.16.1.254</code>, that is 510 hosts.
+          </li>
+          <li>
+            <strong>Administration, 120 hosts.</strong> 122 addresses, so a block of 128 (<code>/25</code>). It starts
+            right after the previous one: <code>172.16.2.0/25</code>, subnet mask <code>255.255.255.128</code>, hosts
+            from <code>.2.1</code> to <code>.2.126</code>, broadcast <code>172.16.2.127</code>.
+          </li>
+          <li>
+            <strong>R&amp;D, 60 hosts.</strong> 62 addresses: a block of 64 (<code>/26</code>) is just enough.
+            <code>172.16.2.128/26</code>, subnet mask <code>255.255.255.192</code>, hosts from <code>.2.129</code> to
+            <code>.2.190</code>, broadcast <code>172.16.2.191</code>.
+          </li>
+          <li>
+            <strong>Servers, 25 hosts.</strong> 27 addresses, so a block of 32 (<code>/27</code>):
+            <code>172.16.2.192/27</code>, subnet mask <code>255.255.255.224</code>, hosts from <code>.2.193</code> to
+            <code>.2.222</code>, broadcast <code>172.16.2.223</code>.
+          </li>
+          <li>
+            <strong>Free space.</strong> 736 of the 1,024 addresses are allocated. The remaining 288 form two aligned
+            blocks: <code>172.16.2.224/27</code> and <code>172.16.3.0/24</code>, available for a future department.
+          </li>
+        </ol>
+
+        <h3>Summary</h3>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">VLSM addressing plan of 172.16.0.0/22</caption>
+            <thead>
+              <tr><th scope="col">Department</th><th scope="col" class="nombre">Hosts</th><th scope="col">Subnet</th><th scope="col">Subnet mask</th><th scope="col">Usable host range</th><th scope="col">Broadcast</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Production</th><td class="nombre">300 / 510</td><td class="mono">172.16.0.0/23</td><td class="mono">255.255.254.0</td><td class="mono">172.16.0.1 – 172.16.1.254</td><td class="mono">172.16.1.255</td></tr>
+              <tr><th scope="row">Administration</th><td class="nombre">120 / 126</td><td class="mono">172.16.2.0/25</td><td class="mono">255.255.255.128</td><td class="mono">172.16.2.1 – 172.16.2.126</td><td class="mono">172.16.2.127</td></tr>
+              <tr><th scope="row">R&amp;D</th><td class="nombre">60 / 62</td><td class="mono">172.16.2.128/26</td><td class="mono">255.255.255.192</td><td class="mono">172.16.2.129 – 172.16.2.190</td><td class="mono">172.16.2.191</td></tr>
+              <tr><th scope="row">Servers</th><td class="nombre">25 / 30</td><td class="mono">172.16.2.192/27</td><td class="mono">255.255.255.224</td><td class="mono">172.16.2.193 – 172.16.2.222</td><td class="mono">172.16.2.223</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          Check this answer, or your own exercise, with the
+          <a href="/en/tools/vlsm-calculator.html?reseau=172.16.0.0%2F22&amp;besoins=Production+300%0AAdministration+120%0AR%26D+60%0AServers+25">VLSM calculator pre-filled with this exercise</a>:
+          it shows the same plan, the free space and a CSV or Markdown export for your report.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-pieges">
+        <h2 id="titre-pieges">4. Common traps in exams and labs</h2>
+        <ul>
+          <li>
+            <strong>Forgetting the two reserved addresses.</strong> 126 hosts fit in a <code>/25</code>, 127 hosts do
+            not: you then need a <code>/24</code>. Always count <em>h</em> + 2.
+          </li>
+          <li>
+            <strong>Checking capacity with hosts instead of blocks.</strong> 300 + 120 + 60 + 25 = 505 hosts tells you
+            nothing: it is the blocks (736 addresses) that must be compared with the size of the network.
+          </li>
+          <li>
+            <strong>Not sorting the requirements.</strong> If the Servers are placed first at <code>172.16.0.0/27</code>,
+            R&amp;D has to jump to <code>.0.64</code> to stay aligned, and Production can only start at
+            <code>172.16.2.0</code>. The plan still fits here, but the free space is fragmented (a gap at
+            <code>172.16.0.32/27</code>); with a tighter exercise, the last block no longer finds room.
+          </li>
+          <li>
+            <strong>Thinking <code>172.16.0.255</code> is a broadcast address.</strong> In the Production
+            <code>/23</code>, <code>172.16.0.255</code> and <code>172.16.1.0</code> are ordinary hosts: only the first
+            (<code>172.16.0.0</code>) and the last (<code>172.16.1.255</code>) addresses of the block are reserved.
+          </li>
+          <li>
+            <strong>Getting the mask octet wrong.</strong> Above 254 hosts, the mask changes in the third octet:
+            <code>/23</code> gives <code>255.255.254.0</code>, not <code>255.255.255.254</code>.
+          </li>
+          <li>
+            <strong>Forgetting the gateway and growth.</strong> The router interface, printers and Wi-Fi access points
+            use addresses too. In a company, plan for future needs: enlarging a subnet often means renumbering
+            everything.
+          </li>
+          <li>
+            <strong>Wasting a block on a link.</strong> Between two routers, a <code>/30</code> (2 hosts) is enough, or
+            even a <code>/31</code> if the equipment supports it (RFC 3021).
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titre-entrainement">
+        <h2 id="titre-entrainement">5. Practice</h2>
+        <p>
+          Redo the exercise with <code>10.0.0.0/23</code> and requirements of 200, 100 and 50 hosts, plus two links of
+          2 hosts, then compare your plan with the <a href="/en/tools/vlsm-calculator.html">VLSM calculator</a>. To check
+          a single subnet (subnet mask, host range, broadcast), use the
+          <a href="/en/tools/subnet-calculator.html">subnet calculator</a>. Finally,
+          <a href="/en/tools/route-summarization.html">route summarization</a> gives the single route that sums up your
+          subnets for the rest of the network: for the worked exercise, <code>172.16.0.0/22</code>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-faq">
+        <h2 id="titre-faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>What is the difference between VLSM and FLSM?</summary>
+            <div class="faq-reponse">
+              <p>
+                With FLSM (<em>Fixed Length Subnet Mask</em>), every subnet has the same mask, the one of the largest
+                requirement. With VLSM, each subnet gets the mask that is just big enough: a link between two routers
+                takes a /30 instead of a block of several hundred addresses.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>How do I find the subnet mask for a given number of hosts?</summary>
+            <div class="faq-reponse">
+              <p>
+                Add 2 to the number of hosts, take the next power of 2 that is greater than or equal to it, then
+                subtract its exponent from 32. For 60 hosts: 62 addresses, block of 64 = 2^6, prefix 32 − 6 = /26, that
+                is the subnet mask 255.255.255.192.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What if the requirements do not fit in the network?</summary>
+            <div class="faq-reponse">
+              <p>
+                If the sum of the blocks exceeds the size of the network, you need a larger network (a shorter prefix),
+                a smaller requirement, or /31 point-to-point links. The VLSM calculator reports it, showing the number
+                of addresses needed and the number the network offers.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

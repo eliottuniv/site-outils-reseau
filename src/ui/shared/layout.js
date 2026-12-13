@@ -1,10 +1,12 @@
 /**
- * Comportement commun à toutes les pages : menu mobile, bascule de thème, zone d'annonces pour les
- * lecteurs d'écran, service worker. L'en-tête, la navigation et le pied de page sont écrits dans le HTML
- * au build (scripts/gabarit.js) : ce module ne fait qu'y brancher les boutons.
+ * Comportement commun à toutes les pages : menu mobile, bascule de thème, choix de langue mémorisé, zone
+ * d'annonces pour les lecteurs d'écran, service worker. L'en-tête, la navigation, le sélecteur de langue et
+ * le pied de page sont écrits dans le HTML au build (scripts/gabarit.js) : ce module ne fait qu'y brancher
+ * les boutons.
  */
 
 import '../../styles/main.css';
+import { tr } from '../../lib/i18n.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -54,6 +56,23 @@ function brancherEntete() {
   if (menu instanceof HTMLButtonElement) brancherMenu(entete, menu, deroulants);
   if (theme instanceof HTMLButtonElement) brancherTheme(theme);
   entete.append(zoneAnnonce);
+}
+
+/**
+ * Liens du sélecteur de langue (en-tête et pied de page) : le choix est mémorisé au clic. Il n'entraîne
+ * aucune redirection automatique : chaque page reste servie dans sa langue, aux visiteurs comme aux moteurs
+ * de recherche, et le lien mène à la même page dans l'autre langue.
+ */
+function brancherLangues() {
+  for (const lien of document.querySelectorAll('a[data-langue]')) {
+    lien.addEventListener('click', () => {
+      try {
+        localStorage.setItem('langue', /** @type {HTMLElement} */ (lien).dataset.langue ?? '');
+      } catch {
+        // Stockage indisponible (navigation privée stricte) : le lien fonctionne, le choix n'est pas retenu.
+      }
+    });
+  }
 }
 
 /**
@@ -118,9 +137,11 @@ function brancherTheme(bouton) {
       : window.matchMedia('(prefers-color-scheme: dark)').matches;
   const actualiser = () => {
     // Le bouton est un interrupteur « thème sombre » : aria-pressed indique s'il est actif.
-    bouton.setAttribute('aria-label', 'Thème sombre');
+    bouton.setAttribute('aria-label', tr('Thème sombre', 'Dark theme'));
     bouton.setAttribute('aria-pressed', String(estSombre()));
-    bouton.title = estSombre() ? 'Passer au thème clair' : 'Passer au thème sombre';
+    bouton.title = estSombre()
+      ? tr('Passer au thème clair', 'Switch to light theme')
+      : tr('Passer au thème sombre', 'Switch to dark theme');
   };
   const appliquer = (/** @type {string} */ theme) => {
     racine.dataset.theme = theme;
@@ -180,4 +201,5 @@ function enregistrerServiceWorker() {
 }
 
 brancherEntete();
+brancherLangues();
 enregistrerServiceWorker();

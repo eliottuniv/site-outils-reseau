@@ -11,8 +11,10 @@
  *   répétitions, années…), et l'on retient le minimum avec la force brute.
  */
 
+import { langue, nombre, tr } from './i18n.js';
 import { ErreurSaisie } from './ipv4.js';
 import { MOTS_ACCENTUES } from './mots-accentues.js';
+import { MOTS_ANGLAIS } from './mots-anglais.js';
 import { MOTS } from './mots-francais.js';
 
 // --- Paramètres ---------------------------------------------------------------------------------
@@ -106,7 +108,8 @@ export function jeuxDeCaracteres(options) {
     .map((famille) =>
       options.exclureAmbigus ? [...FAMILLES[famille]].filter((c) => !AMBIGUS.includes(c)).join('') : FAMILLES[famille],
     );
-  if (jeux.length === 0) throw new ErreurSaisie('Cochez au moins une famille de caractères.');
+  if (jeux.length === 0)
+    throw new ErreurSaisie(tr('Cochez au moins une famille de caractères.', 'Tick at least one character set.'));
   return jeux;
 }
 
@@ -116,7 +119,12 @@ export function jeuxDeCaracteres(options) {
  */
 function verifierLongueur(longueur) {
   if (!Number.isInteger(longueur) || longueur < LONGUEUR_MIN || longueur > LONGUEUR_MAX) {
-    throw new ErreurSaisie(`La longueur doit être un nombre entier de ${LONGUEUR_MIN} à ${LONGUEUR_MAX} caractères.`);
+    throw new ErreurSaisie(
+      tr(
+        `La longueur doit être un nombre entier de ${LONGUEUR_MIN} à ${LONGUEUR_MAX} caractères.`,
+        `The length must be a whole number from ${LONGUEUR_MIN} to ${LONGUEUR_MAX} characters.`,
+      ),
+    );
   }
 }
 
@@ -202,9 +210,20 @@ export function entropieMotDePasse(longueur, options) {
  */
 function verifierNbMots(nbMots) {
   if (!Number.isInteger(nbMots) || nbMots < NB_MOTS_MIN || nbMots > NB_MOTS_MAX) {
-    throw new ErreurSaisie(`Le nombre de mots doit être un entier de ${NB_MOTS_MIN} à ${NB_MOTS_MAX}.`);
+    throw new ErreurSaisie(
+      tr(
+        `Le nombre de mots doit être un entier de ${NB_MOTS_MIN} à ${NB_MOTS_MAX}.`,
+        `The number of words must be a whole number from ${NB_MOTS_MIN} to ${NB_MOTS_MAX}.`,
+      ),
+    );
   }
 }
+
+/**
+ * Liste de génération des phrases secrètes : mots français sur les pages françaises, mots anglais sur les
+ * pages anglaises.
+ */
+export const motsPhrase = () => (langue() === 'en' ? MOTS_ANGLAIS : MOTS);
 
 /**
  * Une liste d'un seul mot (ou vide) ne produit aucun hasard : entropie nulle, ou tirage impossible.
@@ -222,7 +241,7 @@ function verifierListe(mots) {
  * @param {Source} [source]
  * @param {readonly string[]} [mots]
  */
-export function genererPhrase(nbMots, source = sourceCrypto, mots = MOTS) {
+export function genererPhrase(nbMots, source = sourceCrypto, mots = motsPhrase()) {
   verifierListe(mots);
   verifierNbMots(nbMots);
   return Array.from({ length: nbMots }, () => mots[entierAleatoire(mots.length, source)]).join(SEPARATEUR);
@@ -233,7 +252,7 @@ export function genererPhrase(nbMots, source = sourceCrypto, mots = MOTS) {
  * @param {number} nbMots
  * @param {readonly string[]} [mots]
  */
-export function entropiePhrase(nbMots, mots = MOTS) {
+export function entropiePhrase(nbMots, mots = motsPhrase()) {
   verifierListe(mots);
   verifierNbMots(nbMots);
   return nbMots * Math.log2(mots.length);
@@ -247,21 +266,21 @@ export function entropiePhrase(nbMots, mots = MOTS) {
  * admet avec des mesures complémentaires (blocage après plusieurs échecs, par exemple).
  */
 export const NIVEAUX = Object.freeze([
-  { nom: 'Faible', min: 0 },
-  { nom: 'Moyen', min: 50 },
-  { nom: 'Fort', min: 80 },
-  { nom: 'Très fort', min: 100 },
+  { nom: 'Faible', en: 'Weak', min: 0 },
+  { nom: 'Moyen', en: 'Fair', min: 50 },
+  { nom: 'Fort', en: 'Strong', min: 80 },
+  { nom: 'Très fort', en: 'Very strong', min: 100 },
 ]);
 
 /**
- * Niveau de force correspondant à une entropie.
+ * Niveau de force correspondant à une entropie, nommé dans la langue de la page.
  * @param {number} bits
  * @returns {{ nom: string, rang: number }} rang de 0 (Faible) à 3 (Très fort)
  */
 export function niveauForce(bits) {
   let rang = 0;
   for (let i = 0; i < NIVEAUX.length; i++) if (bits >= NIVEAUX[i].min) rang = i;
-  return { nom: NIVEAUX[rang].nom, rang };
+  return { nom: tr(NIVEAUX[rang].nom, NIVEAUX[rang].en), rang };
 }
 
 /**
@@ -287,32 +306,44 @@ const JOUR = 24 * HEURE;
 const AN = 365.25 * JOUR;
 const MOIS = AN / 12;
 
-/** @param {number} n @param {string} singulier @param {string} [pluriel] */
-const accorder = (n, singulier, pluriel = `${singulier}s`) =>
-  `${n.toLocaleString('fr-FR')} ${n > 1 ? pluriel : singulier}`;
+/**
+ * Nombre entier suivi de son unité accordée, dans la langue de la page.
+ * @param {number} n
+ * @param {[string, string]} fr singulier et pluriel français
+ * @param {[string, string]} en singulier et pluriel anglais
+ */
+const accorder = (n, fr, en) => `${nombre(n)} ${(langue() === 'en' ? en : fr)[n > 1 ? 1 : 0]}`;
 
 /**
- * Durée lisible en français : « moins d'une seconde », « 3 minutes », « 12 ans »,
- * « 4,2 millions d'années ». Au-delà de mille milliards d'années, la durée n'a plus de sens concret.
+ * Durée lisible : « moins d'une seconde », « 3 minutes », « 12 ans », « 4,2 millions d'années » (ou, en
+ * anglais, « less than a second », « 12 years », « 4.2 million years »). Au-delà de mille milliards d'années,
+ * la durée n'a plus de sens concret.
  * @param {number} secondes
  */
 export function formaterDuree(secondes) {
-  if (!(secondes >= 1)) return 'moins d’une seconde';
-  if (secondes < MINUTE) return accorder(Math.floor(secondes), 'seconde');
-  if (secondes < HEURE) return accorder(Math.floor(secondes / MINUTE), 'minute');
-  if (secondes < JOUR) return accorder(Math.floor(secondes / HEURE), 'heure');
-  if (secondes < MOIS) return accorder(Math.floor(secondes / JOUR), 'jour');
-  if (secondes < AN) return `${Math.floor(secondes / MOIS)} mois`;
+  if (!(secondes >= 1)) return tr('moins d’une seconde', 'less than a second');
+  if (secondes < MINUTE) return accorder(Math.floor(secondes), ['seconde', 'secondes'], ['second', 'seconds']);
+  if (secondes < HEURE) return accorder(Math.floor(secondes / MINUTE), ['minute', 'minutes'], ['minute', 'minutes']);
+  if (secondes < JOUR) return accorder(Math.floor(secondes / HEURE), ['heure', 'heures'], ['hour', 'hours']);
+  if (secondes < MOIS) return accorder(Math.floor(secondes / JOUR), ['jour', 'jours'], ['day', 'days']);
+  if (secondes < AN) return accorder(Math.floor(secondes / MOIS), ['mois', 'mois'], ['month', 'months']);
   const ans = secondes / AN;
-  if (ans < 1e6) return accorder(Math.floor(ans), 'an');
+  if (ans < 1e6) return accorder(Math.floor(ans), ['an', 'ans'], ['year', 'years']);
   // Deux chiffres significatifs : « 4,2 millions », « 37 millions », « 120 millions ». L'unité est choisie
   // après l'arrondi : 999,6 millions s'arrondit à 1 000 et s'écrit donc « 1 milliard », pas « 1 000 millions ».
   const millions = Number((ans / 1e6).toPrecision(2));
-  if (millions < 1000) return `${millions.toLocaleString('fr-FR')} ${millions >= 2 ? 'millions' : 'million'} d’années`;
+  if (millions < 1000)
+    return tr(
+      `${nombre(millions)} ${millions >= 2 ? 'millions' : 'million'} d’années`,
+      `${nombre(millions)} million years`,
+    );
   // Au moins 1 : de 995 à 999 millions, ans / 1e9 vaut 0,995… et s'arrondirait à « 0,99 milliard ».
   const milliards = Math.max(1, Number((ans / 1e9).toPrecision(2)));
-  if (milliards >= 1000) return 'plus de mille milliards d’années';
-  return `${milliards.toLocaleString('fr-FR')} ${milliards >= 2 ? 'milliards' : 'milliard'} d’années`;
+  if (milliards >= 1000) return tr('plus de mille milliards d’années', 'more than a trillion years');
+  return tr(
+    `${nombre(milliards)} ${milliards >= 2 ? 'milliards' : 'milliard'} d’années`,
+    `${nombre(milliards)} billion years`,
+  );
 }
 
 // --- Analyse d'un mot de passe saisi -----------------------------------------------------------
@@ -397,11 +428,7 @@ const LEET = /** @type {Record<string, string>} */ ({
 
 /** Coût (en bits) d'un mot de passe courant : log2 de la taille de la liste. */
 const COUT_COURANT = Math.log2(COURANTS.length);
-/**
- * Coût d'un mot du dictionnaire français : log2 de la taille du dictionnaire de détection (liste de
- * génération et mots accentués).
- */
-const COUT_MOT = Math.log2(MOTS.length + MOTS_ACCENTUES.length);
+
 /** Coût d'une rangée de clavier : choix de la rangée, du sens et du point de départ. */
 const COUT_RANGEE = Math.log2(RANGEES.length * 2 * 10);
 /** Coût d'une année de 1900 à 2099. */
@@ -431,18 +458,39 @@ export function sansAccent(texte) {
  */
 
 const ENSEMBLE_COURANTS = new Set(COURANTS);
+
 /**
- * Forme sans accent → entrée. Un mot présent dans plusieurs listes prend le coût, plus faible, d'un mot
- * de passe courant.
- * @type {Map<string, Entree>}
+ * Dictionnaire de détection d'une langue : forme sans accent → entrée. Les mots coûtent log2 de la taille du
+ * dictionnaire (en français : liste de génération et mots accentués ; en anglais : la liste anglaise). Un mot
+ * présent dans plusieurs listes prend le coût, plus faible, d'un mot de passe courant.
+ * @param {readonly string[]} liste
  */
-const DICTIONNAIRE = new Map([
-  ...[...MOTS, ...MOTS_ACCENTUES]
-    .filter((m) => sansAccent(m).length >= MOT_MIN)
-    .map((m) => /** @type {[string, Entree]} */ ([sansAccent(m), { cout: COUT_MOT, forme: m }])),
-  ...COURANTS.map((m) => /** @type {[string, Entree]} */ ([m, { cout: COUT_COURANT, forme: m }])),
-]);
-const MOT_MAX = Math.max(...[...DICTIONNAIRE.keys()].map((m) => m.length));
+function construireDictionnaire(liste) {
+  const coutMot = Math.log2(liste.length);
+  /** @type {Map<string, Entree>} */
+  const dictionnaire = new Map([
+    ...liste
+      .filter((m) => sansAccent(m).length >= MOT_MIN)
+      .map((m) => /** @type {[string, Entree]} */ ([sansAccent(m), { cout: coutMot, forme: m }])),
+    ...COURANTS.map((m) => /** @type {[string, Entree]} */ ([m, { cout: COUT_COURANT, forme: m }])),
+  ]);
+  return { dictionnaire, motMax: Math.max(...[...dictionnaire.keys()].map((m) => m.length)) };
+}
+
+/** Dictionnaires construits à la première analyse, un par langue. */
+const DICTIONNAIRES = {
+  /** @type {ReturnType<typeof construireDictionnaire> | undefined} */
+  fr: undefined,
+  /** @type {ReturnType<typeof construireDictionnaire> | undefined} */
+  en: undefined,
+};
+
+/** Dictionnaire de détection de la langue de la page. */
+function dictionnaireCourant() {
+  const l = langue();
+  DICTIONNAIRES[l] ??= construireDictionnaire(l === 'en' ? MOTS_ANGLAIS : [...MOTS, ...MOTS_ACCENTUES]);
+  return DICTIONNAIRES[l];
+}
 
 /** Familles reconnues dans un mot de passe saisi, avec la taille de chacune. */
 const TAILLES = Object.freeze({
@@ -525,6 +573,7 @@ export function analyserMotDePasse(texte) {
   // Seconde lecture, où chaque 1 est un l : « 1ion » se lit « lion », « so1ei1 » se lit « soleil ».
   // Un même mot mélangeant les deux lectures (« 1i1as ») n'est pas reconnu.
   const normaliseL = car.includes('1') ? normalise.map((c, i) => (car[i] === '1' ? 'l' : c)) : null;
+  const { dictionnaire, motMax } = dictionnaireCourant();
 
   // --- Mots du dictionnaire, repérés avant le découpage ---
   /** @type {{ debut: number, fin: number, cout: number, type: TypeMotif }[]} */
@@ -533,14 +582,14 @@ export function analyserMotDePasse(texte) {
   const finDeMot = new Array(n + 1).fill(false);
   for (let i = 0; i < n; i++) {
     // Un morceau de 3 caractères peut suffire : « œuf » se lit « oeuf ».
-    for (let fin = i + MOT_MIN - 1; fin <= Math.min(n, i + MOT_MAX); fin++) {
+    for (let fin = i + MOT_MIN - 1; fin <= Math.min(n, i + motMax); fin++) {
       const brut = minuscule.slice(i, fin).join('');
       // Première lecture reconnue : texte saisi, puis 1 lu comme i, puis 1 lu comme l.
       const cle = [brut, normalise.slice(i, fin).join(''), normaliseL?.slice(i, fin).join('')].find(
-        (lecture) => lecture !== undefined && DICTIONNAIRE.has(lecture),
+        (lecture) => lecture !== undefined && dictionnaire.has(lecture),
       );
       if (cle === undefined) continue;
-      const entree = /** @type {Entree} */ (DICTIONNAIRE.get(cle));
+      const entree = /** @type {Entree} */ (dictionnaire.get(cle));
       // Orthographe correcte (« château ») ou sans ses accents (« chateau ») : aucune variante. Un bit pour
       // les majuscules, un pour les autres altérations (« leet », accent mal placé) : l'attaquant les essaie.
       const exact = brut === cle || brut === entree.forme;

@@ -2,6 +2,7 @@
  * Affichage des résultats et des erreurs de saisie, communs aux outils.
  */
 
+import { tr } from '../../lib/i18n.js';
 import { ErreurSaisie } from '../../lib/ipv4.js';
 import { icone } from './icones.js';
 import { annoncer, creer } from './layout.js';
@@ -43,9 +44,9 @@ export function boutonCopier(valeur, libelle, texte) {
   const bouton = creer('button', {
     type: 'button',
     class: texte ? 'copier' : 'copier icone-seule',
-    'data-infobulle': 'Copier',
+    'data-infobulle': tr('Copier', 'Copy'),
   });
-  if (!texte) bouton.setAttribute('aria-label', `Copier : ${libelle}`);
+  if (!texte) bouton.setAttribute('aria-label', tr(`Copier : ${libelle}`, `Copy: ${libelle}`));
   const icones = creer('span', { class: 'copier-icones' });
   icones.append(icone('copier', 'icone icone-copier'), icone('valide', 'icone icone-valide'));
   bouton.append(icones);
@@ -69,19 +70,19 @@ export function boutonCopier(valeur, libelle, texte) {
     try {
       await navigator.clipboard.writeText(typeof valeur === 'function' ? valeur() : valeur);
       bouton.dataset.etat = 'copie';
-      bouton.dataset.infobulle = 'Copié !';
-      annoncer(`${libelle} copié dans le presse-papiers.`);
+      bouton.dataset.infobulle = tr('Copié !', 'Copied!');
+      annoncer(tr(`${libelle} copié dans le presse-papiers.`, `${libelle} copied to the clipboard.`));
     } catch (erreur) {
       // Une ErreurSaisie (ex. lien trop long) porte un message destiné à l'utilisateur.
-      const message = erreur instanceof ErreurSaisie ? erreur.message : 'La copie a échoué.';
+      const message = erreur instanceof ErreurSaisie ? erreur.message : tr('La copie a échoué.', 'Copy failed.');
       bouton.dataset.etat = 'echec';
-      bouton.dataset.infobulle = erreur instanceof ErreurSaisie ? message : 'Échec de la copie';
+      bouton.dataset.infobulle = erreur instanceof ErreurSaisie ? message : tr('Échec de la copie', 'Copy failed');
       annoncer(message);
     }
     minuteur = setTimeout(
       () => {
         delete bouton.dataset.etat;
-        bouton.dataset.infobulle = 'Copier';
+        bouton.dataset.infobulle = tr('Copier', 'Copy');
       },
       bouton.dataset.etat === 'echec' ? 4000 : 1600,
     );

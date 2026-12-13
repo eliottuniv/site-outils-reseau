@@ -1,3 +1,4 @@
+import { compte, nombre, tr } from '../lib/i18n.js';
 import { ErreurSaisie, formatIPv4, parseAdresseEtMasque } from '../lib/ipv4.js';
 import { calculerVLSM, cellules, parseBesoins, versCSV, versMarkdown } from '../lib/vlsm.js';
 import { lignesDepuisVLSM } from '../lib/vlsm-vers-schema.js';
@@ -32,7 +33,8 @@ const formulaire = gestionSaisieMultiple(
 /** Nombre de couleurs de la palette des sous-réseaux (classes seg-0 à seg-7 dans main.css). */
 const NB_COULEURS = 8;
 
-const nombre = (/** @type {number} */ n) => n.toLocaleString('fr-FR');
+/** Nombre de sous-réseaux, accordé. @param {number} n */
+const sousReseaux = (n) => compte(n, ['sous-réseau', 'sous-réseaux'], ['subnet', 'subnets']);
 
 /** @type {ResultatVLSM | null} */
 let dernierResultat = null;
@@ -47,30 +49,39 @@ function calculer() {
 
   const reseau = `${formatIPv4(r.reseau)}/${r.prefixe}`;
   note.textContent = r.normalise
-    ? `${formatIPv4(adresse)} n’est pas l’adresse réseau de son /${prefixe} : le découpage part de ${reseau}.`
+    ? tr(
+        `${formatIPv4(adresse)} n’est pas l’adresse réseau de son /${prefixe} : le découpage part de ${reseau}.`,
+        `${formatIPv4(adresse)} is not the network address of its /${prefixe}: the split starts from ${reseau}.`,
+      )
     : '';
   note.hidden = !r.normalise;
 
-  const taux = (Math.round((r.adressesAllouees / r.adressesTotales) * 1000) / 10).toLocaleString('fr-FR');
-  resume.textContent =
-    `${r.sousReseaux.length} sous-réseau${r.sousReseaux.length > 1 ? 'x' : ''} dans ${reseau} : ` +
-    `${nombre(r.adressesAllouees)} adresses allouées sur ${nombre(r.adressesTotales)} (${taux} %).`;
+  const taux = tr(
+    `${nombre(Math.round((r.adressesAllouees / r.adressesTotales) * 1000) / 10)} %`,
+    `${nombre(Math.round((r.adressesAllouees / r.adressesTotales) * 1000) / 10)}%`,
+  );
+  resume.textContent = tr(
+    `${sousReseaux(r.sousReseaux.length)} dans ${reseau} : ` +
+      `${nombre(r.adressesAllouees)} adresses allouées sur ${nombre(r.adressesTotales)} (${taux}).`,
+    `${sousReseaux(r.sousReseaux.length)} in ${reseau}: ` +
+      `${nombre(r.adressesAllouees)} of ${nombre(r.adressesTotales)} addresses allocated (${taux}).`,
+  );
 
   afficherOccupation(r, taux);
 
   corps.replaceChildren(
     ...r.sousReseaux.map((s, i) => {
       const [nom, ...valeurs] = cellules(s);
-      const tr = creer('tr');
+      const ligne = creer('tr');
       const th = creer('th', { scope: 'row' });
       // Même couleur que le segment de la barre d'occupation.
       th.append(creer('span', { class: `pastille-seg seg-${i % NB_COULEURS}`, 'aria-hidden': 'true' }), nom);
-      tr.append(th);
+      ligne.append(th);
       valeurs.forEach((v, j) => {
         // Colonnes 0 et 1 : nombres d'hôtes, alignés à droite ; les suivantes : adresses.
-        tr.append(creer('td', { class: j < 2 ? 'nombre' : 'mono' }, v || '—'));
+        ligne.append(creer('td', { class: j < 2 ? 'nombre' : 'mono' }, v || '—'));
       });
-      return tr;
+      return ligne;
     }),
   );
 
@@ -78,7 +89,13 @@ function calculer() {
 
   libre.replaceChildren(
     ...(r.espaceLibre.length === 0
-      ? [creer('li', { class: 'vide' }, 'Aucun : le réseau est entièrement utilisé.')]
+      ? [
+          creer(
+            'li',
+            { class: 'vide' },
+            tr('Aucun : le réseau est entièrement utilisé.', 'None: the network is fully used.'),
+          ),
+        ]
       : r.espaceLibre.map((b) => creer('li', {}, `${formatIPv4(b.reseau)}/${b.prefixe}`))),
   );
 }
@@ -88,7 +105,7 @@ function calculer() {
  * hachuré représente l'espace libre. Les segments existants sont réutilisés pour que leur largeur
  * s'anime d'un calcul à l'autre (transition CSS sur --part).
  * @param {ResultatVLSM} r
- * @param {string} taux pourcentage déjà formaté
+ * @param {string} taux pourcentage déjà formaté (« 56,3 % »)
  */
 function afficherOccupation(r, taux) {
   const existants = [...barre.children];
@@ -96,12 +113,15 @@ function afficherOccupation(r, taux) {
     const segment = existants[i] ?? barre.appendChild(creer('span'));
     segment.className = `segment seg-${i % NB_COULEURS}`;
     segment.setAttribute('style', `--part: ${(s.taille / r.adressesTotales) * 100}%`);
-    segment.setAttribute('title', `${s.nom} : ${formatIPv4(s.reseau)}/${s.prefixe}`);
+    segment.setAttribute('title', `${s.nom}${tr(' : ', ': ')}${formatIPv4(s.reseau)}/${s.prefixe}`);
   });
   for (const segment of existants.slice(r.sousReseaux.length)) segment.remove();
   barre.setAttribute(
     'aria-label',
-    `Occupation du réseau : ${taux} % des adresses allouées à ${r.sousReseaux.length} sous-réseau${r.sousReseaux.length > 1 ? 'x' : ''}.`,
+    tr(
+      `Occupation du réseau : ${taux} des adresses allouées à ${sousReseaux(r.sousReseaux.length)}.`,
+      `Network usage: ${taux} of the addresses allocated to ${sousReseaux(r.sousReseaux.length)}.`,
+    ),
   );
 }
 
@@ -113,7 +133,11 @@ function afficherOccupation(r, taux) {
  */
 function afficherLienSchema(r, reseau) {
   try {
-    const parametres = new URLSearchParams({ titre: `Plan VLSM · ${reseau}`, wan: '', reseaux: lignesDepuisVLSM(r) });
+    const parametres = new URLSearchParams({
+      titre: tr(`Plan VLSM · ${reseau}`, `VLSM plan · ${reseau}`),
+      wan: '',
+      reseaux: lignesDepuisVLSM(r),
+    });
     lienSchema.href = `${adresseSchema}?${parametres}`;
     zoneSchema.hidden = false;
   } catch (erreur) {
@@ -128,15 +152,19 @@ function exporter(/** @type {(r: ResultatVLSM) => string} */ format) {
 }
 
 const boutonTelecharger = creer('button', { type: 'button', class: 'bouton-secondaire' });
-boutonTelecharger.append(icone('telecharger'), creer('span', {}, 'Télécharger le CSV'));
+boutonTelecharger.append(icone('telecharger'), creer('span', {}, tr('Télécharger le CSV', 'Download CSV')));
 boutonTelecharger.addEventListener('click', () => {
   if (!dernierResultat) return;
   // BOM UTF-8 : sans lui, Excel ouvre le fichier en Windows-1252 et abîme les accents.
   telecharger(`﻿${versCSV(dernierResultat)}`, 'vlsm.csv', 'text/csv;charset=utf-8');
 });
 element('exports', HTMLDivElement).replaceChildren(
-  boutonCopier(exporter(versCSV), 'Tableau en CSV', 'Copier en CSV'),
-  boutonCopier(exporter(versMarkdown), 'Tableau en Markdown', 'Copier en Markdown'),
+  boutonCopier(exporter(versCSV), tr('Tableau en CSV', 'CSV table'), tr('Copier en CSV', 'Copy as CSV')),
+  boutonCopier(
+    exporter(versMarkdown),
+    tr('Tableau en Markdown', 'Markdown table'),
+    tr('Copier en Markdown', 'Copy as Markdown'),
+  ),
   boutonTelecharger,
 );
 
@@ -153,26 +181,35 @@ ajouterExemples(
   element('formulaire', HTMLFormElement),
   [
     {
-      libelle: 'PME en /24',
+      libelle: tr('PME en /24', 'Small business /24'),
       valeurs: [
         [champReseau, '192.168.10.0/24'],
-        [champBesoins, 'Bureaux 60\nProduction 28\nVoIP 12\nWAN 2'],
+        [champBesoins, tr('Bureaux 60\nProduction 28\nVoIP 12\nWAN 2', 'Offices 60\nProduction 28\nVoIP 12\nWAN 2')],
         [option31, false],
       ],
     },
     {
-      libelle: 'Campus en /16',
+      libelle: tr('Campus en /16', 'Campus /16'),
       valeurs: [
         [champReseau, '10.10.0.0/16'],
-        [champBesoins, 'Étudiants 4000\nWi-Fi 2000\nPersonnel 1000\nServeurs 250\nGestion 50'],
+        [
+          champBesoins,
+          tr(
+            'Étudiants 4000\nWi-Fi 2000\nPersonnel 1000\nServeurs 250\nGestion 50',
+            'Students 4000\nWi-Fi 2000\nStaff 1000\nServers 250\nManagement 50',
+          ),
+        ],
         [option31, false],
       ],
     },
     {
-      libelle: 'Liaisons en /31',
+      libelle: tr('Liaisons en /31', '/31 links'),
       valeurs: [
         [champReseau, '172.16.0.0/27'],
-        [champBesoins, 'LAN 10\nRouteur A-B 2\nRouteur B-C 2\nRouteur C-A 2'],
+        [
+          champBesoins,
+          tr('LAN 10\nRouteur A-B 2\nRouteur B-C 2\nRouteur C-A 2', 'LAN 10\nRouter A-B 2\nRouter B-C 2\nRouter C-A 2'),
+        ],
         [option31, true],
       ],
     },

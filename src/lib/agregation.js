@@ -12,6 +12,7 @@
  */
 
 import { cidr } from './appartenance.js';
+import { nombre, tr } from './i18n.js';
 import { formatIPv4, prefixeVersMasque } from './ipv4.js';
 
 /** @typedef {import('./appartenance.js').Reseau} Reseau */
@@ -221,8 +222,8 @@ export function listeBlocs(blocs, format = 'cidr') {
 }
 
 /**
- * Part d'adresses en trop, arrondie au dixième, en français : « 56,3 % ». Une part non nulle n'est
- * jamais affichée « 0 % » ni une part incomplète « 100 % ».
+ * Part d'adresses en trop, arrondie au dixième, à la manière de la langue : « 56,3 % » ou « 56.3% ». Une part
+ * non nulle n'est jamais affichée « 0 % » ni une part incomplète « 100 % ».
  * @param {number} enTrop
  * @param {number} total
  */
@@ -231,5 +232,5 @@ export function pourcentage(enTrop, total) {
   let arrondi = Math.round(brut * 10) / 10;
   if (enTrop > 0 && arrondi === 0) arrondi = 0.1;
   if (enTrop < total && arrondi === 100) arrondi = 99.9;
-  return `${arrondi.toLocaleString('fr-FR')} %`;
+  return tr(`${nombre(arrondi)} %`, `${nombre(arrondi)}%`);
 }

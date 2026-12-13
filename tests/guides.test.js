@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { contient, parseReseaux } from '../src/lib/appartenance.js';
+import { definirLangue } from '../src/lib/i18n.js';
 import { parseAdresseEtMasque, parseIPv4, typeAdresse } from '../src/lib/ipv4.js';
 import { parseIPv6, parseIPv6AvecPrefixe, typeIPv6 } from '../src/lib/ipv6.js';
 import { compteLignes, correspond, lirePlages, normaliser } from '../src/lib/ports.js';
@@ -68,8 +69,29 @@ describe('filtre du tableau des ports', () => {
   });
 });
 
-describe('guide des ports TCP et UDP', () => {
-  const html = lire('guides/ports-tcp-udp-essentiels.html');
+/** Textes propres à chaque version du guide des ports. */
+const PORTS = {
+  fr: {
+    chemin: 'guides/ports-tcp-udp-essentiels.html',
+    chapeau: (/** @type {number} */ n) => `Voici les ${n} protocoles à connaître`,
+    protocoleIP: /^IP, protocole \d{1,3}$/,
+    couche: /^[1-7] · (Application|Présentation|Session|Transport|Réseau|Liaison)$/,
+    bureau: 'bureau à distance',
+    dnsChiffre: 'DNS chiffré (DoT, DoQ)',
+  },
+  en: {
+    chemin: 'en/guides/common-tcp-udp-ports.html',
+    chapeau: (/** @type {number} */ n) => `Here are the ${n} protocols to know`,
+    protocoleIP: /^IP, protocol \d{1,3}$/,
+    couche: /^[1-7] · (Application|Presentation|Session|Transport|Network|Data link)$/,
+    bureau: 'remote desktop',
+    dnsChiffre: 'Encrypted DNS (DoT, DoQ)',
+  },
+};
+
+describe.each(/** @type {const} */ (['fr', 'en']))('guide des ports TCP et UDP (%s)', (langue) => {
+  const textes = PORTS[langue];
+  const html = lire(textes.chemin);
   const corps = [...html.matchAll(/<tbody data-categorie="([a-z]+)">([\s\S]*?)<\/tbody>/g)];
   const lignes = corps.flatMap(([, categorie, contenu]) =>
     [
@@ -90,7 +112,7 @@ describe('guide des ports TCP et UDP', () => {
 
   it('annonce dans le chapeau le nombre exact de protocoles du tableau', () => {
     expect(lignes.length).toBeGreaterThanOrEqual(60);
-    expect(html).toContain(`Voici les ${lignes.length} protocoles à connaître`);
+    expect(html).toContain(textes.chapeau(lignes.length));
   });
   it('couvre les protocoles demandés aux examens', () => {
     const protocoles = lignes.map((l) => l.protocole);
@@ -122,12 +144,12 @@ describe('guide des ports TCP et UDP', () => {
         expect(transports, l.protocole).toEqual(['ip']);
         expect(l.ports, l.protocole).toBe('');
         expect(l.port).toBe('—');
-        expect(l.transportTexte, l.protocole).toMatch(/^IP, protocole \d{1,3}$/);
+        expect(l.transportTexte, l.protocole).toMatch(textes.protocoleIP);
       } else {
         expect(l.transportTexte, l.protocole).toBe(transports.map((t) => t.toUpperCase()).join(', '));
         expect(l.port.replace(/–/g, '-'), l.protocole).toBe(l.ports);
       }
-      expect(l.couche, l.protocole).toMatch(/^[1-7] · (Application|Présentation|Session|Transport|Réseau|Liaison)$/);
+      expect(l.couche, l.protocole).toMatch(textes.couche);
       expect(l.usage.length, l.protocole).toBeGreaterThan(15);
     }
   });
@@ -158,9 +180,9 @@ describe('guide des ports TCP et UDP', () => {
     expect(trouver('443')).toContain('HTTPS');
     expect(trouver('15000')).toEqual(['RTP']);
     expect(trouver('8883')).toEqual(['MQTT']);
-    expect(trouver('bureau à distance')).toEqual(['RDP']);
+    expect(trouver(textes.bureau)).toEqual(['RDP']);
     expect(trouver('ipsec', 'ip')).toEqual(['ESP (IPsec)', 'AH (IPsec)', 'GRE']);
-    expect(trouver('dns', 'tcp')).toEqual(['DNS', 'DNS chiffré (DoT, DoQ)']);
+    expect(trouver('dns', 'tcp')).toEqual(['DNS', textes.dnsChiffre]);
     expect(trouver('zzz')).toEqual([]);
   });
   it('reste lisible sans JavaScript : le formulaire de filtre n’apparaît qu’avec le script', () => {
@@ -170,8 +192,26 @@ describe('guide des ports TCP et UDP', () => {
   });
 });
 
-describe('guide des adresses privées et réservées', () => {
-  const html = lire('guides/adresses-ip-privees-et-reservees.html');
+/** Chemins propres à chaque version du guide des adresses. */
+const PLAGES = {
+  fr: {
+    chemin: 'guides/adresses-ip-privees-et-reservees.html',
+    appartenance: '/outils/appartenance.html',
+    ipv6: '/outils/ipv6.html',
+  },
+  en: {
+    chemin: 'en/guides/private-and-reserved-ip-addresses.html',
+    appartenance: '/en/tools/ip-in-subnet-overlap.html',
+    ipv6: '/en/tools/ipv6-calculator.html',
+  },
+};
+
+describe.each(/** @type {const} */ (['fr', 'en']))('guide des adresses privées et réservées (%s)', (langue) => {
+  const chemins = PLAGES[langue];
+  // Les types écrits dans le tableau sont ceux que calcule le site dans la langue de la page.
+  beforeAll(() => definirLangue(langue));
+  afterAll(() => definirLangue('fr'));
+  const html = lire(chemins.chemin);
   /** @param {string} id */
   const lignes = (id) =>
     [
@@ -192,7 +232,7 @@ describe('guide des adresses privées et réservées', () => {
       const { adresse, prefixe } = parseAdresseEtMasque(plage);
       expect(cases[0]).toBe(plage);
       expect(typeAdresse(adresse), plage).toBe(cases[1]);
-      expect(lien.pathname).toBe('/outils/appartenance.html');
+      expect(lien.pathname).toBe(chemins.appartenance);
       expect(lien.searchParams.get('reseaux')).toBe(plage);
       const exemple = parseIPv4(lien.searchParams.get('ip') ?? '');
       const bloc = { debut: adresse, fin: adresse + 2 ** (32 - prefixe) - 1 };
@@ -205,7 +245,7 @@ describe('guide des adresses privées et réservées', () => {
     for (const { plage, cases, lien } of ipv6) {
       const { adresse, prefixe } = parseIPv6AvecPrefixe(plage);
       expect(typeIPv6(adresse), plage).toBe(cases[1]);
-      expect(lien.pathname).toBe('/outils/ipv6.html');
+      expect(lien.pathname).toBe(chemins.ipv6);
       const exemple = parseIPv6(lien.searchParams.get('ip') ?? '');
       const decalage = BigInt(128 - prefixe);
       expect(exemple >> decalage, plage).toBe(adresse >> decalage);
@@ -230,8 +270,9 @@ describe('guide des adresses privées et réservées', () => {
     }
   });
   it('envoie le test IPv4 à l’outil d’appartenance avec toutes les plages du tableau', () => {
-    const formulaire =
-      /<form class="test-adresse" action="\/outils\/appartenance\.html" method="get"[\s\S]*?<\/form>/.exec(html)?.[0];
+    const formulaire = new RegExp(
+      `<form class="test-adresse" action="${chemins.appartenance}" method="get"[\\s\\S]*?</form>`,
+    ).exec(html)?.[0];
     expect(formulaire).toBeDefined();
     const valeur = /name="reseaux" value="([^"]+)"/.exec(formulaire ?? '')?.[1] ?? '';
     const reseaux = parseReseaux(valeur.replace(/&#10;/g, '\n'));
@@ -243,6 +284,8 @@ describe('guide des adresses privées et réservées', () => {
     ).toEqual(ipv4.map((l) => l.plage));
     expect(reseaux.every((r) => r.nom !== '')).toBe(true);
     expect(formulaire).toMatch(/<input id="test-ipv4" name="ip" type="text"/);
-    expect(html).toMatch(/<form class="test-adresse" action="\/outils\/ipv6\.html" method="get"[\s\S]*?name="ip"/);
+    expect(html).toMatch(
+      new RegExp(`<form class="test-adresse" action="${chemins.ipv6}" method="get"[\\s\\S]*?name="ip"`),
+    );
   });
 });

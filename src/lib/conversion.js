@@ -2,15 +2,27 @@
  * Conversions de bases et de masques. Logique pure, sans accès au DOM.
  */
 
+import { tr } from './i18n.js';
 import { ErreurSaisie, enBinairePointe, formatIPv4, parseIPv4, parseMasque, prefixeVersMasque } from './ipv4.js';
 
 /** @typedef {'dec' | 'bin' | 'hex'} Base */
 
 const BASES = {
-  dec: { nom: 'décimal', motif: /^\d+$/, prefixe: '', chiffres: '0 à 9' },
-  bin: { nom: 'binaire', motif: /^(0b)?[01]+$/i, prefixe: '0b', chiffres: '0 et 1' },
-  hex: { nom: 'hexadécimal', motif: /^(0x)?[0-9a-f]+$/i, prefixe: '0x', chiffres: '0 à 9 et A à F' },
+  dec: { motif: /^\d+$/, prefixe: '' },
+  bin: { motif: /^(0b)?[01]+$/i, prefixe: '0b' },
+  hex: { motif: /^(0x)?[0-9a-f]+$/i, prefixe: '0x' },
 };
+
+/**
+ * Nom d'une base et chiffres qu'elle autorise, dans la langue de la page.
+ * @param {Base} base
+ */
+const textesBase = (base) =>
+  ({
+    dec: { nom: tr('décimal', 'decimal'), chiffres: tr('0 à 9', '0 to 9') },
+    bin: { nom: tr('binaire', 'binary'), chiffres: tr('0 et 1', '0 and 1') },
+    hex: { nom: tr('hexadécimal', 'hexadecimal'), chiffres: tr('0 à 9 et A à F', '0 to 9 and A to F') },
+  })[base];
 
 /**
  * Lit un entier positif dans la base indiquée. Les espaces et `_` servent de séparateurs
@@ -21,13 +33,19 @@ const BASES = {
  * @returns {bigint}
  */
 export function parseNombre(texte, base) {
-  const { nom, motif, prefixe, chiffres } = BASES[base];
+  const { motif, prefixe } = BASES[base];
+  const { nom, chiffres } = textesBase(base);
   const propre = texte.replace(/[\s_]/g, '');
   if (propre === '') {
-    throw new ErreurSaisie(`Saisissez un nombre en ${nom}.`);
+    throw new ErreurSaisie(tr(`Saisissez un nombre en ${nom}.`, `Enter a ${nom} number.`));
   }
   if (!motif.test(propre)) {
-    throw new ErreurSaisie(`« ${texte.trim()} » n'est pas un nombre ${nom} (chiffres autorisés : ${chiffres}).`);
+    throw new ErreurSaisie(
+      tr(
+        `« ${texte.trim()} » n'est pas un nombre ${nom} (chiffres autorisés : ${chiffres}).`,
+        `“${texte.trim()}” is not a ${nom} number (allowed digits: ${chiffres}).`,
+      ),
+    );
   }
   const chiffresSeuls = prefixe ? propre.replace(new RegExp(`^${prefixe}`, 'i'), '') : propre;
   return BigInt(`${prefixe}${chiffresSeuls}`);

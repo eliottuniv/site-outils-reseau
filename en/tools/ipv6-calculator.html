@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Compress or expand an IPv6 address (RFC 5952), compute the prefix, range and address type, and derive the EUI-64 interface ID from a MAC address." />
+    <title>IPv6 Calculator: Compression, Prefix, EUI-64 · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/ipv6.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>IPv6 calculator</h1>
+
+      <section aria-labelledby="titre-adresse" class="bloc">
+        <h2 id="titre-adresse">Address and prefix</h2>
+        <form class="saisie" id="formulaire-adresse" novalidate>
+          <label for="adresse">IPv6 address and prefix</label>
+          <p class="aide" id="aide-adresse">
+            For example <code>2001:db8:abcd:12::1/64</code>. Without a prefix, /64 is assumed.
+          </p>
+          <input id="adresse" name="adresse" type="text" value="2001:0DB8:ABCD:0012:0000:0000:0000:0001/64"
+            autocomplete="off" spellcheck="false" autocapitalize="off" aria-describedby="aide-adresse" />
+          <p class="erreur" id="erreur-adresse" aria-live="polite"></p>
+        </form>
+        <div id="resultat-adresse">
+          <p class="note" id="note-adresse" hidden></p>
+          <div class="tableau-defilant">
+            <table class="resultats">
+              <caption class="visuellement-cache">Details of the IPv6 address and its prefix</caption>
+              <tbody id="lignes-adresse"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-eui64" class="bloc">
+        <h2 id="titre-eui64">MAC address → EUI-64</h2>
+        <p class="aide">
+          Modified EUI-64 interface identifier (RFC 4291): <code>ff:fe</code> is inserted in the middle of the MAC
+          address and the universal/local bit is flipped.
+        </p>
+        <form class="saisie" id="formulaire-eui64" novalidate>
+          <label for="mac">MAC address</label>
+          <p class="aide" id="aide-mac">
+            For example <code>00:1a:2b:3c:4d:5e</code>, <code>00-1A-2B-3C-4D-5E</code> or <code>001a.2b3c.4d5e</code>.
+          </p>
+          <input id="mac" name="mac" type="text" value="00:1a:2b:3c:4d:5e" autocomplete="off" spellcheck="false"
+            autocapitalize="off" aria-describedby="aide-mac" />
+
+          <label for="prefixe-eui64" class="espace">Prefix (optional)</label>
+          <p class="aide" id="aide-prefixe-eui64">A prefix of 64 bits at most, for example <code>2001:db8:1:2::/64</code>.</p>
+          <input id="prefixe-eui64" name="prefixe-eui64" type="text" value="2001:db8:1:2::/64" autocomplete="off"
+            spellcheck="false" autocapitalize="off" aria-describedby="aide-prefixe-eui64" />
+          <p class="erreur" id="erreur-eui64" aria-live="polite"></p>
+        </form>
+        <div class="tableau-defilant" id="resultat-eui64">
+          <table class="resultats">
+            <caption class="visuellement-cache">Addresses derived from the MAC address</caption>
+            <tbody id="lignes-eui64"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Understanding IPv6 addressing</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>The principle</h3>
+            <p>
+              An IPv6 address has 128 bits, written as 8 groups of 4 hexadecimal digits separated by
+              <code>:</code>. As in IPv4, the prefix <code>/n</code> marks the network part.
+            </p>
+            <p>
+              A local network almost always uses a <code>/64</code>: the first 64 bits identify the subnet, the last
+              64 the interface, which the device can generate by itself (SLAAC).
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>The method</h3>
+            <p>The compressed form (RFC 5952) applies three rules:</p>
+            <pre class="formule">1. drop leading zeros: 0db8 → db8
+2. longest run of zero groups → ::
+3. lowercase digits</pre>
+            <p>
+              The <code>::</code> appears only once and never replaces a single zero group. A prefix
+              <code>/n</code> contains 2^(128 − n) addresses.
+            </p>
+          </article>
+        </div>
+
+        <h3>Worked example: compression and EUI-64</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Starting address.</strong> <code>2001:0DB8:0000:0000:0008:0800:200C:417A</code>.
+          </li>
+          <li>
+            <strong>Leading zeros.</strong> <code>2001:db8:0:0:8:800:200c:417a</code>.
+          </li>
+          <li>
+            <strong>Run of zeros.</strong> Groups 3 and 4 are zero: <code>2001:db8::8:800:200c:417a</code>.
+          </li>
+          <li>
+            <strong>EUI-64.</strong> The MAC address <code>00:1a:2b:3c:4d:5e</code> is split in two,
+            <code>ff:fe</code> is inserted in the middle and the 7th bit is flipped (00 → 02): interface ID
+            <code>021a:2bff:fe3c:4d5e</code>, that is <code>2001:db8:1:2:21a:2bff:fe3c:4d5e</code> in the prefix
+            <code>2001:db8:1:2::/64</code>.
+          </li>
+        </ol>
+
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Can “::” be used twice in an address?</summary>
+            <div class="faq-reponse">
+              <p>
+                No. The <code>::</code> replaces a variable number of zero groups: with two of them, nobody could
+                tell how many groups each one stands for. In <code>2001:0:0:1:0:0:0:1</code>, only the longest run
+                is compressed: <code>2001:0:0:1::1</code>.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Why does every local network get a /64?</summary>
+            <div class="faq-reponse">
+              <p>
+                Stateless address autoconfiguration (SLAAC) and most interface identifiers assume 64 bits for the
+                host part (RFC 4291). A longer prefix breaks SLAAC. Point-to-point links between routers are the
+                exception: a <code>/127</code> is recommended there (RFC 6164).
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is the difference between link-local, ULA and global addresses?</summary>
+            <div class="faq-reponse">
+              <p>
+                A link-local address (<code>fe80::/10</code>) exists on every interface and never crosses a router.
+                A ULA (<code>fc00::/7</code>, in practice <code>fd00::/8</code>) is meant for internal networks, like
+                private IPv4 addresses. A global address (<code>2000::/3</code>) is routable on the Internet.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Endless IPv4 and IPv6 subnetting practice questions with bit-by-bit answers: network, broadcast, mask, binary. Three levels and a challenge to share." />
+    <title>Subnetting Practice with Answers: IPv4 and IPv6 · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/entrainement.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Subnetting practice and challenge</h1>
+      <p class="chapeau">
+        Endless subnetting exercises, corrected after each answer, bit by bit. Pick a level, answer the 10
+        questions, then challenge your classmates on the same series.
+      </p>
+
+      <section class="depart" id="depart" aria-labelledby="titre-depart">
+        <h2 id="titre-depart">Choose your level</h2>
+        <p class="defi-recu" id="defi-recu" hidden></p>
+        <fieldset class="niveaux">
+          <legend class="visuellement-cache">Level</legend>
+          <label class="niveau">
+            <input type="radio" name="niveau" value="debutant" checked />
+            <span class="niveau-nom">Beginner</span>
+            <span class="niveau-plages mono">/8 · /16 · /24 · binary</span>
+            <span class="niveau-contenu">
+              Address classes, simple masks, private ranges and conversions between binary and decimal.
+            </span>
+          </label>
+          <label class="niveau">
+            <input type="radio" name="niveau" value="intermediaire" />
+            <span class="niveau-nom">Intermediate</span>
+            <span class="niveau-plages mono">/17 to /30</span>
+            <span class="niveau-contenu">
+              Variable masks: network, broadcast, host range, wildcard mask and whether an address belongs to a
+              subnet.
+            </span>
+          </label>
+          <label class="niveau">
+            <input type="radio" name="niveau" value="examen" />
+            <span class="niveau-nom">Exam</span>
+            <span class="niveau-plages mono">traps · /31 · IPv6</span>
+            <span class="niveau-contenu">
+              Edge addresses, invalid masks, /31 links, then IPv6: compression, prefixes and address types.
+            </span>
+          </label>
+        </fieldset>
+        <div class="boutons">
+          <button type="button" class="bouton-principal" id="commencer">Start the series</button>
+        </div>
+        <p class="aide">
+          10 questions, corrected as you go. Nothing is stored: everything happens in your browser.
+        </p>
+      </section>
+
+      <section class="exercice" id="exercice" aria-labelledby="consigne" hidden>
+        <div class="progression">
+          <p id="numero"></p>
+          <ol class="cases" id="cases" aria-hidden="true"></ol>
+        </div>
+        <h2 class="consigne" id="consigne">Question</h2>
+        <p class="donnee mono" id="donnee"></p>
+
+        <form class="reponse" id="formulaire-reponse" novalidate>
+          <div class="reponse-ligne" id="zone-saisie">
+            <input id="reponse" name="reponse" type="text" class="mono" autocomplete="off" spellcheck="false"
+              autocapitalize="off" enterkeyhint="done" aria-labelledby="consigne donnee"
+              aria-describedby="erreur-reponse" />
+            <button type="submit" class="bouton-principal" id="valider">Check</button>
+          </div>
+          <fieldset class="choix" id="zone-choix" aria-labelledby="consigne donnee" hidden></fieldset>
+          <p class="erreur" id="erreur-reponse" aria-live="polite"></p>
+          <button type="button" class="bouton-discret" id="passer">I don’t know, show the correction</button>
+        </form>
+
+        <div class="correction" id="correction" hidden>
+          <p class="verdict" id="verdict"></p>
+          <p class="note" id="remarque" hidden></p>
+          <h3>Correction</h3>
+          <ol class="etapes" id="etapes"></ol>
+          <figure class="binaire" id="figure-binaire">
+            <div id="lignes-binaire"></div>
+            <figcaption id="legende-binaire">
+              <span class="pastille reseau" aria-hidden="true"></span> network part
+              <span class="pastille hote" aria-hidden="true"></span> host part
+            </figcaption>
+          </figure>
+          <div class="boutons">
+            <button type="button" class="bouton-principal" id="suivante">Next question</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="bilan" id="bilan" aria-labelledby="titre-bilan" hidden>
+        <h2 id="titre-bilan" tabindex="-1">Your score</h2>
+        <div class="carte-score">
+          <p class="score-niveau" id="score-niveau"></p>
+          <p class="score"><span id="score"></span><span class="sur"> / 10</span></p>
+          <p class="score-temps" id="score-temps"></p>
+          <ol class="cases cases-bilan" id="cases-bilan" aria-hidden="true"></ol>
+          <p class="appreciation" id="appreciation"></p>
+          <p class="score-signature" aria-hidden="true">labo-reseau.fr</p>
+        </div>
+
+        <h3>Share your score</h3>
+        <p class="aide">
+          Ready to paste into Discord, LinkedIn or a message: the link gives exactly the same questions again.
+        </p>
+        <pre class="texte-bilan" id="texte-bilan"></pre>
+        <div class="boutons" id="partage-bilan"></div>
+
+        <h3>What next?</h3>
+        <div class="boutons">
+          <button type="button" class="bouton-principal" id="nouvelle-serie">New series</button>
+          <button type="button" id="meme-serie">Retry the same series</button>
+          <button type="button" id="changer-niveau">Change level</button>
+        </div>
+
+        <details class="recapitulatif">
+          <summary>Review the 10 questions</summary>
+          <ol id="recapitulatif"></ol>
+        </details>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Acing subnetting exercises</h2>
+        <p>
+          The same questions come up in every networking test: find the network of an address, its broadcast
+          address, its hosts, or check that a mask is valid. Three habits are enough to solve them without a
+          calculator.
+        </p>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>The block method</h3>
+            <p>
+              Find the octet where the mask is neither 255 nor 0, and subtract its value from 256: you get the
+              block size. With <code>/27</code>, the octet is 224 and blocks are 32 addresses: networks start at 0,
+              32, 64, 96…
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Bit weights</h3>
+            <p>
+              An octet is eight bits worth 128, 64, 32, 16, 8, 4, 2 and 1. Masks only use their running totals:
+              128, 192, 224, 240, 248, 252, 254 and 255. Learn them by heart.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>The two addresses taken out</h3>
+            <p>
+              A network of 2<sup>n</sup> addresses offers 2<sup>n</sup> − 2 hosts: the first one is the network
+              address, the last one the broadcast address. The only exceptions: the <code>/31</code> of
+              point-to-point links and the <code>/32</code>.
+            </p>
+          </article>
+        </div>
+
+        <h3>Worked example: 192.168.10.77/27</h3>
+        <ol class="etapes">
+          <li>
+            <strong>The mask.</strong> <code>/27</code> gives 27 bits set to 1: <code>255.255.255.224</code>. The
+            interesting octet is the fourth one.
+          </li>
+          <li>
+            <strong>The block.</strong> 256 − 224 = 32: 77 falls in the block 64 to 95. The network is
+            <code>192.168.10.64</code> and the broadcast address <code>192.168.10.95</code>.
+          </li>
+          <li>
+            <strong>The hosts.</strong> From <code>192.168.10.65</code> to <code>192.168.10.94</code>, that is
+            32 − 2 = 30 usable addresses.
+          </li>
+        </ol>
+        <p>
+          To check a calculation or go over the method in detail, use the
+          <a href="/en/tools/subnet-calculator.html">subnet calculator</a> and the guide
+          <a href="/en/guides/cidr-notation-explained.html">understanding CIDR notation</a>.
+        </p>
+
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Are the questions always the same?</summary>
+            <div class="faq-reponse">
+              <p>
+                No: each series is drawn at random from billions of combinations of addresses and masks. Only the
+                challenge link fixes the series, so that whoever opens it gets exactly the same ten questions as you.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>How do I challenge someone on the same series?</summary>
+            <div class="faq-reponse">
+              <p>
+                At the end of the series, copy the score text or the challenge link, then send it on Discord,
+                LinkedIn or by message. The link holds the level and the code of the series: it gives the same
+                questions again, with no account or sign-up.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What does the Exam level cover?</summary>
+            <div class="faq-reponse">
+              <p>
+                The classic traps of networking exams such as CCNA or university networking courses: network or
+                broadcast addresses offered as hosts, masks with non-contiguous bits, /31 links, then five IPv6
+                questions on compression, prefixes and address types.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Do IPv6 addresses have to be written in lowercase?</summary>
+            <div class="faq-reponse">
+              <p>
+                For the canonical form, yes: RFC 5952 requires lowercase, removing the leading zeros of each group
+                and replacing the longest run of zero groups with “::”. A correct address written the wrong way is
+                rejected, with the rule that is not followed.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Are my answers or my score stored?</summary>
+            <div class="faq-reponse">
+              <p>
+                No. Questions are generated and corrected in your browser; nothing is sent to a server or kept after
+                the page is closed. The score only exists in the text you choose to share.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

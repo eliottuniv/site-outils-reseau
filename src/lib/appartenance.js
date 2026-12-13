@@ -5,6 +5,7 @@
  * (ils ne se recouvrent jamais partiellement). « Se chevaucher » revient donc à « l'un contient l'autre ».
  */
 
+import { nombre, tr } from './i18n.js';
 import { ErreurSaisie, formatIPv4, parseIPv4, parseMasque, prefixeVersMasque } from './ipv4.js';
 
 /** Nombre maximal de réseaux, pour garder une page réactive. */
@@ -45,17 +46,25 @@ export function parseReseaux(texte) {
     const ligne = brute.trim();
     if (ligne === '' || ligne.startsWith('#')) return;
     if (reseaux.length === MAX_RESEAUX) {
-      throw new ErreurSaisie(`Trop de réseaux : ${MAX_RESEAUX} au maximum.`);
+      throw new ErreurSaisie(
+        tr(`Trop de réseaux : ${MAX_RESEAUX} au maximum.`, `Too many networks: ${MAX_RESEAUX} at most.`),
+      );
     }
     try {
       reseaux.push({ ligne: i + 1, ...lireLigne(ligne) });
     } catch (erreur) {
-      if (erreur instanceof ErreurSaisie) throw new ErreurSaisie(`Ligne ${i + 1} : ${erreur.message}`);
+      if (erreur instanceof ErreurSaisie)
+        throw new ErreurSaisie(tr(`Ligne ${i + 1} : ${erreur.message}`, `Line ${i + 1}: ${erreur.message}`));
       throw erreur;
     }
   });
   if (reseaux.length === 0) {
-    throw new ErreurSaisie('Indiquez au moins un réseau, par exemple « LAN 192.168.1.0/24 ».');
+    throw new ErreurSaisie(
+      tr(
+        'Indiquez au moins un réseau, par exemple « LAN 192.168.1.0/24 ».',
+        'Enter at least one network, for example “LAN 192.168.1.0/24”.',
+      ),
+    );
   }
   return reseaux;
 }
@@ -99,7 +108,10 @@ function lireLigne(ligne) {
       adresse = dernier;
     } else {
       throw new ErreurSaisie(
-        `« ${dernier} » n'est pas un réseau : écrivez par exemple 192.168.1.0/24, en fin de ligne après le nom.`,
+        tr(
+          `« ${dernier} » n'est pas un réseau : écrivez par exemple 192.168.1.0/24, en fin de ligne après le nom.`,
+          `“${dernier}” is not a network: write for example 192.168.1.0/24, at the end of the line after the name.`,
+        ),
       );
     }
     nom = mots.slice(0, -nbMotsReseau).join(' ');
@@ -109,7 +121,10 @@ function lireLigne(ligne) {
   if (MOTIF_IPV4.test(nom)) {
     // « 10.0.0.0 255.255.255.0/24 » : deux écritures du masque mélangées, pas un nom.
     throw new ErreurSaisie(
-      `« ${ligne} » contient deux adresses : écrivez ${nom}/${masque ?? '32'} ou un nom avant l'adresse.`,
+      tr(
+        `« ${ligne} » contient deux adresses : écrivez ${nom}/${masque ?? '32'} ou un nom avant l'adresse.`,
+        `“${ligne}” contains two addresses: write ${nom}/${masque ?? '32'} or put a name before the address.`,
+      ),
     );
   }
   const ip = parseIPv4(adresse);
@@ -138,7 +153,12 @@ function lireMasque(masque, pointeSepare) {
     return parseMasque(masque);
   } catch (erreur) {
     if (!pointeSepare || !(erreur instanceof ErreurSaisie)) throw erreur;
-    throw new ErreurSaisie(`${erreur.message} Pour une adresse seule, écrivez ${masque}/32.`);
+    throw new ErreurSaisie(
+      tr(
+        `${erreur.message} Pour une adresse seule, écrivez ${masque}/32.`,
+        `${erreur.message} For a single address, write ${masque}/32.`,
+      ),
+    );
   }
 }
 
@@ -161,7 +181,12 @@ function splitUneFois(texte, separateur) {
 export function parseAdresseSeule(texte) {
   const propre = texte.trim();
   if (propre.includes('/') || /\s/.test(propre)) {
-    throw new ErreurSaisie('Saisissez une adresse seule, sans masque, par exemple 10.0.20.130.');
+    throw new ErreurSaisie(
+      tr(
+        'Saisissez une adresse seule, sans masque, par exemple 10.0.20.130.',
+        'Enter a single address, without a mask, for example 10.0.20.130.',
+      ),
+    );
   }
   return parseIPv4(propre);
 }
@@ -270,7 +295,7 @@ export function cidr(r) {
  * @param {Reseau} r
  */
 export function designation(r) {
-  return `${cidr(r)} (${r.nom ? `${r.nom}, ` : ''}ligne ${r.ligne})`;
+  return `${cidr(r)} (${r.nom ? `${r.nom}, ` : ''}${tr('ligne', 'line')} ${r.ligne})`;
 }
 
 /**
@@ -279,12 +304,15 @@ export function designation(r) {
  * @returns {string}
  */
 export function rapportChevauchements({ paires, total }) {
-  if (total === 0) return 'Aucun chevauchement.';
+  if (total === 0) return tr('Aucun chevauchement.', 'No overlap.');
   const lignes = paires.map(
     (p) =>
-      `${designation(p.englobant)} ${p.relation === 'identique' ? 'est identique à' : 'contient'} ${designation(p.inclus)}`,
+      `${designation(p.englobant)} ${p.relation === 'identique' ? tr('est identique à', 'is identical to') : tr('contient', 'contains')} ${designation(p.inclus)}`,
   );
-  if (total > paires.length) lignes.push(`… et ${total - paires.length} autres chevauchements.`);
+  if (total > paires.length)
+    lignes.push(
+      tr(`… et ${total - paires.length} autres chevauchements.`, `… and ${total - paires.length} more overlaps.`),
+    );
   return lignes.join('\n');
 }
 
@@ -300,12 +328,18 @@ export function noteNormalisation(reseaux, max = 5) {
   if (normalises.length === 0) return null;
   const exemples = normalises
     .slice(0, max)
-    .map((r) => `ligne ${r.ligne} : ${formatIPv4(/** @type {number} */ (r.saisie))}/${r.prefixe} → ${cidr(r)}`);
+    .map(
+      (r) =>
+        `${tr('ligne', 'line')} ${r.ligne}${tr(' : ', ': ')}${formatIPv4(/** @type {number} */ (r.saisie))}/${r.prefixe} → ${cidr(r)}`,
+    );
   const reste = normalises.length - exemples.length;
   const plusieurs = normalises.length > 1;
-  return (
+  return tr(
     `${plusieurs ? 'Ces adresses ne sont pas des adresses réseau' : 'Cette adresse n’est pas une adresse réseau'} ` +
-    `et ${plusieurs ? 'ont été ramenées chacune' : 'a été ramenée'} au bloc qui la contient : ${exemples.join(' ; ')}` +
-    `${reste > 0 ? ` ; et ${reste.toLocaleString('fr-FR')} ${reste > 1 ? 'autres' : 'autre'}` : ''}.`
+      `et ${plusieurs ? 'ont été ramenées chacune' : 'a été ramenée'} au bloc qui la contient : ${exemples.join(' ; ')}` +
+      `${reste > 0 ? ` ; et ${nombre(reste)} ${reste > 1 ? 'autres' : 'autre'}` : ''}.`,
+    `${plusieurs ? 'These addresses are not network addresses and were each' : 'This address is not a network address and was'} ` +
+      `moved to the block that contains it: ${exemples.join('; ')}` +
+      `${reste > 0 ? `; and ${nombre(reste)} more` : ''}.`,
   );
 }

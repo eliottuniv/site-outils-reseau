@@ -3,23 +3,33 @@
  * les wikis, les tickets et les comptes rendus. Logique pure, sans DOM.
  */
 
+import { tr } from './i18n.js';
+
 /**
  * Cellule CSV : neutralise les formules (une cellule commençant par = + - @ serait exécutée par
  * un tableur) puis applique les guillemets de la RFC 4180 si nécessaire.
  * @param {string} valeur
+ * @param {string} separateur
  */
-function celluleCSV(valeur) {
+function celluleCSV(valeur, separateur) {
   const sure = /^[=+\-@\t\r\n]/.test(valeur) ? `'${valeur}` : valeur;
-  return /[;"\r\n]/.test(sure) ? `"${sure.replaceAll('"', '""')}"` : sure;
+  return sure.includes(separateur) || /["\r\n]/.test(sure) ? `"${sure.replaceAll('"', '""')}"` : sure;
 }
 
 /**
- * Tableau CSV séparé par des points-virgules (ouvert correctement par un tableur en français).
+ * Séparateur CSV attendu par les tableurs de la langue : le point-virgule en français (où la virgule est le
+ * séparateur décimal), la virgule en anglais.
+ */
+export const separateurCSV = () => tr(';', ',');
+
+/**
+ * Tableau CSV, au séparateur de la langue de la page.
  * @param {readonly (readonly string[])[]} lignes ligne d'en-tête comprise
+ * @param {string} [separateur]
  * @returns {string}
  */
-export function tableauCSV(lignes) {
-  return lignes.map((ligne) => ligne.map(celluleCSV).join(';')).join('\r\n');
+export function tableauCSV(lignes, separateur = separateurCSV()) {
+  return lignes.map((ligne) => ligne.map((c) => celluleCSV(c, separateur)).join(separateur)).join('\r\n');
 }
 
 /**

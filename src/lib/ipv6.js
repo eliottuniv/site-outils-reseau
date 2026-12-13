@@ -6,6 +6,7 @@
  * `1n << 128n` vaut bien 2^128, ce qui simplifie les préfixes extrêmes (/0, /128).
  */
 
+import { tr } from './i18n.js';
 import { ErreurSaisie, formatIPv4, parseIPv4 } from './ipv4.js';
 
 export const MAX_IPV6 = (1n << 128n) - 1n;
@@ -20,20 +21,33 @@ const GROUPE = /^[0-9a-f]{1,4}$/i;
  */
 export function parseIPv6(texte) {
   if (texte === '') {
-    throw new ErreurSaisie('Saisissez une adresse IPv6, par exemple 2001:db8::1.');
+    throw new ErreurSaisie(
+      tr('Saisissez une adresse IPv6, par exemple 2001:db8::1.', 'Enter an IPv6 address, for example 2001:db8::1.'),
+    );
   }
   if (texte.includes('%')) {
     throw new ErreurSaisie(
-      `« ${texte} » contient un identifiant de zone (%…) : retirez-le, il ne fait pas partie de l'adresse.`,
+      tr(
+        `« ${texte} » contient un identifiant de zone (%…) : retirez-le, il ne fait pas partie de l'adresse.`,
+        `“${texte}” contains a zone ID (%…): remove it, it is not part of the address.`,
+      ),
     );
   }
   if (/[[\]\s]/.test(texte)) {
-    throw new ErreurSaisie(`« ${texte} » contient des crochets ou des espaces : saisissez l'adresse seule.`);
+    throw new ErreurSaisie(
+      tr(
+        `« ${texte} » contient des crochets ou des espaces : saisissez l'adresse seule.`,
+        `“${texte}” contains brackets or spaces: enter the address alone.`,
+      ),
+    );
   }
   const moities = texte.split('::');
   if (moities.length > 2) {
     throw new ErreurSaisie(
-      `« ${texte} » contient plusieurs « :: » : un seul est autorisé, sinon l'adresse est ambiguë.`,
+      tr(
+        `« ${texte} » contient plusieurs « :: » : un seul est autorisé, sinon l'adresse est ambiguë.`,
+        `“${texte}” contains more than one “::”: only one is allowed, otherwise the address is ambiguous.`,
+      ),
     );
   }
   const compressee = moities.length === 2;
@@ -43,10 +57,20 @@ export function parseIPv6(texte) {
   const total = gauche.length + droite.length;
 
   if (!compressee && total !== 8) {
-    throw new ErreurSaisie(`« ${texte} » a ${total} groupes au lieu de 8 (ou utilisez « :: » pour abréger).`);
+    throw new ErreurSaisie(
+      tr(
+        `« ${texte} » a ${total} groupes au lieu de 8 (ou utilisez « :: » pour abréger).`,
+        `“${texte}” has ${total} groups instead of 8 (or use “::” to shorten it).`,
+      ),
+    );
   }
   if (compressee && total > 7) {
-    throw new ErreurSaisie(`« ${texte} » est trop longue : avec « :: », il doit y avoir au plus 7 groupes.`);
+    throw new ErreurSaisie(
+      tr(
+        `« ${texte} » est trop longue : avec « :: », il doit y avoir au plus 7 groupes.`,
+        `“${texte}” is too long: with “::”, there can be at most 7 groups.`,
+      ),
+    );
   }
   const groupes = [...gauche, ...Array(8 - total).fill(0), ...droite];
   return groupes.reduce((valeur, g) => (valeur << 16n) | BigInt(g), 0n);
@@ -69,12 +93,23 @@ function lireGroupes(morceau, texte, ipv4Permise) {
       const v4 = parseIPv4(g);
       valeurs.push(v4 >>> 16, v4 & 0xffff);
     } else if (g === '') {
-      throw new ErreurSaisie(`« ${texte} » contient un groupe vide (« : » en trop ou mal placé).`);
+      throw new ErreurSaisie(
+        tr(
+          `« ${texte} » contient un groupe vide (« : » en trop ou mal placé).`,
+          `“${texte}” has an empty group (an extra or misplaced “:”).`,
+        ),
+      );
     } else if (!GROUPE.test(g)) {
       throw new ErreurSaisie(
         g.includes('.')
-          ? `« ${texte} » : une adresse IPv4 n'est permise qu'à la fin de l'adresse.`
-          : `« ${g} » n'est pas un groupe valide (1 à 4 chiffres hexadécimaux).`,
+          ? tr(
+              `« ${texte} » : une adresse IPv4 n'est permise qu'à la fin de l'adresse.`,
+              `“${texte}”: an IPv4 address is only allowed at the end of the address.`,
+            )
+          : tr(
+              `« ${g} » n'est pas un groupe valide (1 à 4 chiffres hexadécimaux).`,
+              `“${g}” is not a valid group (1 to 4 hexadecimal digits).`,
+            ),
       );
     } else {
       valeurs.push(Number.parseInt(g, 16));
@@ -149,7 +184,12 @@ export function masqueIPv6(prefixe) {
 /** @param {number} prefixe */
 function verifierPrefixe(prefixe) {
   if (!Number.isInteger(prefixe) || prefixe < 0 || prefixe > 128) {
-    throw new ErreurSaisie(`/${prefixe} n'est pas un préfixe IPv6 valide (entier de 0 à 128).`);
+    throw new ErreurSaisie(
+      tr(
+        `/${prefixe} n'est pas un préfixe IPv6 valide (entier de 0 à 128).`,
+        `/${prefixe} is not a valid IPv6 prefix length (an integer from 0 to 128).`,
+      ),
+    );
   }
 }
 
@@ -164,11 +204,16 @@ export const PREFIXE_PAR_DEFAUT = 64;
 export function parseIPv6AvecPrefixe(texte) {
   const propre = texte.trim();
   if (propre === '') {
-    throw new ErreurSaisie('Saisissez une adresse IPv6, par exemple 2001:db8::1/64.');
+    throw new ErreurSaisie(
+      tr(
+        'Saisissez une adresse IPv6, par exemple 2001:db8::1/64.',
+        'Enter an IPv6 address, for example 2001:db8::1/64.',
+      ),
+    );
   }
   const morceaux = propre.split('/');
   if (morceaux.length > 2) {
-    throw new ErreurSaisie(`« ${propre} » contient plusieurs « / ».`);
+    throw new ErreurSaisie(tr(`« ${propre} » contient plusieurs « / ».`, `“${propre}” contains more than one “/”.`));
   }
   const adresse = parseIPv6(morceaux[0].trim());
   if (morceaux.length === 1) {
@@ -176,7 +221,12 @@ export function parseIPv6AvecPrefixe(texte) {
   }
   const texteprefixe = morceaux[1].trim();
   if (!/^(0|[1-9]\d{0,2})$/.test(texteprefixe)) {
-    throw new ErreurSaisie(`« /${texteprefixe} » n'est pas un préfixe valide (entier de 0 à 128).`);
+    throw new ErreurSaisie(
+      tr(
+        `« /${texteprefixe} » n'est pas un préfixe valide (entier de 0 à 128).`,
+        `“/${texteprefixe}” is not a valid prefix length (an integer from 0 to 128).`,
+      ),
+    );
   }
   const prefixe = Number(texteprefixe);
   verifierPrefixe(prefixe);
@@ -215,29 +265,33 @@ export function calculerPrefixeIPv6(adresse, prefixe) {
   };
 }
 
-/** Plages spéciales, de la plus spécifique à la plus large (la première qui correspond l'emporte). */
+/**
+ * Plages spéciales, de la plus spécifique à la plus large (la première qui correspond l'emporte), avec leur
+ * nom en français et en anglais.
+ */
 const PLAGES_SPECIALES = [
-  ['::', 128, 'Non spécifiée'],
-  ['::1', 128, 'Bouclage (loopback)'],
-  ['::ffff:0:0', 96, 'IPv4-mappée'],
-  ['64:ff9b::', 96, 'Traduction NAT64 (RFC 6052)'],
-  ['64:ff9b:1::', 48, 'Traduction NAT64 locale (RFC 8215)'],
-  ['100::', 64, 'Poubelle (discard, RFC 6666)'],
-  ['2001::', 32, 'Teredo'],
-  ['2001:2::', 48, 'Tests de performance (RFC 5180)'],
-  ['2001:20::', 28, 'ORCHIDv2 (RFC 7343)'],
-  ['2001:db8::', 32, 'Documentation (RFC 3849)'],
-  ['2002::', 16, '6to4'],
-  ['3fff::', 20, 'Documentation (RFC 9637)'],
-  ['fc00::', 7, 'Locale unique (ULA)'],
-  ['fe80::', 10, 'Lien local'],
-  ['fec0::', 10, 'Site local (obsolète)'],
-  ['ff00::', 8, 'Multicast'],
-  ['2000::', 3, 'Unicast global'],
-].map(([base, prefixe, libelle]) => ({
+  ['::', 128, 'Non spécifiée', 'Unspecified'],
+  ['::1', 128, 'Bouclage (loopback)', 'Loopback'],
+  ['::ffff:0:0', 96, 'IPv4-mappée', 'IPv4-mapped'],
+  ['64:ff9b::', 96, 'Traduction NAT64 (RFC 6052)', 'NAT64 translation (RFC 6052)'],
+  ['64:ff9b:1::', 48, 'Traduction NAT64 locale (RFC 8215)', 'Local-use NAT64 translation (RFC 8215)'],
+  ['100::', 64, 'Poubelle (discard, RFC 6666)', 'Discard-only (RFC 6666)'],
+  ['2001::', 32, 'Teredo', 'Teredo'],
+  ['2001:2::', 48, 'Tests de performance (RFC 5180)', 'Benchmarking (RFC 5180)'],
+  ['2001:20::', 28, 'ORCHIDv2 (RFC 7343)', 'ORCHIDv2 (RFC 7343)'],
+  ['2001:db8::', 32, 'Documentation (RFC 3849)', 'Documentation (RFC 3849)'],
+  ['2002::', 16, '6to4', '6to4'],
+  ['3fff::', 20, 'Documentation (RFC 9637)', 'Documentation (RFC 9637)'],
+  ['fc00::', 7, 'Locale unique (ULA)', 'Unique local address (ULA)'],
+  ['fe80::', 10, 'Lien local', 'Link-local'],
+  ['fec0::', 10, 'Site local (obsolète)', 'Site-local (deprecated)'],
+  ['ff00::', 8, 'Multicast', 'Multicast'],
+  ['2000::', 3, 'Unicast global', 'Global unicast'],
+].map(([base, prefixe, fr, en]) => ({
   reseau: parseIPv6(/** @type {string} */ (base)),
   masque: masqueIPv6(/** @type {number} */ (prefixe)),
-  libelle: /** @type {string} */ (libelle),
+  fr: /** @type {string} */ (fr),
+  en: /** @type {string} */ (en),
 }));
 
 /**
@@ -247,7 +301,7 @@ const PLAGES_SPECIALES = [
  */
 export function typeIPv6(adresse) {
   const plage = PLAGES_SPECIALES.find((p) => (adresse & p.masque) === p.reseau);
-  return plage ? plage.libelle : 'Réservée (IETF)';
+  return plage ? tr(plage.fr, plage.en) : tr('Réservée (IETF)', 'Reserved (IETF)');
 }
 
 /**
@@ -276,11 +330,19 @@ const FORMATS_MAC = [
 export function parseMac(texte) {
   const propre = texte.trim();
   if (propre === '') {
-    throw new ErreurSaisie('Saisissez une adresse MAC, par exemple 00:1a:2b:3c:4d:5e.');
+    throw new ErreurSaisie(
+      tr(
+        'Saisissez une adresse MAC, par exemple 00:1a:2b:3c:4d:5e.',
+        'Enter a MAC address, for example 00:1a:2b:3c:4d:5e.',
+      ),
+    );
   }
   if (!FORMATS_MAC.some((motif) => motif.test(propre))) {
     throw new ErreurSaisie(
-      `« ${propre} » n'est pas une adresse MAC : écrivez par exemple 00:1a:2b:3c:4d:5e, 00-1A-2B-3C-4D-5E ou 001a.2b3c.4d5e.`,
+      tr(
+        `« ${propre} » n'est pas une adresse MAC : écrivez par exemple 00:1a:2b:3c:4d:5e, 00-1A-2B-3C-4D-5E ou 001a.2b3c.4d5e.`,
+        `“${propre}” is not a MAC address: write for example 00:1a:2b:3c:4d:5e, 00-1A-2B-3C-4D-5E or 001a.2b3c.4d5e.`,
+      ),
     );
   }
   return BigInt(`0x${propre.replace(/[:.-]/g, '')}`);
@@ -339,7 +401,12 @@ export function formatIdentifiant(identifiant) {
 export function adresseEUI64(adresse, prefixe, mac) {
   verifierPrefixe(prefixe);
   if (prefixe > 64) {
-    throw new ErreurSaisie(`L'EUI-64 exige un préfixe de 64 bits au plus : /${prefixe} est trop long.`);
+    throw new ErreurSaisie(
+      tr(
+        `L'EUI-64 exige un préfixe de 64 bits au plus : /${prefixe} est trop long.`,
+        `EUI-64 requires a prefix of 64 bits at most: /${prefixe} is too long.`,
+      ),
+    );
   }
   return (adresse & masqueIPv6(64)) | macVersIdentifiant(mac);
 }

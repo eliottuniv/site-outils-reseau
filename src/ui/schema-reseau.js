@@ -4,6 +4,7 @@
  * configuration Cisco IOS, et exporte l'image (PNG haute définition, SVG, presse-papiers).
  */
 
+import { compte, tr } from '../lib/i18n.js';
 import { ErreurSaisie, parseAdresseEtMasque } from '../lib/ipv4.js';
 import {
   cellulesPlan,
@@ -13,7 +14,7 @@ import {
   fichierSVG,
   lignesDepuisVLSM,
   lireWAN,
-  MODELES,
+  modeles,
   nomFichier,
   parseSousReseaux,
   planCSV,
@@ -92,7 +93,7 @@ function calculer() {
   afficherRemarques(nouveau);
   afficherPlan(nouveau);
   afficherConfigurations(nouveau);
-  annonce.programmer(`Schéma mis à jour : ${resume.textContent}`);
+  annonce.programmer(tr(`Schéma mis à jour : ${resume.textContent}`, `Diagram updated: ${resume.textContent}`));
 }
 
 // --- Thème du schéma : automatique (celui du site), clair ou sombre --------------------------------
@@ -142,16 +143,16 @@ function afficherPlan(p) {
   corpsPlan.replaceChildren(
     ...p.sousReseaux.map((s, i) => {
       const [nom, ...valeurs] = cellulesPlan(s);
-      const tr = creer('tr');
+      const ligne = creer('tr');
       const th = creer('th', { scope: 'row' });
       // Même couleur que la carte et le lien du schéma.
       th.append(creer('span', { class: `pastille-seg seg-${i % NB_COULEURS}`, 'aria-hidden': 'true' }), nom);
-      tr.append(th);
+      ligne.append(th);
       // Colonne 0 : VLAN ; 7 : nombre d'hôtes ; les autres : adresses et interface.
       valeurs.forEach((v, j) => {
-        tr.append(creer('td', { class: j === 0 || j === 7 ? 'nombre' : 'mono' }, v || '—'));
+        ligne.append(creer('td', { class: j === 0 || j === 7 ? 'nombre' : 'mono' }, v || '—'));
       });
-      return tr;
+      return ligne;
     }),
   );
 }
@@ -162,12 +163,13 @@ function afficherConfigurations(p) {
     ...configurationIOS(p).map(({ equipement, texte }) => {
       const bloc = creer('div', { class: 'config-ios' });
       const entete = creer('div', { class: 'config-entete' });
+      const nom = tr(`Configuration de ${equipement}`, `${equipement} configuration`);
       entete.append(
         creer('h3', {}, equipement),
-        boutonCopier(texte, `Configuration de ${equipement}`, 'Copier la configuration'),
+        boutonCopier(texte, nom, tr('Copier la configuration', 'Copy the configuration')),
       );
       // Défilable au clavier : les lignes longues ne sont pas coupées.
-      const pre = creer('pre', { class: 'config-code', tabindex: '0', 'aria-label': `Configuration de ${equipement}` });
+      const pre = creer('pre', { class: 'config-code', tabindex: '0', 'aria-label': nom });
       pre.append(creer('code', {}, texte));
       bloc.append(entete, pre);
       return bloc;
@@ -232,11 +234,14 @@ function boutonExport(nomIcone, texte, action, classe = 'bouton-secondaire') {
       message = await action(plan);
       bouton.dataset.etat = 'fait';
     } catch {
-      message = 'L’export a échoué : essayez un autre format ou un autre navigateur.';
+      message = tr(
+        'L’export a échoué : essayez un autre format ou un autre navigateur.',
+        'The export failed: try another format or another browser.',
+      );
       bouton.dataset.etat = 'echec';
     }
     bouton.removeAttribute('aria-busy');
-    libelle.textContent = bouton.dataset.etat === 'fait' ? message : 'Échec';
+    libelle.textContent = bouton.dataset.etat === 'fait' ? message : tr('Échec', 'Failed');
     annoncer(message);
     minuteur = setTimeout(() => {
       libelle.textContent = texte;
@@ -248,16 +253,16 @@ function boutonExport(nomIcone, texte, action, classe = 'bouton-secondaire') {
 
 const exportPNG = boutonExport(
   'image',
-  'Télécharger en PNG haute définition',
+  tr('Télécharger en PNG haute définition', 'Download as high-resolution PNG'),
   async (p) => {
     telecharger(await imagePNG(p, themeSchema()), nomFichier(p, 'png'), 'image/png');
-    return 'Image PNG téléchargée';
+    return tr('Image PNG téléchargée', 'PNG image downloaded');
   },
   'bouton-principal',
 );
-const exportSVG = boutonExport('telecharger', 'Télécharger en SVG', async (p) => {
+const exportSVG = boutonExport('telecharger', tr('Télécharger en SVG', 'Download as SVG'), async (p) => {
   telecharger(fichierSVG(p, themeSchema()), nomFichier(p, 'svg'), 'image/svg+xml');
-  return 'Fichier SVG téléchargé';
+  return tr('Fichier SVG téléchargé', 'SVG file downloaded');
 });
 // Copier l'image (à coller dans Discord, un document, une présentation) : seulement si le navigateur
 // sait écrire une image dans le presse-papiers. La promesse est passée telle quelle : Safari exige
@@ -265,9 +270,9 @@ const exportSVG = boutonExport('telecharger', 'Télécharger en SVG', async (p) 
 const copieImage =
   typeof ClipboardItem === 'function' && typeof navigator.clipboard?.write === 'function'
     ? [
-        boutonExport('copier', 'Copier l’image', async (p) => {
+        boutonExport('copier', tr('Copier l’image', 'Copy the image'), async (p) => {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': imagePNG(p, themeSchema()) })]);
-          return 'Image copiée';
+          return tr('Image copiée', 'Image copied');
         }),
       ]
     : [];
@@ -285,22 +290,40 @@ const { synchroniser, lien } = partagerParURL(
     ['reseaux', champReseaux],
     ['theme', choixTheme],
   ],
-  { aide: 'Le lien redessine ce schéma, rien n’est enregistré sur un serveur.', bouton: 'Copier le lien du schéma' },
+  {
+    aide: tr(
+      'Le lien redessine ce schéma, rien n’est enregistré sur un serveur.',
+      'The link redraws this diagram; nothing is stored on a server.',
+    ),
+    bouton: tr('Copier le lien du schéma', 'Copy the diagram link'),
+  },
 );
 
 element('exports-image', HTMLDivElement).replaceChildren(
   exportPNG,
   exportSVG,
   ...copieImage,
-  boutonCopier(lien, 'Lien vers ce schéma', 'Copier le lien du schéma'),
+  boutonCopier(
+    lien,
+    tr('Lien vers ce schéma', 'Link to this diagram'),
+    tr('Copier le lien du schéma', 'Copy the diagram link'),
+  ),
 );
 element('exports-plan', HTMLDivElement).replaceChildren(
-  boutonCopier(() => (plan ? planMarkdown(plan) : ''), 'Plan d’adressage en Markdown', 'Copier en Markdown'),
-  boutonCopier(() => (plan ? planCSV(plan) : ''), 'Plan d’adressage en CSV', 'Copier en CSV'),
-  boutonExport('telecharger', 'Télécharger le CSV', async (p) => {
+  boutonCopier(
+    () => (plan ? planMarkdown(plan) : ''),
+    tr('Plan d’adressage en Markdown', 'IP addressing plan in Markdown'),
+    tr('Copier en Markdown', 'Copy as Markdown'),
+  ),
+  boutonCopier(
+    () => (plan ? planCSV(plan) : ''),
+    tr('Plan d’adressage en CSV', 'IP addressing plan in CSV'),
+    tr('Copier en CSV', 'Copy as CSV'),
+  ),
+  boutonExport('telecharger', tr('Télécharger le CSV', 'Download the CSV'), async (p) => {
     // BOM UTF-8 : sans lui, Excel ouvre le fichier en Windows-1252 et abîme les accents.
     telecharger(`﻿${planCSV(p)}`, nomFichier(p, 'csv'), 'text/csv;charset=utf-8');
-    return 'Fichier CSV téléchargé';
+    return tr('Fichier CSV téléchargé', 'CSV file downloaded');
   }),
 );
 
@@ -339,14 +362,19 @@ element('vlsm-importer', HTMLButtonElement).addEventListener('click', () => {
     champReseaux.value = lignesDepuisVLSM(decoupage);
     importErreur.textContent = '';
     // Le titre n'est remplacé que s'il n'a pas été personnalisé.
-    if (MODELES.some((m) => m.titre === champTitre.value)) {
-      champTitre.value = `Plan VLSM · ${importReseau.value.trim()}`;
+    if (modeles().some((m) => m.titre === champTitre.value)) {
+      champTitre.value = `${tr('Plan VLSM', 'VLSM plan')} · ${importReseau.value.trim()}`;
       champTitre.dispatchEvent(new Event('input', { bubbles: true }));
     }
     champReseaux.dispatchEvent(new Event('input', { bubbles: true }));
     synchroniser();
     const nb = decoupage.sousReseaux.length;
-    annoncer(`${nb} sous-réseau${nb > 1 ? 'x' : ''} importé${nb > 1 ? 's' : ''} dans le schéma.`);
+    const importes = compte(
+      nb,
+      ['sous-réseau importé', 'sous-réseaux importés'],
+      ['subnet imported', 'subnets imported'],
+    );
+    annoncer(`${importes} ${tr('dans le schéma', 'into the diagram')}.`);
   } catch (erreur) {
     if (!(erreur instanceof ErreurSaisie)) throw erreur;
     importErreur.textContent = erreur.message;
@@ -355,7 +383,7 @@ element('vlsm-importer', HTMLButtonElement).addEventListener('click', () => {
 
 ajouterExemples(
   formulaireHTML,
-  MODELES.map((m) => ({
+  modeles().map((m) => ({
     libelle: m.libelle,
     valeurs: [
       [champTitre, m.titre],
@@ -368,7 +396,7 @@ ajouterExemples(
     ],
   })),
   synchroniser,
-  'Modèles :',
+  tr('Modèles :', 'Templates:'),
 );
 formulaireHTML.addEventListener('submit', (e) => e.preventDefault());
 recalculer();

@@ -7,6 +7,7 @@
  * si et seulement si la somme des tailles de blocs ne dépasse pas la taille du réseau.
  */
 
+import { nombre, tr } from './i18n.js';
 import { ErreurSaisie, formatIPv4, prefixeVersMasque } from './ipv4.js';
 import { tableauCSV, tableauMarkdown } from './tableaux.js';
 
@@ -48,26 +49,47 @@ export function parseBesoins(texte) {
 
     if (!/^\d+$/.test(quantite)) {
       throw new ErreurSaisie(
-        `Ligne ${numero} : « ${quantite} » n'est pas un nombre d'hôtes (entier positif, séparé du nom par une espace ou « : »).`,
+        tr(
+          `Ligne ${numero} : « ${quantite} » n'est pas un nombre d'hôtes (entier positif, séparé du nom par une espace ou « : »).`,
+          `Line ${numero}: “${quantite}” is not a number of hosts (a positive integer, separated from the name by a space or “:”).`,
+        ),
       );
     }
     const hotes = Number(quantite);
     if (hotes === 0) {
-      throw new ErreurSaisie(`Ligne ${numero} : un sous-réseau doit contenir au moins 1 hôte.`);
+      throw new ErreurSaisie(
+        tr(
+          `Ligne ${numero} : un sous-réseau doit contenir au moins 1 hôte.`,
+          `Line ${numero}: a subnet needs at least 1 host.`,
+        ),
+      );
     }
     if (hotes > MAX_HOTES) {
       throw new ErreurSaisie(
-        `Ligne ${numero} : ${quantite} hôtes, c'est plus que l'espace IPv4 entier (${MAX_HOTES.toLocaleString('fr-FR')}).`,
+        tr(
+          `Ligne ${numero} : ${quantite} hôtes, c'est plus que l'espace IPv4 entier (${nombre(MAX_HOTES)}).`,
+          `Line ${numero}: ${quantite} hosts is more than the whole IPv4 space (${nombre(MAX_HOTES)}).`,
+        ),
       );
     }
-    besoins.push({ nom: nom || `Sous-réseau ${besoins.length + 1}`, hotes });
+    besoins.push({ nom: nom || tr(`Sous-réseau ${besoins.length + 1}`, `Subnet ${besoins.length + 1}`), hotes });
   });
 
   if (besoins.length === 0) {
-    throw new ErreurSaisie('Indiquez au moins un besoin, par exemple « LAN 50 ».');
+    throw new ErreurSaisie(
+      tr(
+        'Indiquez au moins un besoin, par exemple « LAN 50 ».',
+        'Enter at least one requirement, for example “LAN 50”.',
+      ),
+    );
   }
   if (besoins.length > MAX_BESOINS) {
-    throw new ErreurSaisie(`Trop de besoins (${besoins.length}) : ${MAX_BESOINS} au maximum.`);
+    throw new ErreurSaisie(
+      tr(
+        `Trop de besoins (${besoins.length}) : ${MAX_BESOINS} au maximum.`,
+        `Too many requirements (${besoins.length}): ${MAX_BESOINS} at most.`,
+      ),
+    );
   }
   return besoins;
 }
@@ -82,7 +104,12 @@ export function parseBesoins(texte) {
  */
 export function prefixePourHotes(hotes, { autoriser31 = false } = {}) {
   if (!Number.isInteger(hotes) || hotes < 1 || hotes > MAX_HOTES) {
-    throw new ErreurSaisie(`${hotes} n'est pas un nombre d'hôtes valide (entier de 1 à ${MAX_HOTES}).`);
+    throw new ErreurSaisie(
+      tr(
+        `${hotes} n'est pas un nombre d'hôtes valide (entier de 1 à ${MAX_HOTES}).`,
+        `${hotes} is not a valid number of hosts (an integer from 1 to ${MAX_HOTES}).`,
+      ),
+    );
   }
   if (autoriser31 && hotes <= 2) return 31;
   // Un bloc de 2^n adresses offre 2^n - 2 hôtes : on cherche le plus petit n tel que 2^n ≥ hotes + 2.
@@ -138,14 +165,21 @@ export function calculerVLSM(adresse, prefixe, besoins, options = {}) {
   const tropGrand = tries.find((b) => b.prefixe < prefixe);
   if (tropGrand) {
     throw new ErreurSaisie(
-      `« ${tropGrand.nom} » (${tropGrand.hotes.toLocaleString('fr-FR')} hôtes) demande un /${tropGrand.prefixe}, plus grand que le réseau /${prefixe}.`,
+      tr(
+        `« ${tropGrand.nom} » (${nombre(tropGrand.hotes)} hôtes) demande un /${tropGrand.prefixe}, plus grand que le réseau /${prefixe}.`,
+        `“${tropGrand.nom}” (${nombre(tropGrand.hotes)} hosts) needs a /${tropGrand.prefixe}, larger than the /${prefixe} network.`,
+      ),
     );
   }
   const adressesAllouees = tries.reduce((somme, b) => somme + 2 ** (32 - b.prefixe), 0);
   if (adressesAllouees > adressesTotales) {
     throw new ErreurSaisie(
-      `Les besoins ne tiennent pas : il faut ${adressesAllouees.toLocaleString('fr-FR')} adresses, ` +
-        `le réseau /${prefixe} n'en a que ${adressesTotales.toLocaleString('fr-FR')}.`,
+      tr(
+        `Les besoins ne tiennent pas : il faut ${nombre(adressesAllouees)} adresses, ` +
+          `le réseau /${prefixe} n'en a que ${nombre(adressesTotales)}.`,
+        `The requirements do not fit: they need ${nombre(adressesAllouees)} addresses, ` +
+          `and the /${prefixe} network only has ${nombre(adressesTotales)}.`,
+      ),
     );
   }
 
@@ -201,20 +235,20 @@ export function decouperEnBlocs(debut, fin) {
   return blocs;
 }
 
-/** En-têtes des exports CSV et Markdown. */
-const COLONNES = [
-  'Nom',
-  'Hôtes demandés',
-  'Hôtes disponibles',
-  'Réseau',
-  'Masque',
-  'Premier hôte',
-  'Dernier hôte',
-  'Diffusion',
+/** En-têtes des exports CSV et Markdown, dans la langue de la page. */
+const colonnes = () => [
+  tr('Nom', 'Name'),
+  tr('Hôtes demandés', 'Hosts needed'),
+  tr('Hôtes disponibles', 'Usable hosts'),
+  tr('Réseau', 'Network'),
+  tr('Masque', 'Subnet mask'),
+  tr('Premier hôte', 'First host'),
+  tr('Dernier hôte', 'Last host'),
+  tr('Diffusion', 'Broadcast'),
 ];
 
 /**
- * Les cellules d'un sous-réseau, sous forme de texte, dans l'ordre de COLONNES.
+ * Les cellules d'un sous-réseau, sous forme de texte, dans l'ordre des colonnes.
  * @param {SousReseauVLSM} s
  * @returns {string[]}
  */
@@ -232,12 +266,12 @@ export function cellules(s) {
 }
 
 /**
- * Export CSV, séparé par des points-virgules (ouvert correctement par un tableur en français).
+ * Export CSV, au séparateur des tableurs de la langue (point-virgule en français, virgule en anglais).
  * @param {ResultatVLSM} resultat
  * @returns {string}
  */
 export function versCSV(resultat) {
-  return tableauCSV([COLONNES, ...resultat.sousReseaux.map(cellules)]);
+  return tableauCSV([colonnes(), ...resultat.sousReseaux.map(cellules)]);
 }
 
 /**
@@ -246,5 +280,5 @@ export function versCSV(resultat) {
  * @returns {string}
  */
 export function versMarkdown(resultat) {
-  return tableauMarkdown(COLONNES, resultat.sousReseaux.map(cellules));
+  return tableauMarkdown(colonnes(), resultat.sousReseaux.map(cellules));
 }

@@ -10,16 +10,17 @@
  */
 
 import { chevauchements, cidr, designation, noteNormalisation } from './appartenance.js';
+import { compte, langue, nombre, tr } from './i18n.js';
 import {
   calculerSousReseau,
   ErreurSaisie,
+  estPublique,
   formatIPv4,
   masqueVersPrefixe,
   parseAdresseEtMasque,
   parseIPv4,
   parseMasque,
   prefixeVersMasque,
-  typeAdresse,
 } from './ipv4.js';
 import { tableauCSV, tableauMarkdown } from './tableaux.js';
 import { MAX_SOUS_RESEAUX } from './vlsm-vers-schema.js';
@@ -30,12 +31,27 @@ export { lignesDepuisVLSM, MAX_SOUS_RESEAUX } from './vlsm-vers-schema.js';
 /** @typedef {'premiere' | 'derniere'} Convention passerelle quand la ligne n'en donne pas */
 /** @typedef {'clair' | 'sombre'} Theme */
 
-/** Méthodes de routage inter-VLAN : nom et précision affichés sous le titre du schéma. */
-export const METHODES = /** @type {const} */ ({
-  routeur: { nom: 'Routage traditionnel', precision: 'une interface par réseau' },
-  trunk: { nom: 'Router-on-a-stick', precision: 'trunk 802.1Q' },
-  l3: { nom: 'Commutateur de niveau 3', precision: 'interfaces SVI' },
-});
+/**
+ * Méthodes de routage inter-VLAN : nom et précision affichés sous le titre du schéma, dans la langue de
+ * la page.
+ * @param {Methode} methode
+ */
+export function nomMethode(methode) {
+  switch (methode) {
+    case 'routeur':
+      return {
+        nom: tr('Routage traditionnel', 'Traditional routing'),
+        precision: tr('une interface par réseau', 'one interface per network'),
+      };
+    case 'trunk':
+      return { nom: 'Router-on-a-stick', precision: 'trunk 802.1Q' };
+    default:
+      return {
+        nom: tr('Commutateur de niveau 3', 'Layer 3 switch'),
+        precision: tr('interfaces SVI', 'SVI interfaces'),
+      };
+  }
+}
 
 /**
  * Nommage des ports physiques : préfixe complet (configuration IOS), préfixe court (schéma) et numéro
@@ -124,12 +140,23 @@ export function lireVLAN(texte) {
   const propre = texte.trim();
   if (propre === '') return null;
   const chiffres = /^\d+$/.test(propre) ? propre : MOTIF_VLAN.exec(propre)?.[1];
-  if (chiffres === undefined) throw new ErreurSaisie(`« ${propre} » n'est pas un numéro de VLAN (1 à 4094).`);
+  if (chiffres === undefined)
+    throw new ErreurSaisie(
+      tr(`« ${propre} » n'est pas un numéro de VLAN (1 à 4094).`, `“${propre}” is not a VLAN number (1 to 4094).`),
+    );
   const vlan = Number(chiffres);
   if (vlan === 0 || vlan === 4095) {
-    throw new ErreurSaisie(`le VLAN ${vlan} est réservé par la norme 802.1Q : choisissez un numéro de 1 à 4094.`);
+    throw new ErreurSaisie(
+      tr(
+        `le VLAN ${vlan} est réservé par la norme 802.1Q : choisissez un numéro de 1 à 4094.`,
+        `VLAN ${vlan} is reserved by the 802.1Q standard: choose a number from 1 to 4094.`,
+      ),
+    );
   }
-  if (vlan > 4095) throw new ErreurSaisie(`VLAN ${vlan} : les numéros vont de 1 à 4094.`);
+  if (vlan > 4095)
+    throw new ErreurSaisie(
+      tr(`VLAN ${vlan} : les numéros vont de 1 à 4094.`, `VLAN ${vlan}: numbers range from 1 to 4094.`),
+    );
   return vlan;
 }
 
@@ -147,15 +174,30 @@ function lireReseau(texte, masqueSepare) {
   if (propre.includes('/') || /\s/.test(propre)) {
     lu = parseAdresseEtMasque(propre);
     if (masqueSepare !== '' && parseMasque(masqueSepare) !== lu.prefixe) {
-      throw new ErreurSaisie(`le masque ${masqueSepare} ne correspond pas au préfixe /${lu.prefixe} du réseau.`);
+      throw new ErreurSaisie(
+        tr(
+          `le masque ${masqueSepare} ne correspond pas au préfixe /${lu.prefixe} du réseau.`,
+          `the mask ${masqueSepare} does not match the /${lu.prefixe} prefix of the network.`,
+        ),
+      );
     }
   } else if (masqueSepare !== '') {
     lu = { adresse: parseIPv4(propre), prefixe: parseMasque(masqueSepare) };
   } else {
-    throw new ErreurSaisie(`indiquez le masque de « ${propre} », par exemple ${propre}/24.`);
+    throw new ErreurSaisie(
+      tr(
+        `indiquez le masque de « ${propre} », par exemple ${propre}/24.`,
+        `give the mask of “${propre}”, for example ${propre}/24.`,
+      ),
+    );
   }
   if (lu.prefixe === 32) {
-    throw new ErreurSaisie(`${propre} est un /32 : une seule adresse, sans place pour une passerelle et des hôtes.`);
+    throw new ErreurSaisie(
+      tr(
+        `${propre} est un /32 : une seule adresse, sans place pour une passerelle et des hôtes.`,
+        `${propre} is a /32: a single address, with no room for a gateway and hosts.`,
+      ),
+    );
   }
   const reseau = (lu.adresse & prefixeVersMasque(lu.prefixe)) >>> 0;
   return { reseau, prefixe: lu.prefixe, saisie: lu.adresse === reseau ? null : lu.adresse };
@@ -173,7 +215,12 @@ function lirePasserelle(texte, prefixe) {
   if (!propre.includes('/')) return parseIPv4(propre);
   const lu = parseAdresseEtMasque(propre);
   if (lu.prefixe !== prefixe) {
-    throw new ErreurSaisie(`la passerelle ${propre} n'a pas le préfixe du réseau (/${prefixe}).`);
+    throw new ErreurSaisie(
+      tr(
+        `la passerelle ${propre} n'a pas le préfixe du réseau (/${prefixe}).`,
+        `the gateway ${propre} does not have the network prefix (/${prefixe}).`,
+      ),
+    );
   }
   return lu.adresse;
 }
@@ -189,12 +236,28 @@ function lirePasserelle(texte, prefixe) {
  */
 function assembler(adresses, masques, nom, vlan) {
   if (adresses.length === 0) {
-    throw new ErreurSaisie('aucun réseau : écrivez-le avec son masque, par exemple 192.168.10.0/24.');
+    throw new ErreurSaisie(
+      tr(
+        'aucun réseau : écrivez-le avec son masque, par exemple 192.168.10.0/24.',
+        'no network: write it with its mask, for example 192.168.10.0/24.',
+      ),
+    );
   }
   if (adresses.length > 2) {
-    throw new ErreurSaisie(`trop d'adresses (${adresses.join(', ')}) : le réseau, puis la passerelle si besoin.`);
+    const liste = adresses.join(', ');
+    throw new ErreurSaisie(
+      tr(
+        `trop d'adresses (${liste}) : le réseau, puis la passerelle si besoin.`,
+        `too many addresses (${liste}): the network, then the gateway if needed.`,
+      ),
+    );
   }
-  if (masques.length > 1) throw new ErreurSaisie(`plusieurs masques (${masques.join(', ')}) : un seul par réseau.`);
+  if (masques.length > 1) {
+    const liste = masques.join(', ');
+    throw new ErreurSaisie(
+      tr(`plusieurs masques (${liste}) : un seul par réseau.`, `several masks (${liste}): only one per network.`),
+    );
+  }
   const { reseau, prefixe, saisie } = lireReseau(adresses[0], masques[0] ?? '');
   return { nom, vlan, reseau, prefixe, saisie, passerelle: lirePasserelle(adresses[1] ?? '', prefixe) };
 }
@@ -222,10 +285,14 @@ function lireChamps(champs) {
     else if (RESSEMBLE_ADRESSE.test(champ)) (estMasquePointe(champ) ? masques : adresses).push(champ);
     else textes.push(champ);
   }
-  if (vlans.length > 1) throw new ErreurSaisie(`plusieurs VLAN (${vlans.join(', ')}) : un seul par sous-réseau.`);
+  if (vlans.length > 1) throw new ErreurSaisie(plusieursVLAN(vlans));
   if (vlans.length === 0 && nombres.length > 1) {
+    const liste = nombres.join(', ');
     throw new ErreurSaisie(
-      `plusieurs nombres (${nombres.join(', ')}) : écrivez le VLAN sous la forme « VLAN 10 », ou collez aussi la ligne d'en-tête du tableau.`,
+      tr(
+        `plusieurs nombres (${liste}) : écrivez le VLAN sous la forme « VLAN 10 », ou collez aussi la ligne d'en-tête du tableau.`,
+        `several numbers (${liste}): write the VLAN as “VLAN 10”, or paste the table’s header row too.`,
+      ),
     );
   }
   const vlan = vlans.length === 1 ? vlans[0] : vlans.length === 0 && nombres.length === 1 ? nombres[0] : '';
@@ -234,6 +301,13 @@ function lireChamps(champs) {
   return assembler(adresses, masques, sansPonctuationDeBord(nom ?? ''), lireVLAN(vlan));
 }
 
+/** @param {string[]} vlans */
+const plusieursVLAN = (vlans) =>
+  tr(
+    `plusieurs VLAN (${vlans.join(', ')}) : un seul par sous-réseau.`,
+    `several VLANs (${vlans.join(', ')}): only one per subnet.`,
+  );
+
 /**
  * Ligne écrite avec des espaces : « Administration VLAN 10 192.168.10.0/24 192.168.10.254 ».
  * Le VLAN est reconnu par le mot « VLAN » ; les mots restants forment le nom.
@@ -241,9 +315,7 @@ function lireChamps(champs) {
  */
 function lireMots(ligne) {
   const vlans = [...ligne.matchAll(MOTIF_VLAN_DANS_LIGNE)];
-  if (vlans.length > 1) {
-    throw new ErreurSaisie(`plusieurs VLAN (${vlans.map((v) => v[0]).join(', ')}) : un seul par sous-réseau.`);
-  }
+  if (vlans.length > 1) throw new ErreurSaisie(plusieursVLAN(vlans.map((v) => v[0])));
   /** @type {string[]} */
   const adresses = [];
   /** @type {string[]} */
@@ -267,8 +339,8 @@ const ROLES_EN_TETE = /** @type {const} */ ([
   ['passerelle', /passerelle|gateway|\bgw\b/],
   ['nom', /\b(nom|name)\b/],
   ['vlan', /vlan/],
-  ['reseau', /reseau|network|subnet|cidr|prefixe|adresse/],
-  ['nom', /service|libelle|description|usage|departement|batiment|site/],
+  ['reseau', /reseau|network|subnet|cidr|prefix|adresse|address/],
+  ['nom', /service|libelle|label|description|usage|departement|department|batiment|building|site/],
 ]);
 
 /**
@@ -313,13 +385,49 @@ function lireColonnes(champs, colonnes) {
 }
 
 /**
- * Champs d'une ligne séparée par « ; », tabulations (tableur) ou « | » (Markdown), ou null si la ligne
- * est écrite avec des espaces.
+ * Champs d'une ligne séparée par des virgules (CSV anglais) : un champ entre guillemets peut contenir
+ * des virgules, et « "" » y représente un guillemet.
+ * @param {string} ligne
+ */
+function champsCSV(ligne) {
+  /** @type {string[]} */
+  const champs = [];
+  let champ = '';
+  let entreGuillemets = false;
+  for (let i = 0; i < ligne.length; i++) {
+    const c = ligne[i];
+    if (entreGuillemets) {
+      if (c === '"' && ligne[i + 1] === '"') {
+        champ += '"';
+        i++;
+      } else if (c === '"') entreGuillemets = false;
+      else champ += c;
+    } else if (c === '"' && champ.trim() === '') {
+      entreGuillemets = true;
+      champ = '';
+    } else if (c === ',') {
+      champs.push(champ.trim());
+      champ = '';
+    } else champ += c;
+  }
+  champs.push(champ.trim());
+  return champs;
+}
+
+/**
+ * Champs d'une ligne séparée par « ; », tabulations (tableur) ou « | » (Markdown), ou par des virgules
+ * (CSV anglais) si l'un des champs est une adresse ou si la ligne est un en-tête de tableau ; null si la
+ * ligne est écrite avec des espaces (« Ventes, étage 2 VLAN 10 10.0.0.0/24 » le reste).
  * @param {string} ligne
  * @returns {string[] | null}
  */
 function decouper(ligne) {
-  if (!/[;\t|]/.test(ligne)) return null;
+  if (!/[;\t|]/.test(ligne)) {
+    if (!ligne.includes(',')) return null;
+    const champs = champsCSV(ligne);
+    const adresse = champs.some((c) => RESSEMBLE_ADRESSE.test(c));
+    return adresse || (!/\d\.\d/.test(ligne) && lireEnTete(champs)) ? champs : null;
+  }
   const sansBords = ligne.startsWith('|') ? ligne.slice(1).replace(/\|\s*$/, '') : ligne;
   return sansBords.split(/[;\t|]/).map((c) => c.trim());
 }
@@ -353,19 +461,28 @@ export function parseSousReseaux(texte) {
       return;
     }
     if (lignes.length === MAX_SOUS_RESEAUX) {
-      throw new ErreurSaisie(`Trop de sous-réseaux : ${MAX_SOUS_RESEAUX} au maximum sur un schéma.`);
+      throw new ErreurSaisie(
+        tr(
+          `Trop de sous-réseaux : ${MAX_SOUS_RESEAUX} au maximum sur un schéma.`,
+          `Too many subnets: ${MAX_SOUS_RESEAUX} at most on a diagram.`,
+        ),
+      );
     }
     try {
       const lu = champs ? (colonnes ? lireColonnes(champs, colonnes) : lireChamps(champs)) : lireMots(ligne);
       lignes.push({ ligne: i + 1, ...lu });
     } catch (erreur) {
-      if (erreur instanceof ErreurSaisie) throw new ErreurSaisie(`Ligne ${i + 1} : ${erreur.message}`);
+      if (erreur instanceof ErreurSaisie)
+        throw new ErreurSaisie(tr(`Ligne ${i + 1} : ${erreur.message}`, `Line ${i + 1}: ${erreur.message}`));
       throw erreur;
     }
   });
   if (lignes.length === 0) {
     throw new ErreurSaisie(
-      'Indiquez au moins un sous-réseau, par exemple « Administration ; VLAN 10 ; 192.168.10.0/24 ».',
+      tr(
+        'Indiquez au moins un sous-réseau, par exemple « Administration ; VLAN 10 ; 192.168.10.0/24 ».',
+        'Enter at least one subnet, for example “Management, VLAN 10, 192.168.10.0/24”.',
+      ),
     );
   }
   return lignes;
@@ -387,19 +504,39 @@ export function lireWAN(texte) {
   if (propre === '') return null;
   if (!/[/\s]/.test(propre)) {
     parseIPv4(propre);
-    throw new ErreurSaisie(`Indiquez le masque du lien WAN, par exemple ${propre}/30.`);
+    throw new ErreurSaisie(
+      tr(
+        `Indiquez le masque du lien WAN, par exemple ${propre}/30.`,
+        `Give the mask of the WAN link, for example ${propre}/30.`,
+      ),
+    );
   }
   const { adresse, prefixe } = parseAdresseEtMasque(propre);
-  if (prefixe === 32) throw new ErreurSaisie('Un lien WAN en /32 n’a pas de place pour l’adresse du fournisseur.');
-  const s = calculerSousReseau(adresse, prefixe);
-  if (adresse === s.reseau && prefixe < 31) {
+  if (prefixe === 32)
     throw new ErreurSaisie(
-      `${formatIPv4(adresse)} est l'adresse du réseau ${formatIPv4(s.reseau)}/${prefixe} : indiquez celle du routeur, par exemple ${formatIPv4(s.premierHote)}/${prefixe}.`,
+      tr(
+        'Un lien WAN en /32 n’a pas de place pour l’adresse du fournisseur.',
+        'A /32 WAN link has no room for the provider’s address.',
+      ),
+    );
+  const s = calculerSousReseau(adresse, prefixe);
+  const ip = formatIPv4(adresse);
+  const bloc = `${formatIPv4(s.reseau)}/${prefixe}`;
+  if (adresse === s.reseau && prefixe < 31) {
+    const exemple = `${formatIPv4(s.premierHote)}/${prefixe}`;
+    throw new ErreurSaisie(
+      tr(
+        `${ip} est l'adresse du réseau ${bloc} : indiquez celle du routeur, par exemple ${exemple}.`,
+        `${ip} is the network address of ${bloc}: give the router’s address, for example ${exemple}.`,
+      ),
     );
   }
   if (adresse === s.broadcast) {
     throw new ErreurSaisie(
-      `${formatIPv4(adresse)} est l'adresse de diffusion du réseau ${formatIPv4(s.reseau)}/${prefixe} : indiquez celle du routeur.`,
+      tr(
+        `${ip} est l'adresse de diffusion du réseau ${bloc} : indiquez celle du routeur.`,
+        `${ip} is the broadcast address of ${bloc}: give the router’s address.`,
+      ),
     );
   }
   return { adresse, prefixe };
@@ -417,9 +554,13 @@ export function verifierWAN(wan, lignes) {
   const fin = debut + 2 ** (32 - wan.prefixe) - 1;
   const conflit = lignes.find((l) => l.reseau <= fin && debut <= l.reseau + 2 ** (32 - l.prefixe) - 1);
   if (conflit) {
+    const lien = `${formatIPv4(debut)}/${wan.prefixe}`;
+    const nom = conflit.nom ? ` (${conflit.nom})` : '';
     throw new ErreurSaisie(
-      `Le lien WAN ${formatIPv4(debut)}/${wan.prefixe} chevauche le sous-réseau ${cidr(conflit)}` +
-        `${conflit.nom ? ` (${conflit.nom})` : ''} de la ligne ${conflit.ligne} : choisissez un autre réseau pour le WAN.`,
+      tr(
+        `Le lien WAN ${lien} chevauche le sous-réseau ${cidr(conflit)}${nom} de la ligne ${conflit.ligne} : choisissez un autre réseau pour le WAN.`,
+        `The WAN link ${lien} overlaps the subnet ${cidr(conflit)}${nom} on line ${conflit.ligne}: choose another network for the WAN.`,
+      ),
     );
   }
   return wan;
@@ -438,7 +579,7 @@ export function verifierWAN(wan, lignes) {
 /**
  * @typedef {object} SousReseauPlan
  * @property {number} ligne
- * @property {string} nom nom saisi, ou « VLAN 10 », « Réseau 2 »
+ * @property {string} nom nom saisi, ou « VLAN 10 », « Réseau 2 » (« Network 2 »)
  * @property {number | null} vlan
  * @property {number} reseau
  * @property {number} prefixe
@@ -497,9 +638,11 @@ function hostnameIOS(/** @type {string} */ nom, /** @type {string} */ defaut) {
   return /^[A-Za-z]/.test(propre) ? propre : `${defaut}-${propre}`.slice(0, 63);
 }
 
-/** Liste lisible : « a, b et c ». @param {string[]} elements */
+/** Liste lisible : « a, b et c » (« a, b and c »). @param {string[]} elements */
 const enumerer = (elements) =>
-  elements.length < 2 ? elements.join('') : `${elements.slice(0, -1).join(', ')} et ${elements[elements.length - 1]}`;
+  elements.length < 2
+    ? elements.join('')
+    : `${elements.slice(0, -1).join(', ')} ${tr('et', 'and')} ${elements[elements.length - 1]}`;
 
 /**
  * Construit le plan d'adressage : VLAN manquants attribués (router-on-a-stick et niveau 3), passerelles,
@@ -525,13 +668,17 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
     let vlan = 10;
     while (pris.has(vlan)) vlan += 10;
     pris.add(vlan);
-    attribues.push(`${vlan} (${l.nom || `ligne ${l.ligne}`})`);
+    attribues.push(`${vlan} (${l.nom || tr(`ligne ${l.ligne}`, `line ${l.ligne}`)})`);
     return vlan;
   });
   if (attribues.length > 0) {
     notes.push(
-      `VLAN attribué${attribues.length > 1 ? 's' : ''} automatiquement : ${enumerer(attribues)}. ` +
-        'Écrivez « VLAN 15 » dans une ligne pour choisir le numéro.',
+      tr(
+        `VLAN attribué${attribues.length > 1 ? 's' : ''} automatiquement : ${enumerer(attribues)}. ` +
+          'Écrivez « VLAN 15 » dans une ligne pour choisir le numéro.',
+        `VLAN${attribues.length > 1 ? 's' : ''} assigned automatically: ${enumerer(attribues)}. ` +
+          'Write “VLAN 15” in a line to choose the number.',
+      ),
     );
   }
   /** @type {Map<number, number>} */
@@ -541,7 +688,10 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
     const deja = lignesParVLAN.get(vlan);
     if (deja !== undefined) {
       throw new ErreurSaisie(
-        `Le VLAN ${vlan} est utilisé deux fois (lignes ${deja} et ${lignes[i].ligne}) : un VLAN correspond à un seul sous-réseau.`,
+        tr(
+          `Le VLAN ${vlan} est utilisé deux fois (lignes ${deja} et ${lignes[i].ligne}) : un VLAN correspond à un seul sous-réseau.`,
+          `VLAN ${vlan} is used twice (lines ${deja} and ${lignes[i].ligne}): a VLAN maps to a single subnet.`,
+        ),
       );
     }
     lignesParVLAN.set(vlan, lignes[i].ligne);
@@ -551,8 +701,12 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
   const conflit = chevauchements(blocs).paires[0];
   if (conflit) {
     throw new ErreurSaisie(
-      `${designation(conflit.englobant)} et ${designation(conflit.inclus)} se chevauchent : ` +
-        'un routeur refuse deux interfaces dans le même réseau.',
+      tr(
+        `${designation(conflit.englobant)} et ${designation(conflit.inclus)} se chevauchent : ` +
+          'un routeur refuse deux interfaces dans le même réseau.',
+        `${designation(conflit.englobant)} and ${designation(conflit.inclus)} overlap: ` +
+          'a router refuses two interfaces in the same network.',
+      ),
     );
   }
 
@@ -579,21 +733,35 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
     if (passerelle !== null) {
       if ((passerelle & s.masque) >>> 0 !== s.reseau) {
         throw new ErreurSaisie(
-          `Ligne ${l.ligne} : la passerelle ${formatIPv4(passerelle)} n'est pas dans le réseau ${bloc}.`,
+          tr(
+            `Ligne ${l.ligne} : la passerelle ${formatIPv4(passerelle)} n'est pas dans le réseau ${bloc}.`,
+            `Line ${l.ligne}: the gateway ${formatIPv4(passerelle)} is not in the network ${bloc}.`,
+          ),
         );
       }
       if (!estHote(passerelle)) {
-        const role = passerelle === s.reseau ? 'l’adresse du réseau' : 'l’adresse de diffusion';
+        const reseau = passerelle === s.reseau;
+        const role = reseau
+          ? tr('l’adresse du réseau', 'the network address of')
+          : tr('l’adresse de diffusion', 'the broadcast address of');
+        const [premier, dernier] = [formatIPv4(s.premierHote), formatIPv4(s.dernierHote)];
         throw new ErreurSaisie(
-          `Ligne ${l.ligne} : ${formatIPv4(passerelle)} est ${role} ${bloc} ; la passerelle doit être entre ` +
-            `${formatIPv4(s.premierHote)} et ${formatIPv4(s.dernierHote)}.`,
+          tr(
+            `Ligne ${l.ligne} : ${formatIPv4(passerelle)} est ${role} ${bloc} ; la passerelle doit être entre ${premier} et ${dernier}.`,
+            `Line ${l.ligne}: ${formatIPv4(passerelle)} is ${role} ${bloc}; the gateway must be between ${premier} and ${dernier}.`,
+          ),
         );
       }
     } else if (l.saisie !== null && estHote(l.saisie)) {
       // « 192.168.10.254/24 » : l'écriture d'une adresse d'interface, prise comme passerelle.
       passerelle = l.saisie;
       lignesDeduites.add(l.ligne);
-      deduites.push(`${formatIPv4(l.saisie)}/${l.prefixe} (ligne ${l.ligne}) dans ${bloc}`);
+      deduites.push(
+        tr(
+          `${formatIPv4(l.saisie)}/${l.prefixe} (ligne ${l.ligne}) dans ${bloc}`,
+          `${formatIPv4(l.saisie)}/${l.prefixe} (line ${l.ligne}) in ${bloc}`,
+        ),
+      );
     } else {
       passerelle = convention === 'derniere' ? s.dernierHote : s.premierHote;
     }
@@ -604,7 +772,7 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
     else iface = { court: `Vlan${vlan}`, long: `Vlan${vlan}` };
     return {
       ligne: l.ligne,
-      nom: l.nom || (vlan !== null ? `VLAN ${vlan}` : `Réseau ${i + 1}`),
+      nom: l.nom || (vlan !== null ? `VLAN ${vlan}` : tr(`Réseau ${i + 1}`, `Network ${i + 1}`)),
       vlan,
       reseau: s.reseau,
       prefixe: s.prefixe,
@@ -619,9 +787,14 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
   });
 
   if (deduites.length > 0) {
+    const plusieurs = deduites.length > 1;
     notes.push(
-      `${deduites.length > 1 ? 'Ces adresses ne sont pas des adresses réseau : elles sont prises' : 'Cette adresse n’est pas une adresse réseau : elle est prise'} ` +
-        `comme passerelle : ${deduites.join(' ; ')}.`,
+      tr(
+        `${plusieurs ? 'Ces adresses ne sont pas des adresses réseau : elles sont prises' : 'Cette adresse n’est pas une adresse réseau : elle est prise'} ` +
+          `comme passerelle : ${deduites.join(' ; ')}.`,
+        `${plusieurs ? 'These addresses are not network addresses: they are used' : 'This address is not a network address: it is used'} ` +
+          `as the gateway: ${deduites.join('; ')}.`,
+      ),
     );
   }
   const normalisation = noteNormalisation(blocs.filter((l) => l.saisie !== null && !lignesDeduites.has(l.ligne)));
@@ -631,23 +804,37 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
   for (const s of sousReseaux) {
     if (s.vlan === 1) {
       avertissements.push(
-        `VLAN 1 (${s.nom}) : c'est le VLAN par défaut de tous les ports Cisco ; on évite d'y placer des utilisateurs.`,
+        tr(
+          `VLAN 1 (${s.nom}) : c'est le VLAN par défaut de tous les ports Cisco ; on évite d'y placer des utilisateurs.`,
+          `VLAN 1 (${s.nom}): it is the default VLAN of every Cisco port; avoid putting users on it.`,
+        ),
       );
     } else if (s.vlan !== null && s.vlan >= 1002 && s.vlan <= 1005) {
       avertissements.push(
-        `VLAN ${s.vlan} (${s.nom}) : les VLAN 1002 à 1005 sont réservés par Cisco (FDDI et Token Ring hérités) et ne portent pas d'Ethernet.`,
+        tr(
+          `VLAN ${s.vlan} (${s.nom}) : les VLAN 1002 à 1005 sont réservés par Cisco (FDDI et Token Ring hérités) et ne portent pas d'Ethernet.`,
+          `VLAN ${s.vlan} (${s.nom}): VLANs 1002 to 1005 are reserved by Cisco (legacy FDDI and Token Ring) and do not carry Ethernet.`,
+        ),
       );
     }
-    if (typeAdresse(s.reseau) === 'Publique') {
+    if (estPublique(s.reseau)) {
       avertissements.push(
-        `${formatIPv4(s.reseau)}/${s.prefixe} (${s.nom}) n'est pas une plage privée (RFC 1918) : réservez-la aux adresses publiques qui vous ont été attribuées.`,
+        tr(
+          `${formatIPv4(s.reseau)}/${s.prefixe} (${s.nom}) n'est pas une plage privée (RFC 1918) : réservez-la aux adresses publiques qui vous ont été attribuées.`,
+          `${formatIPv4(s.reseau)}/${s.prefixe} (${s.nom}) is not a private range (RFC 1918): keep it for public addresses that have been assigned to you.`,
+        ),
       );
     }
   }
   if (methode === 'routeur' && sousReseaux.length > 4) {
+    const nb = sousReseaux.length;
     avertissements.push(
-      `Routage traditionnel : ${sousReseaux.length} réseaux demandent ${sousReseaux.length} interfaces physiques` +
-        `${wan ? ` (${sousReseaux.length + 1} avec le WAN)` : ''}. Au-delà de 2 ou 3 réseaux, on passe au router-on-a-stick ou au commutateur de niveau 3.`,
+      tr(
+        `Routage traditionnel : ${nb} réseaux demandent ${nb} interfaces physiques${wan ? ` (${nb + 1} avec le WAN)` : ''}. ` +
+          'Au-delà de 2 ou 3 réseaux, on passe au router-on-a-stick ou au commutateur de niveau 3.',
+        `Traditional routing: ${nb} networks need ${nb} physical interfaces${wan ? ` (${nb + 1} with the WAN)` : ''}. ` +
+          'Beyond 2 or 3 networks, move to router-on-a-stick or a layer 3 switch.',
+      ),
     );
   }
 
@@ -660,7 +847,10 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
     else if (wan.prefixe === 30) voisin = wan.adresse === s.premierHote ? s.dernierHote : s.premierHote;
     else {
       notes.push(
-        `Lien WAN en /${wan.prefixe} : l'adresse du fournisseur n'est pas connue, la route par défaut n'est donc pas écrite dans la configuration.`,
+        tr(
+          `Lien WAN en /${wan.prefixe} : l'adresse du fournisseur n'est pas connue, la route par défaut n'est donc pas écrite dans la configuration.`,
+          `/${wan.prefixe} WAN link: the provider’s address is unknown, so the default route is not written in the configuration.`,
+        ),
       );
     }
     wanPlan = { adresse: wan.adresse, prefixe: wan.prefixe, masque: s.masque, voisin, interface: interfaceWAN };
@@ -669,7 +859,7 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
   const nomEquipement = nettoyer(equipement) || (methode === 'l3' ? 'SW1' : 'R1');
   const commutateur = methode === 'trunk' ? (nomEquipement.toUpperCase() === 'SW1' ? 'SW2' : 'SW1') : null;
   return {
-    titre: nettoyer(titre) || 'Plan d’adressage',
+    titre: nettoyer(titre) || tr('Plan d’adressage', 'IP addressing plan'),
     methode,
     equipement: nomEquipement,
     hostname: hostnameIOS(nomEquipement, methode === 'l3' ? 'SW' : 'R'),
@@ -686,22 +876,22 @@ export function construirePlan({ titre, methode, equipement, nommage, convention
 // Tableau d'adressage
 // ---------------------------------------------------------------------------------------------
 
-/** En-têtes du tableau d'adressage (page, CSV, Markdown). */
-export const COLONNES_PLAN = [
-  'Nom',
+/** En-têtes du tableau d'adressage (page, CSV, Markdown), dans la langue de la page. */
+export const colonnesPlan = () => [
+  tr('Nom', 'Name'),
   'VLAN',
-  'Réseau',
-  'Masque',
-  'Passerelle',
-  'Premier hôte',
-  'Dernier hôte',
-  'Diffusion',
-  'Hôtes',
+  tr('Réseau', 'Network'),
+  tr('Masque', 'Subnet mask'),
+  tr('Passerelle', 'Gateway'),
+  tr('Premier hôte', 'First host'),
+  tr('Dernier hôte', 'Last host'),
+  tr('Diffusion', 'Broadcast'),
+  tr('Hôtes', 'Hosts'),
   'Interface',
 ];
 
 /**
- * Cellules d'un sous-réseau, dans l'ordre de COLONNES_PLAN.
+ * Cellules d'un sous-réseau, dans l'ordre de colonnesPlan().
  * @param {SousReseauPlan} s
  * @returns {string[]}
  */
@@ -721,10 +911,10 @@ export function cellulesPlan(s) {
 }
 
 /** Tableau d'adressage en CSV. @param {Plan} plan */
-export const planCSV = (plan) => tableauCSV([COLONNES_PLAN, ...plan.sousReseaux.map(cellulesPlan)]);
+export const planCSV = (plan) => tableauCSV([colonnesPlan(), ...plan.sousReseaux.map(cellulesPlan)]);
 
 /** Tableau d'adressage en Markdown. @param {Plan} plan */
-export const planMarkdown = (plan) => tableauMarkdown(COLONNES_PLAN, plan.sousReseaux.map(cellulesPlan));
+export const planMarkdown = (plan) => tableauMarkdown(colonnesPlan(), plan.sousReseaux.map(cellulesPlan));
 
 /**
  * Nom de fichier tiré du titre : « plan-pme-3-vlan.png ».
@@ -738,7 +928,7 @@ export function nomFichier(plan, extension) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 60)
     .replace(/-+$/, '');
-  return `${base || 'schema-reseau'}.${extension}`;
+  return `${base || tr('schema-reseau', 'network-diagram')}.${extension}`;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -773,8 +963,14 @@ const ipAddress = (s) => ` ip address ${formatIPv4(s.passerelle)} ${formatIPv4(s
  */
 const blocIOS = (hostname, role, corps) =>
   [
-    `! labo-reseau.fr : configuration de ${hostname} (${role})`,
-    '! À relire et adapter avant de l’appliquer. À coller en mode privilégié (après enable).',
+    tr(
+      `! labo-reseau.fr : configuration de ${hostname} (${role})`,
+      `! labo-reseau.fr: configuration of ${hostname} (${role})`,
+    ),
+    tr(
+      '! À relire et adapter avant de l’appliquer. À coller en mode privilégié (après enable).',
+      '! Review and adapt before applying it. Paste in privileged EXEC mode (after enable).',
+    ),
     'configure terminal',
     `hostname ${hostname}`,
     ...corps,
@@ -786,7 +982,7 @@ const blocIOS = (hostname, role, corps) =>
 const interfaceWANIOS = (wan, portRoute) => [
   '!',
   `interface ${wan.interface.long}`,
-  ' description WAN vers Internet',
+  tr(' description WAN vers Internet', ' description WAN to Internet'),
   ...(portRoute ? [' no switchport'] : []),
   ` ip address ${formatIPv4(wan.adresse)} ${formatIPv4(wan.masque)}`,
   ' no shutdown',
@@ -795,7 +991,14 @@ const interfaceWANIOS = (wan, portRoute) => [
 /** Route par défaut vers le fournisseur, si son adresse est connue (lien en /30 ou /31). @param {WANPlan | null} wan */
 function routeParDefautIOS(wan) {
   if (!wan) return [];
-  if (wan.voisin === null) return ['!', '! Route par défaut : ip route 0.0.0.0 0.0.0.0 <adresse du fournisseur>'];
+  if (wan.voisin === null)
+    return [
+      '!',
+      tr(
+        '! Route par défaut : ip route 0.0.0.0 0.0.0.0 <adresse du fournisseur>',
+        '! Default route: ip route 0.0.0.0 0.0.0.0 <provider address>',
+      ),
+    ];
   return ['!', `ip route 0.0.0.0 0.0.0.0 ${formatIPv4(wan.voisin)}`];
 }
 
@@ -806,10 +1009,23 @@ function vlansIOS(sousReseaux) {
   for (const s of sousReseaux) {
     if (s.vlan === null) continue;
     if (vlanModifiable(s.vlan)) lignes.push(`vlan ${s.vlan}`, ` name ${nomVLANIOS(s.nom, s.vlan)}`);
-    else lignes.push(`! VLAN ${s.vlan} : il existe d'office et ne peut pas être renommé.`);
+    else
+      lignes.push(
+        tr(
+          `! VLAN ${s.vlan} : il existe d'office et ne peut pas être renommé.`,
+          `! VLAN ${s.vlan}: it exists by default and cannot be renamed.`,
+        ),
+      );
   }
   return lignes;
 }
+
+/** Rappel de la configuration des ports d'accès, en commentaire IOS. */
+const portsDesPostes = () =>
+  tr(
+    '! Ports des postes : switchport mode access, puis switchport access vlan <numéro>.',
+    '! Host ports: switchport mode access, then switchport access vlan <number>.',
+  );
 
 /**
  * Configuration Cisco IOS de chaque équipement : routeur (routage traditionnel ou router-on-a-stick)
@@ -833,9 +1049,14 @@ export function configurationIOS(plan) {
       ...(wan ? interfaceWANIOS(wan, true) : []),
       ...routeParDefautIOS(wan),
       '!',
-      '! Ports des postes : switchport mode access, puis switchport access vlan <numéro>.',
+      portsDesPostes(),
     ];
-    return [{ equipement: plan.equipement, texte: blocIOS(plan.hostname, 'commutateur de niveau 3', corps) }];
+    return [
+      {
+        equipement: plan.equipement,
+        texte: blocIOS(plan.hostname, tr('commutateur de niveau 3', 'layer 3 switch'), corps),
+      },
+    ];
   }
 
   /** @type {string[]} */
@@ -845,7 +1066,7 @@ export function configurationIOS(plan) {
     corps.push(
       '!',
       `interface ${trunk.long}`,
-      ` description Trunk 802.1Q vers ${descriptionIOS(commutateur)}`,
+      ` description Trunk 802.1Q ${tr('vers', 'to')} ${descriptionIOS(commutateur)}`,
       ' no ip address',
       ' no shutdown',
     );
@@ -857,25 +1078,35 @@ export function configurationIOS(plan) {
     else corps.push(ipAddress(s), ' no shutdown');
   }
   corps.push(...routeParDefautIOS(wan));
-  const role = trunk ? 'router-on-a-stick' : 'routage traditionnel';
+  const role = trunk ? 'router-on-a-stick' : tr('routage traditionnel', 'traditional routing');
   const blocs = [{ equipement: plan.equipement, texte: blocIOS(plan.hostname, role, corps) }];
 
   if (trunk && commutateur) {
     const vlans = plan.sousReseaux.map((s) => s.vlan).join(',');
     blocs.push({
       equipement: commutateur,
-      texte: blocIOS(commutateur, `commutateur d'accès relié à ${plan.hostname}`, [
-        ...vlansIOS(plan.sousReseaux),
-        '!',
-        '! Port relié au routeur : à adapter au câblage.',
-        'interface GigabitEthernet0/1',
-        ` description Trunk 802.1Q vers ${plan.hostname}`,
-        ' switchport mode trunk',
-        ` switchport trunk allowed vlan ${vlans}`,
-        '!',
-        '! Catalyst 3560 ou 3650 : ajoutez avant switchport mode trunk la commande switchport trunk encapsulation dot1q.',
-        '! Ports des postes : switchport mode access, puis switchport access vlan <numéro>.',
-      ]),
+      texte: blocIOS(
+        commutateur,
+        tr(`commutateur d'accès relié à ${plan.hostname}`, `access switch connected to ${plan.hostname}`),
+        [
+          ...vlansIOS(plan.sousReseaux),
+          '!',
+          tr(
+            '! Port relié au routeur : à adapter au câblage.',
+            '! Port connected to the router: adapt to your cabling.',
+          ),
+          'interface GigabitEthernet0/1',
+          ` description Trunk 802.1Q ${tr('vers', 'to')} ${plan.hostname}`,
+          ' switchport mode trunk',
+          ` switchport trunk allowed vlan ${vlans}`,
+          '!',
+          tr(
+            '! Catalyst 3560 ou 3650 : ajoutez avant switchport mode trunk la commande switchport trunk encapsulation dot1q.',
+            '! Catalyst 3560 or 3650: add the command switchport trunk encapsulation dot1q before switchport mode trunk.',
+          ),
+          portsDesPostes(),
+        ],
+      ),
     });
   }
   return blocs;
@@ -1018,7 +1249,6 @@ export function ajuster(texte, taille, largeurMax, gras = false) {
   return `${court.trimEnd()}…`;
 }
 
-const nombre = (/** @type {number} */ v) => v.toLocaleString('fr-FR');
 const cidrPlan = (/** @type {{ reseau: number, prefixe: number }} */ s) => `${formatIPv4(s.reseau)}/${s.prefixe}`;
 
 /** Point d'une courbe de Bézier cubique, sur un axe. */
@@ -1167,7 +1397,10 @@ function carte(s, i, y, p) {
     );
     xNom += l + 12;
   }
-  const hotes = `${nombre(s.nbHotes)} ${s.prefixe === 31 ? 'adresses' : `hôte${s.nbHotes > 1 ? 's' : ''}`}`;
+  const hotes =
+    s.prefixe === 31
+      ? `${nombre(s.nbHotes)} ${tr('adresses', 'addresses')}`
+      : `${nombre(s.nbHotes)} ${tr(`hôte${s.nbHotes > 1 ? 's' : ''}`, `host${s.nbHotes > 1 ? 's' : ''}`)}`;
   const largeurNom = droite - largeurTexte(hotes, 13) - 18 - xNom;
   enfants.push(
     n(
@@ -1178,9 +1411,9 @@ function carte(s, i, y, p) {
     n('text', { x: droite, y: y + 35, 'text-anchor': 'end', 'font-size': 13, fill: p.texteDoux }, hotes),
   );
   for (const [libelle, valeur, dx] of /** @type {const} */ ([
-    ['RÉSEAU', cidrPlan(s), 28],
-    ['MASQUE', formatIPv4(s.masque), 216],
-    ['PASSERELLE', formatIPv4(s.passerelle), 372],
+    [tr('RÉSEAU', 'NETWORK'), cidrPlan(s), 28],
+    [tr('MASQUE', 'MASK'), formatIPv4(s.masque), 216],
+    [tr('PASSERELLE', 'GATEWAY'), formatIPv4(s.passerelle), 372],
   ])) {
     enfants.push(
       n(
@@ -1197,11 +1430,14 @@ function carte(s, i, y, p) {
     n(
       'text',
       { x: x + 28, y: y + 108, 'font-size': 12, fill: p.texteDoux },
-      n('tspan', {}, s.prefixe === 31 ? 'Adresses' : 'Hôtes'),
+      n('tspan', {}, s.prefixe === 31 ? tr('Adresses', 'Addresses') : tr('Hôtes', 'Hosts')),
       n('tspan', { dx: 6, ...mono }, plage),
       ...(s.broadcast === null
-        ? [n('tspan', { dx: 12 }, '· sans diffusion (RFC 3021)')]
-        : [n('tspan', { dx: 12 }, '· Diffusion'), n('tspan', { dx: 6, ...mono }, formatIPv4(s.broadcast))]),
+        ? [n('tspan', { dx: 12 }, tr('· sans diffusion (RFC 3021)', '· no broadcast (RFC 3021)'))]
+        : [
+            n('tspan', { dx: 12 }, tr('· Diffusion', '· Broadcast')),
+            n('tspan', { dx: 6, ...mono }, formatIPv4(s.broadcast)),
+          ]),
     ),
   );
   return n('g', {}, ...enfants);
@@ -1230,7 +1466,7 @@ function tableInterfaces(plan, y, p) {
       couleur: p.commutateur,
       nom: plan.trunk.court,
       adresse: 'trunk 802.1Q',
-      description: `vers ${plan.commutateur}`,
+      description: `${tr('vers', 'to')} ${plan.commutateur}`,
     });
   }
   plan.sousReseaux.forEach((s, i) => {
@@ -1247,7 +1483,10 @@ function tableInterfaces(plan, y, p) {
     n(
       'text',
       { x, y: y + 4, 'font-size': 11, 'font-weight': 700, 'letter-spacing': 1, fill: p.texteDoux },
-      `INTERFACES DE ${ajuster(plan.equipement.toUpperCase(), 11, 260, true)}`,
+      tr(
+        `INTERFACES DE ${ajuster(plan.equipement.toUpperCase(), 11, 260, true)}`,
+        `${ajuster(plan.equipement.toUpperCase(), 11, 260, true)} INTERFACES`,
+      ),
     ),
     n('rect', { x, y: y + 16, width: TABLE.largeur, height: hauteurBoite, rx: 12, fill: p.surface, stroke: p.bordure }),
   ];
@@ -1274,7 +1513,7 @@ function tableInterfaces(plan, y, p) {
       n(
         'text',
         { x, y: y + hauteur + 24, 'font-size': 12.5, fill: p.texteDoux },
-        n('tspan', {}, 'Route par défaut'),
+        n('tspan', {}, tr('Route par défaut', 'Default route')),
         n(
           'tspan',
           { dx: 6, 'font-family': POLICE_MONO, fill: p.texte },
@@ -1295,26 +1534,41 @@ export function descriptionSchema(plan) {
   /** @type {string[]} */
   const phrases = [];
   if (plan.wan) {
+    const lien = `${plan.wan.interface.court} (${formatIPv4(plan.wan.adresse)}/${plan.wan.prefixe})`;
     phrases.push(
-      `Internet est relié à ${plan.equipement} par ${plan.wan.interface.court} (${formatIPv4(plan.wan.adresse)}/${plan.wan.prefixe}).`,
+      tr(
+        `Internet est relié à ${plan.equipement} par ${lien}.`,
+        `The Internet is connected to ${plan.equipement} through ${lien}.`,
+      ),
     );
   }
   if (plan.trunk) {
     phrases.push(
-      `${plan.equipement} est relié au commutateur ${plan.commutateur} par un trunk 802.1Q sur ${plan.trunk.court}.`,
+      tr(
+        `${plan.equipement} est relié au commutateur ${plan.commutateur} par un trunk 802.1Q sur ${plan.trunk.court}.`,
+        `${plan.equipement} is connected to the switch ${plan.commutateur} by an 802.1Q trunk on ${plan.trunk.court}.`,
+      ),
     );
   }
-  const nb = plan.sousReseaux.length;
+  const details = plan.sousReseaux.map(
+    (s) =>
+      `${s.vlan !== null ? `VLAN ${s.vlan}, ` : ''}${s.nom}, ${cidrPlan(s)}, ` +
+      tr(
+        `passerelle ${formatIPv4(s.passerelle)} sur ${s.interface.court}`,
+        `gateway ${formatIPv4(s.passerelle)} on ${s.interface.court}`,
+      ),
+  );
   phrases.push(
-    `${nb} sous-réseau${nb > 1 ? 'x' : ''} : ${plan.sousReseaux
-      .map(
-        (s) =>
-          `${s.vlan !== null ? `VLAN ${s.vlan}, ` : ''}${s.nom}, ${cidrPlan(s)}, passerelle ${formatIPv4(s.passerelle)} sur ${s.interface.court}`,
-      )
-      .join(' ; ')}.`,
+    tr(
+      `${nbSousReseaux(plan.sousReseaux.length)} : ${details.join(' ; ')}.`,
+      `${nbSousReseaux(plan.sousReseaux.length)}: ${details.join('; ')}.`,
+    ),
   );
   return phrases.join(' ');
 }
+
+/** « 3 sous-réseaux », « 1 subnet ». @param {number} nb */
+const nbSousReseaux = (nb) => compte(nb, ['sous-réseau', 'sous-réseaux'], ['subnet', 'subnets']);
 
 /**
  * Sous-titre du schéma : nombre de sous-réseaux, d'adresses et méthode de routage.
@@ -1323,8 +1577,8 @@ export function descriptionSchema(plan) {
 export function sousTitre(plan) {
   const nb = plan.sousReseaux.length;
   const hotes = plan.sousReseaux.reduce((somme, s) => somme + s.nbHotes, 0);
-  const { nom, precision } = METHODES[plan.methode];
-  return `${nb} sous-réseau${nb > 1 ? 'x' : ''} · ${nombre(hotes)} adresses utilisables · ${nom} (${precision})`;
+  const { nom, precision } = nomMethode(plan.methode);
+  return `${nbSousReseaux(nb)} · ${nombre(hotes)} ${tr('adresses utilisables', 'usable addresses')} · ${nom} (${precision})`;
 }
 
 /**
@@ -1358,7 +1612,11 @@ export function dessinerSchema(plan, { theme, lien = false }) {
       X_CENTRAL,
       yCentre + demiHauteur,
       plan.commutateur ?? plan.equipement,
-      typeCentral === 'routeur' ? 'Routeur' : typeCentral === 'l3' ? 'Commutateur L3' : 'Commutateur',
+      typeCentral === 'routeur'
+        ? tr('Routeur', 'Router')
+        : typeCentral === 'l3'
+          ? tr('Commutateur L3', 'L3 switch')
+          : tr('Commutateur', 'Switch'),
       p,
     ),
   );
@@ -1367,7 +1625,7 @@ export function dessinerSchema(plan, { theme, lien = false }) {
   if (plan.trunk) {
     dessus.push(
       equipement(X_ROUTEUR_TRUNK, yCentre, 'trunk', p),
-      etiquette(X_ROUTEUR_TRUNK, yCentre + 42, plan.equipement, 'Routeur', p),
+      etiquette(X_ROUTEUR_TRUNK, yCentre + 42, plan.equipement, tr('Routeur', 'Router'), p),
     );
     const [x1, x2] = [X_ROUTEUR_TRUNK + 42, X_CENTRAL - demiLargeur];
     liens.push(
@@ -1489,7 +1747,7 @@ export function dessinerSchema(plan, { theme, lien = false }) {
     n(
       'text',
       { x: LARGEUR - MARGE - 26, y: hauteur - 32, 'text-anchor': 'end', 'font-size': 13, fill: p.texteDoux },
-      n('tspan', {}, 'Généré sur'),
+      n('tspan', {}, tr('Généré sur', 'Generated on')),
       n('tspan', { dx: 5, 'font-weight': 700, fill: p.accent }, 'labo-reseau.fr'),
     ),
     n(
@@ -1543,10 +1801,16 @@ export function dessinerSchema(plan, { theme, lien = false }) {
     ...cartes,
     ...dessus,
     table.noeud,
-    lien ? n('a', { href: 'https://labo-reseau.fr/outils/schema-reseau.html' }, signature) : signature,
+    lien ? n('a', { href: tr(URL_OUTIL.fr, URL_OUTIL.en) }, signature) : signature,
   );
   return { racine, largeur: LARGEUR, hauteur };
 }
+
+/** Adresse de l'outil, vers laquelle pointe la signature du fichier SVG. */
+const URL_OUTIL = {
+  fr: 'https://labo-reseau.fr/outils/schema-reseau.html',
+  en: 'https://labo-reseau.fr/en/tools/network-diagram.html',
+};
 
 /** Échappe un texte pour XML (contenu ou attribut). @param {string} texte */
 const echapperXML = (texte) =>
@@ -1590,8 +1854,8 @@ export const fichierSVG = (plan, theme) =>
  * @property {string} reseaux
  */
 
-/** Modèles proposés en un clic ; le premier est la saisie par défaut de la page. @type {readonly Modele[]} */
-export const MODELES = [
+/** Modèles des pages françaises. @type {readonly Modele[]} */
+const MODELES_FR = [
   {
     libelle: 'Architecture PME 3 VLAN',
     titre: 'Réseau PME · 3 VLAN',
@@ -1640,3 +1904,57 @@ export const MODELES = [
     ].join('\n'),
   },
 ];
+
+/** Modèles des pages anglaises : mêmes réseaux, noms et séparateurs (virgules) anglais. @type {readonly Modele[]} */
+const MODELES_EN = [
+  {
+    libelle: 'Small business, 3 VLANs',
+    titre: 'Small business network · 3 VLANs',
+    methode: 'trunk',
+    equipement: 'R1',
+    nommage: 'g0-0',
+    convention: 'premiere',
+    wan: '203.0.113.2/30',
+    reseaux: [
+      'Management, VLAN 10, 192.168.10.0/24',
+      'Accounting, VLAN 20, 192.168.20.0/24',
+      'Guest Wi-Fi, VLAN 30, 192.168.30.0/24',
+    ].join('\n'),
+  },
+  {
+    libelle: 'Multi-building campus',
+    titre: 'Campus · 3 buildings',
+    methode: 'l3',
+    equipement: 'SW-CORE',
+    nommage: 'g1-0',
+    convention: 'premiere',
+    wan: '198.51.100.2/30',
+    reseaux: [
+      'Bldg A · Teaching, VLAN 110, 10.20.0.0/23',
+      'Bldg A · Wi-Fi, VLAN 120, 10.20.2.0/23',
+      'Bldg B · Administration, VLAN 210, 10.20.4.0/24',
+      'Bldg B · IP phones, VLAN 220, 10.20.6.0/25',
+      'Bldg C · Research, VLAN 310, 10.20.5.0/24',
+      'Servers, VLAN 900, 10.20.6.128/26',
+      'Network management, VLAN 999, 10.20.6.192/28',
+    ].join('\n'),
+  },
+  {
+    libelle: 'Inter-VLAN routing lab',
+    titre: 'Lab · inter-VLAN routing',
+    methode: 'trunk',
+    equipement: 'R1',
+    nommage: 'g0',
+    convention: 'premiere',
+    wan: '',
+    reseaux: [
+      'Students, VLAN 10, 172.16.10.0/24',
+      'Teachers, VLAN 20, 172.16.20.0/24',
+      'Servers, VLAN 30, 172.16.30.0/24, 172.16.30.254',
+      'Management, VLAN 99, 172.16.99.0/28',
+    ].join('\n'),
+  },
+];
+
+/** Modèles proposés en un clic, dans la langue de la page ; le premier est la saisie par défaut. */
+export const modeles = () => (langue() === 'en' ? MODELES_EN : MODELES_FR);

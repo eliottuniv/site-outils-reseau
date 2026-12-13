@@ -1,7 +1,7 @@
 # Outils réseau — labo-reseau.fr
 
-Site statique en JavaScript vanilla : calculateurs réseau, schéma d'adressage, entraînement et guides, tous
-calculés dans le navigateur. Chaque push sur `main` vérifie, construit et publie le site sur GitHub Pages
+Site statique en JavaScript vanilla, en français et en anglais (`/en/`) : calculateurs réseau, schéma
+d'adressage, entraînement et guides, tous calculés dans le navigateur. Chaque push sur `main` vérifie, construit et publie le site sur GitHub Pages
 (`.github/workflows/deploy.yml`). Ce fichier complète `../../CLAUDE.md` (espace de travail) et
 `../../obsidian/CLAUDE.md` (règles des notes).
 
@@ -16,7 +16,7 @@ calculés dans le navigateur. Chaque push sur `main` vérifie, construit et publ
 | --------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `npm run dev`                           | serveur Vite, gabarit et SEO appliqués à la volée                                                    |
 | `npm run check`                         | Biome (lint et format, HTML compris) + `tsc` (JSDoc, `checkJs`) + Vitest : 0 erreur, 0 avertissement |
-| `npm run build`                         | `dist/` : 21 pages, `sitemap.xml`, `robots.txt`, service worker                                      |
+| `npm run build`                         | `dist/` : 41 pages (20 FR, 20 EN, 404), `sitemap.xml`, `robots.txt`, SW                              |
 | `npm run preview`                       | sert `dist/` (seul mode où le service worker est actif)                                              |
 | `npx vitest run tests/x.test.js`        | un seul fichier de tests                                                                             |
 | `npm run image-og`, `npm run demo:vlsm` | image de partage, GIF de démo (Chrome ou Edge headless, variable `CHROME`)                           |
@@ -30,8 +30,11 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 - `index.html`, `outils/*.html`, `guides/*.html`, pages d'information : HTML source avec des emplacements vides
   (`<header id="entete">`, `<footer id="pied">`, listes `#cartes`, `#vedettes`, `#guides`) remplis au build.
 - `src/lib/` : calculs purs, sans DOM, tous testés (`ipv4`, `ipv6`, `vlsm`, `schema-reseau`, `entrainement`, `ports`…).
-- `src/lib/catalogue.js` : outils (`principal` = lien direct dans la barre, `vedette` = carte « Nouveau » de
-  l'accueil, `lies` = « Voir aussi ») et guides. Il pilote navigation, cartes, pied de page et fil d'Ariane.
+- `src/lib/catalogue.js` : fiches bilingues des outils (`principal` = lien direct dans la barre, `vedette` = carte
+  « Nouveau » de l'accueil, `lies` = « Voir aussi »), des guides et des pages d'information, et table `ROUTES`
+  (page française ↔ page anglaise, `equivalent`). Il pilote navigation, cartes, pied, fil d'Ariane et hreflang.
+- `en/` : version anglaise (`en/tools/`, `en/guides/`, `about`, `contact`, `legal-notice`, `privacy-policy`), mêmes
+  identifiants et même script que la page française ; `scripts/manifeste.js` produit `en/manifest.webmanifest`.
 - `src/ui/` : un module par page. `src/ui/shared/` : `layout.js` (menus, thème, `creer`, `annoncer`),
   `url-state.js` (`partagerParURL`), `resultats.js` (saisie, copie, téléchargement), `binaire.js`,
   `icones.js`, `exemples.js`.
@@ -42,11 +45,13 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 ## Ajouter une page
 
 - Outil : `outils/x.html`, `src/lib/x.js` et ses tests, `src/ui/x.js` (appelle `partagerParURL` avant son premier
-  calcul), entrées `pages` et `raccourcis` de `vite.config.js`, entrée `OUTILS` du catalogue (trois outils `lies`).
+  calcul), entrées `pages` et `raccourcis` de `vite.config.js`, fiche `fr`/`en` dans `FICHES_OUTILS` (trois `lies`),
+  page anglaise `en/tools/x.html`.
 - Guide : `guides/x.html` (`<main id="contenu" class="page-info page-guide">`, `<p class="maj"><time datetime>`,
-  FAQ en `details.faq-question`), entrée `pagesGuides` de `vite.config.js`, entrée `GUIDES` (outils cités, `badge`).
-- Ensuite : chemin et nombre de questions de FAQ dans `tests/seo.test.js`, nombre de pages dans `vite.config.js`,
-  accueil, `a-propos.html` et `README.md`.
+  FAQ en `details.faq-question`), entrée `pagesGuides` de `vite.config.js`, fiche dans `FICHES_GUIDES` (outils cités,
+  `badge`), traduction `en/guides/x.html` (liens vers `/en/tools/…`, chiffres recalculés au format anglais).
+- Ensuite : chemin et nombre de questions de FAQ dans `tests/seo.test.js`, nombre de routes dans `tests/i18n.test.js`,
+  accueil, `a-propos.html`, leurs versions anglaises et `README.md`.
 
 ## Règles de code
 
@@ -56,6 +61,9 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
   Le gabarit échappe tout ce qu'il écrit (`echapper`). Le SVG du schéma est construit puis sérialisé échappé.
 - Paramètres d'URL : lus par `partagerParURL` ou par `URLSearchParams` avec validation. `tests/liens.test.js`
   vérifie qu'un lien interne ne passe que des clés lues par la page visée, et que chaque cible et ancre existe.
+- Textes écrits par JavaScript : `tr('français', 'English')` de `src/lib/i18n.js`, appelé à l'affichage, jamais au
+  chargement d'un module (la langue vient de `<html lang>`) ; `nombre()` et `compte()` pour les nombres et pluriels.
+  `tests/i18n.test.js` vérifie parité des routes, hreflang, JSON-LD et l'absence de français dans `/en/`.
 - Tests hors ligne : `fetch` simulé, aucun appel réseau réel. L'aléatoire testable est à graine (entraînement).
 - CSS : un composant qui fixe `display` doit laisser `[hidden]` efficace (`.x[hidden] { display: none; }` ou
   `:not([hidden])`) ; pas de `!important`, une spécificité plus forte à la place.

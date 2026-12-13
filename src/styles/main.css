@@ -447,6 +447,48 @@ button:disabled {
   color: var(--texte-doux);
 }
 
+/* Sélecteur de langue (FR | EN), à la fin de la navigation : dans la barre comme dans le menu mobile.
+   Chaque lien mène à la même page dans l'autre langue ; la langue de la page porte aria-current. */
+#navigation {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.nav-langues {
+  display: flex;
+  align-items: center;
+  gap: 0.1rem;
+  margin: 0;
+  padding: 0 0 0 0.4rem;
+  list-style: none;
+  border-left: 1px solid var(--bordure);
+}
+
+.nav-langues a {
+  display: block;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  color: var(--texte-doux);
+  text-decoration: none;
+  border-radius: 6px;
+  transition:
+    color var(--duree),
+    background-color var(--duree);
+}
+
+.nav-langues a:hover {
+  color: var(--texte);
+  background: var(--surface-2);
+}
+
+.nav-langues a[aria-current] {
+  color: var(--accent);
+  background: var(--accent-doux);
+}
+
 /* Interrupteur de thème : la lune propose le sombre, le soleil propose le clair. */
 .bouton-theme[aria-pressed="true"] .icone-lune,
 .bouton-theme[aria-pressed="false"] .icone-soleil {
@@ -510,6 +552,21 @@ button:disabled {
 
   .nav-liens > li > a .icone {
     display: none;
+  }
+}
+
+/* Menu mobile : les langues forment une rangée sous les liens, séparée par un filet. */
+@media (width <= 50em) {
+  .nav-langues {
+    gap: 0.5rem;
+    padding: 0.6rem 0.75rem 0.4rem;
+    border-top: 1px solid var(--bordure);
+    border-left: 0;
+  }
+
+  .nav-langues a {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.95rem;
   }
 }
 
@@ -3508,6 +3565,10 @@ select option {
     content: "Couche ";
   }
 
+  .tableau-ports:lang(en) tbody tr:not(.groupe) > :nth-child(4)::before {
+    content: "Layer ";
+  }
+
   .tableau-ports tbody tr:not(.groupe) > :nth-child(5) {
     grid-area: usage;
     margin-top: 0.15rem;
@@ -3534,6 +3595,10 @@ select option {
 
   #plages-ipv4 td:nth-child(3)::before {
     content: "Portée : ";
+  }
+
+  #plages-ipv4:lang(en) td:nth-child(3)::before {
+    content: "Scope: ";
   }
 
   .tableau-plages tbody td:last-child {

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Convert decimal, binary and hexadecimal numbers, a subnet mask to its CIDR prefix and back, and an IPv4 address to an integer. Method, example and FAQ." />
+    <title>Binary, Hex and Subnet Mask Converter · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/convertisseur.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Number and mask converter</h1>
+
+      <section aria-labelledby="titre-bases" class="bloc">
+        <h2 id="titre-bases">Decimal, binary, hexadecimal</h2>
+        <p class="aide">Type a number in any field: the other two update instantly.</p>
+        <form class="saisie grille-bases" id="formulaire-bases" novalidate>
+          <div>
+            <label for="nombre-dec">Decimal</label>
+            <input id="nombre-dec" data-base="dec" type="text" inputmode="numeric" value="192" autocomplete="off" spellcheck="false" />
+          </div>
+          <div>
+            <label for="nombre-bin">Binary</label>
+            <input id="nombre-bin" data-base="bin" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" />
+          </div>
+          <div>
+            <label for="nombre-hex">Hexadecimal</label>
+            <input id="nombre-hex" data-base="hex" type="text" autocomplete="off" spellcheck="false" autocapitalize="characters" />
+          </div>
+        </form>
+        <p class="erreur" id="erreur-bases" aria-live="polite"></p>
+      </section>
+
+      <section aria-labelledby="titre-masque" class="bloc">
+        <h2 id="titre-masque">Subnet mask ↔ CIDR prefix</h2>
+        <form class="saisie" id="formulaire-masque" novalidate>
+          <label for="masque">Mask or prefix</label>
+          <p class="aide" id="aide-masque">For example <code>/26</code>, <code>26</code> or <code>255.255.255.192</code>.</p>
+          <input id="masque" type="text" value="/26" autocomplete="off" spellcheck="false" aria-describedby="aide-masque" />
+          <p class="erreur" id="erreur-masque" aria-live="polite"></p>
+        </form>
+        <div class="tableau-defilant" id="resultat-masque">
+          <table class="resultats">
+            <caption class="visuellement-cache">Forms of the mask</caption>
+            <tbody id="lignes-masque"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-adresse" class="bloc">
+        <h2 id="titre-adresse">IPv4 address as a number</h2>
+        <form class="saisie" id="formulaire-adresse" novalidate>
+          <label for="adresse">IPv4 address</label>
+          <p class="aide" id="aide-adresse">For example <code>192.168.1.10</code>.</p>
+          <input id="adresse" type="text" value="192.168.1.10" autocomplete="off" spellcheck="false" aria-describedby="aide-adresse" />
+          <p class="erreur" id="erreur-adresse" aria-live="polite"></p>
+        </form>
+        <div class="tableau-defilant" id="resultat-adresse">
+          <table class="resultats">
+            <caption class="visuellement-cache">Forms of the address</caption>
+            <tbody id="lignes-adresse"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Understanding the conversions</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>The principle</h3>
+            <p>
+              The same number can be written in several bases. In binary (base 2), each digit is worth a power
+              of 2; in hexadecimal (base 16), you count from 0 to 9 and then from A to F.
+            </p>
+            <p>
+              One hexadecimal digit stands for exactly 4 bits, and an octet (8 bits) is written with 2 hex digits,
+              from <code>00</code> to <code>FF</code>. That is why networking mixes all three: decimal for IPv4,
+              binary for subnet masks, hexadecimal for IPv6 and MAC addresses.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>The method</h3>
+            <p>For an octet, break the value down into powers of 2, from the largest to the smallest:</p>
+            <pre class="formule">weight: 128 64 32 16 8 4 2 1
+192   =   1  1  0  0 0 0 0 0</pre>
+            <p>An IPv4 address <code>a.b.c.d</code> is the integer:</p>
+            <pre class="formule">a × 2^24 + b × 2^16 + c × 2^8 + d</pre>
+            <p>A prefix <code>/n</code> is the number of bits set to 1 in the mask.</p>
+          </article>
+        </div>
+
+        <h3>Worked example: 192.168.1.10</h3>
+        <ol class="etapes">
+          <li>
+            <strong>First octet.</strong> 192 = 128 + 64, that is <code>11000000</code> in binary. Split into two
+            groups of 4 bits, <code>1100</code> = C and <code>0000</code> = 0: <code>C0</code> in hexadecimal.
+          </li>
+          <li>
+            <strong>Other octets.</strong> 168 = <code>A8</code>, 1 = <code>01</code>, 10 = <code>0A</code>: the
+            address is <code>0xC0A8010A</code>.
+          </li>
+          <li>
+            <strong>Integer.</strong> 192 × 16,777,216 + 168 × 65,536 + 1 × 256 + 10 = <code>3232235786</code>.
+          </li>
+          <li>
+            <strong>Mask.</strong> <code>/26</code> = 8 + 8 + 8 + 2 bits set to 1; the last octet is
+            <code>11000000</code> = 192, hence <code>255.255.255.192</code>.
+          </li>
+        </ol>
+
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Which values can a subnet mask octet take?</summary>
+            <div class="faq-reponse">
+              <p>
+                The 1 bits of a mask are contiguous, on the left. A mask octet can therefore only be 0, 128, 192,
+                224, 240, 248, 252, 254 or 255. A mask such as <code>255.0.255.0</code> is not valid.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is hexadecimal used for in networking?</summary>
+            <div class="faq-reponse">
+              <p>
+                It condenses binary: 4 bits per digit. You find it in IPv6 addresses (8 groups of 4 digits), MAC
+                addresses (6 octets), packet captures and header fields such as the EtherType (<code>0x0800</code>
+                for IPv4).
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Why convert an IPv4 address to an integer?</summary>
+            <div class="faq-reponse">
+              <p>
+                As an integer, an address range becomes a plain interval: comparing, sorting or storing addresses
+                in a database gets very easy. Beware of signed 32-bit integers: addresses from
+                <code>128.0.0.0</code> upward exceed 2,147,483,647 and turn negative.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

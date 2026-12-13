@@ -14,10 +14,12 @@ import {
   recupererInfos,
   recupererJSON,
   typeConnexion,
-  URL_INFOS,
   URL_IPV4,
   URL_IPV64,
+  urlInfos,
 } from '../src/lib/mon-ip.js';
+
+const URL_INFOS_FR = urlInfos();
 
 /** @typedef {import('../src/lib/mon-ip.js').Fetch} Fetch */
 /** @typedef {import('../src/lib/mon-ip.js').InfosConnexion} InfosConnexion */
@@ -125,22 +127,22 @@ describe('recupererJSON', () => {
     );
   });
   it('signale un service injoignable (bloqueur de publicités, réseau coupé)', async () => {
-    await expect(recupererJSON(URL_INFOS, { fetch: fauxFetch({}) })).rejects.toMatchObject({
+    await expect(recupererJSON(URL_INFOS_FR, { fetch: fauxFetch({}) })).rejects.toMatchObject({
       name: 'ErreurReseau',
       code: 'reseau',
     });
   });
   it('signale un code HTTP d’erreur', async () => {
-    const fetch = fauxFetch({ [URL_INFOS]: json({ message: 'Too many requests' }, 429) });
-    await expect(recupererJSON(URL_INFOS, { fetch })).rejects.toMatchObject({ code: 'http', message: /429/ });
+    const fetch = fauxFetch({ [URL_INFOS_FR]: json({ message: 'Too many requests' }, 429) });
+    await expect(recupererJSON(URL_INFOS_FR, { fetch })).rejects.toMatchObject({ code: 'http', message: /429/ });
   });
   it('signale une réponse qui n’est pas du JSON', async () => {
-    const fetch = fauxFetch({ [URL_INFOS]: new Response('<html>Bloqué</html>', { status: 200 }) });
-    await expect(recupererJSON(URL_INFOS, { fetch })).rejects.toMatchObject({ code: 'reponse' });
+    const fetch = fauxFetch({ [URL_INFOS_FR]: new Response('<html>Bloqué</html>', { status: 200 }) });
+    await expect(recupererJSON(URL_INFOS_FR, { fetch })).rejects.toMatchObject({ code: 'reponse' });
   });
   it(`abandonne après ${DELAI_REQUETE / 1000} s par défaut`, async () => {
     vi.useFakeTimers();
-    const promesse = recupererJSON(URL_INFOS, { fetch: fetchSuspendu });
+    const promesse = recupererJSON(URL_INFOS_FR, { fetch: fetchSuspendu });
     const verification = expect(promesse).rejects.toMatchObject({ code: 'delai', message: 'Pas de réponse en 5 s.' });
     await vi.advanceTimersByTimeAsync(DELAI_REQUETE - 1);
     await vi.advanceTimersByTimeAsync(1);
@@ -157,13 +159,13 @@ describe('recupererJSON', () => {
   });
   it('propage l’annulation demandée par l’appelant sans la confondre avec un délai', async () => {
     const controleur = new AbortController();
-    const promesse = recupererJSON(URL_INFOS, { fetch: fetchSuspendu, signal: controleur.signal });
+    const promesse = recupererJSON(URL_INFOS_FR, { fetch: fetchSuspendu, signal: controleur.signal });
     controleur.abort();
     await expect(promesse).rejects.toMatchObject({ name: 'AbortError' });
   });
   it('n’appelle pas fetch si la requête est déjà annulée', async () => {
     const fetch = fauxFetch({});
-    await expect(recupererJSON(URL_INFOS, { fetch, signal: AbortSignal.abort() })).rejects.toMatchObject({
+    await expect(recupererJSON(URL_INFOS_FR, { fetch, signal: AbortSignal.abort() })).rejects.toMatchObject({
       name: 'AbortError',
     });
     expect(fetch).not.toHaveBeenCalled();
@@ -301,7 +303,7 @@ describe('lireInfos', () => {
 
 describe('recupererInfos', () => {
   it('interroge ipwho.is et met en forme sa réponse', async () => {
-    const fetch = fauxFetch({ [URL_INFOS]: IPWHOIS });
+    const fetch = fauxFetch({ [URL_INFOS_FR]: IPWHOIS });
     await expect(recupererInfos({ fetch })).resolves.toMatchObject({ fai: 'Orange', asn: 3215 });
   });
   it('rejette proprement si ipwho.is est bloqué', async () => {

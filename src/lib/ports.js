@@ -3,6 +3,8 @@
  * compte des accents ni de la casse. Logique pure, sans DOM.
  */
 
+import { tr } from './i18n.js';
+
 /**
  * @typedef {object} EntreePort une ligne du tableau
  * @property {[number, number][]} plages ports couverts, bornes incluses ; vide pour un protocole sans port
@@ -77,7 +79,10 @@ export function correspond(entree, { recherche, transport, categorie }) {
  * @param {number} total
  */
 export function compteLignes(affichees, total) {
-  if (affichees === total) return `Les ${total} protocoles du tableau sont affichés.`;
-  if (affichees === 0) return `Aucun protocole ne correspond, sur ${total}.`;
-  return `${affichees} protocole${affichees > 1 ? 's' : ''} sur ${total}.`;
+  if (affichees === total)
+    return tr(`Les ${total} protocoles du tableau sont affichés.`, `All ${total} protocols in the table are shown.`);
+  if (affichees === 0)
+    return tr(`Aucun protocole ne correspond, sur ${total}.`, `No protocol matches, out of ${total}.`);
+  const s = affichees > 1 ? 's' : '';
+  return tr(`${affichees} protocole${s} sur ${total}.`, `${affichees} protocol${s} out of ${total}.`);
 }

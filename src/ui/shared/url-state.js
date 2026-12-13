@@ -4,6 +4,7 @@
  * mise à jour (sans nouvelle entrée d'historique). Un bouton « Copier le lien » est ajouté sous le titre.
  */
 
+import { tr } from '../../lib/i18n.js';
 import { ErreurSaisie } from '../../lib/ipv4.js';
 import { COCHE, ecrireEtat, lireEtat } from '../../lib/partage.js';
 import { creer } from './layout.js';
@@ -42,7 +43,11 @@ const defautDe = (/** @type {Champ} */ c) => {
  */
 export function partagerParURL(
   liste,
-  { groupes = [], aide = 'Le lien conserve vos saisies.', bouton = 'Copier le lien' } = {},
+  {
+    groupes = [],
+    aide = tr('Le lien conserve vos saisies.', 'The link keeps what you typed.'),
+    bouton = tr('Copier le lien', 'Copy link'),
+  } = {},
 ) {
   const champs = new Map(liste);
   const cles = [...champs.keys()];
@@ -146,7 +151,7 @@ export function partagerParURL(
 function ajouterBoutonPartage(url, aide, texte) {
   const titre = document.querySelector('main h1');
   if (!titre) return;
-  const bouton = boutonCopier(url, 'Lien vers ce résultat', texte);
+  const bouton = boutonCopier(url, tr('Lien vers ce résultat', 'Link to this result'), texte);
   bouton.setAttribute('aria-describedby', 'aide-partage');
   const zone = creer('div', { class: 'partage' });
   zone.append(bouton, creer('span', { class: 'aide', id: 'aide-partage' }, aide));

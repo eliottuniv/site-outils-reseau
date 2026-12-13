@@ -1,8 +1,10 @@
 /**
  * Appels aux services externes, communs aux outils qui en ont besoin (« Mon adresse IP », « Recherche
- * DNS ») : délai maximal, annulation, et erreurs typées que l'interface traduit en français.
+ * DNS ») : délai maximal, annulation, et erreurs typées que l'interface explique à l'utilisateur.
  * La fonction `fetch` est injectable : les tests simulent chaque cas sans réseau.
  */
+
+import { tr } from './i18n.js';
 
 /** Délai maximal d'une requête, en millisecondes : au-delà, le service est considéré injoignable. */
 export const DELAI_REQUETE = 5000;
@@ -34,6 +36,9 @@ export class ErreurReseau extends Error {
  * @property {string} [accept] type de réponse demandé (en-tête Accept)
  */
 
+/** @param {number} delai en millisecondes */
+const pasDeReponse = (delai) => tr(`Pas de réponse en ${delai / 1000} s.`, `No response within ${delai / 1000} s.`);
+
 /**
  * Lit une réponse JSON, avec un délai maximal. Les cookies et le référent ne sont pas transmis,
  * et le cache HTTP est contourné pour qu'« Actualiser » interroge vraiment le service.
@@ -55,7 +60,7 @@ export async function recupererJSON(
   const relayer = () => controleur.abort();
   signal?.addEventListener('abort', relayer);
   try {
-    if (signal?.aborted) throw new DOMException('Requête annulée.', 'AbortError');
+    if (signal?.aborted) throw new DOMException(tr('Requête annulée.', 'Request aborted.'), 'AbortError');
     let reponse;
     try {
       reponse = await fetch(url, {
@@ -66,19 +71,29 @@ export async function recupererJSON(
         headers: { Accept: accept },
       });
     } catch (erreur) {
-      if (delaiDepasse) throw new ErreurReseau('delai', `Pas de réponse en ${delai / 1000} s.`);
+      if (delaiDepasse) throw new ErreurReseau('delai', pasDeReponse(delai));
       // Annulation par l'appelant : l'erreur d'origine (AbortError) est propagée telle quelle.
       if (signal?.aborted) throw erreur;
       // fetch rejette avec une TypeError : réseau coupé, DNS, CORS ou requête bloquée par une extension.
-      throw new ErreurReseau('reseau', 'Le service est injoignable.');
+      throw new ErreurReseau('reseau', tr('Le service est injoignable.', 'The service cannot be reached.'));
     }
-    if (!reponse.ok) throw new ErreurReseau('http', `Le service a répondu avec le code ${reponse.status}.`);
+    if (!reponse.ok)
+      throw new ErreurReseau(
+        'http',
+        tr(
+          `Le service a répondu avec le code ${reponse.status}.`,
+          `The service answered with status code ${reponse.status}.`,
+        ),
+      );
     try {
       return await reponse.json();
     } catch (erreur) {
-      if (delaiDepasse) throw new ErreurReseau('delai', `Pas de réponse en ${delai / 1000} s.`);
+      if (delaiDepasse) throw new ErreurReseau('delai', pasDeReponse(delai));
       if (signal?.aborted) throw erreur;
-      throw new ErreurReseau('reponse', 'Le service a renvoyé une réponse illisible.');
+      throw new ErreurReseau(
+        'reponse',
+        tr('Le service a renvoyé une réponse illisible.', 'The service returned an unreadable response.'),
+      );
     }
   } finally {
     clearTimeout(minuteur);

@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Filterable list of common TCP and UDP ports: HTTP, HTTPS, SSH, DNS, DHCP, BGP, SNMP, LDAP, SMB, RDP, WireGuard… OSI layer, transport and use." />
+    <title>Common TCP and UDP Ports: The List to Know · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/guide-ports.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info page-guide">
+      <p class="surtitre">Cheat sheet and reference table</p>
+      <h1>Common TCP and UDP ports</h1>
+      <p class="chapeau">
+        22 for SSH, 53 for DNS, 443 for HTTPS: port numbers come up in every firewall, NAT or ACL configuration, and in
+        every networking exam. Here are the 64 protocols to know, with their transport, their OSI layer and their
+        actual use, in a table you can filter.
+      </p>
+      <p class="maj">Updated on <time datetime="2026-12-13">13 December 2026</time>.</p>
+
+      <section aria-labelledby="titre-principe">
+        <h2 id="titre-principe">1. Port, transport and OSI layer</h2>
+        <p>
+          A port is a 16-bit number, from 0 to 65,535, that identifies a service on a host: the IP address leads to the
+          host, the port to the program. It belongs to the transport layer, and TCP and UDP each have their own 65,536
+          ports: TCP 53 and UDP 53 are two different ports.
+        </p>
+        <ul>
+          <li>
+            <strong>Well-known ports</strong>, from 0 to 1023: assigned by IANA to standard services (22, 80, 443…). On
+            Linux, only an administrator can make a program listen on them.
+          </li>
+          <li>
+            <strong>Registered ports</strong>, from 1024 to 49,151: declared by software vendors (3306 for MySQL, 3389
+            for RDP).
+          </li>
+          <li>
+            <strong>Dynamic ports</strong>, from 49,152 to 65,535: picked on the fly by the client as the source port
+            of each connection.
+          </li>
+        </ul>
+        <p>
+          TCP sets up a reliable, ordered connection (web, SSH, email); UDP sends its datagrams without a connection,
+          faster, for short or real-time exchanges (DNS, DHCP, voice). Some protocols use neither: OSPF, ICMP or ESP are
+          carried directly by IP, which tells them apart by a protocol number, not by a port.
+        </p>
+        <p class="note">
+          The “OSI layer” column shows the service provided: routing protocols are listed at layer 3, even when they
+          travel inside TCP (BGP) or UDP (RIP), and so is a VPN that carries IP packets.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-tableau">
+        <h2 id="titre-tableau">2. The table of ports to know</h2>
+        <search aria-label="Filter the ports table">
+        <form class="filtres-ports" id="filtres" hidden>
+          <div class="filtre-recherche">
+            <label for="recherche">Search for a port, a protocol or a use</label>
+            <input id="recherche" name="q" type="text" placeholder="443, ssh, vpn, directory…" autocomplete="off"
+              spellcheck="false" autocapitalize="off" enterkeyhint="search" aria-describedby="compte-ports" />
+          </div>
+          <div>
+            <label for="transport">Transport</label>
+            <select id="transport" name="transport">
+              <option value="" selected>All</option>
+              <option value="tcp">TCP</option>
+              <option value="udp">UDP</option>
+              <option value="ip">Directly over IP</option>
+            </select>
+          </div>
+          <div>
+            <label for="categorie">Category</label>
+            <select id="categorie" name="categorie">
+              <option value="" selected>All</option>
+                <option value="web">Web</option>
+                <option value="distance">Remote access</option>
+                <option value="fichiers">Files and printing</option>
+                <option value="messagerie">Email</option>
+                <option value="infrastructure">Names, addresses and time</option>
+                <option value="annuaire">Directory and authentication</option>
+                <option value="supervision">Monitoring and management</option>
+                <option value="routage">Routing and redundancy</option>
+                <option value="vpn">VPNs and tunnels</option>
+                <option value="voix">Voice, video and IoT</option>
+                <option value="bdd">Databases</option>
+                <option value="controle">Control and diagnostics</option>
+            </select>
+          </div>
+          <button type="reset">Show all</button>
+        </form>
+        </search>
+        <p class="aide compte-ports" id="compte-ports" aria-live="polite"></p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-ports">
+            <caption class="visuellement-cache">
+              Common TCP and UDP ports, by category: port, transport, protocol, OSI layer and use
+            </caption>
+            <thead>
+              <tr><th scope="col">Port</th><th scope="col">Transport</th><th scope="col">Protocol</th><th scope="col">OSI layer</th><th scope="col">Use</th></tr>
+            </thead>
+            <tbody data-categorie="web">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Web</th></tr>
+              <tr data-ports="80" data-transport="tcp" data-mots="web browser website"><td class="mono">80</td><td>TCP</td><th scope="row">HTTP</th><td>7 · Application</td><td>Unencrypted web pages; a well-configured server redirects them to HTTPS.</td></tr>
+              <tr data-ports="443" data-transport="tcp udp" data-mots="tls ssl quic http3 web browser"><td class="mono">443</td><td>TCP, UDP</td><th scope="row">HTTPS</th><td>7 · Application</td><td>Web encrypted with TLS; over UDP, HTTP/3 on QUIC.</td></tr>
+              <tr data-ports="8080" data-transport="tcp" data-mots="proxy tomcat web alternate"><td class="mono">8080</td><td>TCP</td><th scope="row">HTTP alternate</th><td>7 · Application</td><td>Proxies, application servers (Tomcat, Jenkins) and test services.</td></tr>
+              <tr data-ports="8443" data-transport="tcp" data-mots="admin console tls alternate"><td class="mono">8443</td><td>TCP</td><th scope="row">HTTPS alternate</th><td>7 · Application</td><td>Web management consoles: Wi-Fi controllers, hypervisors, firewalls.</td></tr>
+              <tr data-ports="3128" data-transport="tcp" data-mots="squid cache filtering"><td class="mono">3128</td><td>TCP</td><th scope="row">Squid proxy</th><td>7 · Application</td><td>Corporate web proxy: website filtering and caching.</td></tr>
+            </tbody>
+            <tbody data-categorie="distance">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Remote access</th></tr>
+              <tr data-ports="22" data-transport="tcp" data-mots="sftp scp putty openssh terminal shell"><td class="mono">22</td><td>TCP</td><th scope="row">SSH</th><td>7 · Application</td><td>Encrypted remote administration of servers and network devices; SFTP and SCP transfers.</td></tr>
+              <tr data-ports="23" data-transport="tcp" data-mots="console cisco"><td class="mono">23</td><td>TCP</td><th scope="row">Telnet</th><td>7 · Application</td><td>Unencrypted ancestor of SSH: credentials in clear text, to keep for lab setups only.</td></tr>
+              <tr data-ports="3389" data-transport="tcp udp" data-mots="remote desktop windows mstsc"><td class="mono">3389</td><td>TCP, UDP</td><th scope="row">RDP</th><td>7 · Application</td><td>Windows Remote Desktop; never expose it directly on the Internet.</td></tr>
+              <tr data-ports="5900" data-transport="tcp" data-mots="screen sharing remote control"><td class="mono">5900</td><td>TCP</td><th scope="row">VNC</th><td>7 · Application</td><td>Remote control of a screen, on every operating system.</td></tr>
+            </tbody>
+            <tbody data-categorie="fichiers">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Files and printing</th></tr>
+              <tr data-ports="20-21" data-transport="tcp" data-mots="file transfer filezilla"><td class="mono">20–21</td><td>TCP</td><th scope="row">FTP</th><td>7 · Application</td><td>Unencrypted file transfer: 21 for commands, 20 for data in active mode.</td></tr>
+              <tr data-ports="69" data-transport="udp" data-mots="pxe ios cisco backup boot"><td class="mono">69</td><td>UDP</td><th scope="row">TFTP</th><td>7 · Application</td><td>Transfer without authentication: Cisco configuration backups, IOS images, PXE boot.</td></tr>
+              <tr data-ports="137-139" data-transport="tcp udp" data-mots="smb windows network neighborhood"><td class="mono">137–139</td><td>TCP, UDP</td><th scope="row">NetBIOS</th><td>5 · Session</td><td>Legacy Windows network neighbourhood: names (137), datagrams (138), sessions (139).</td></tr>
+              <tr data-ports="445" data-transport="tcp" data-mots="cifs samba windows share"><td class="mono">445</td><td>TCP</td><th scope="row">SMB</th><td>7 · Application</td><td>Windows file and printer sharing, and Samba on Linux.</td></tr>
+              <tr data-ports="2049" data-transport="tcp udp" data-mots="unix linux mount storage share"><td class="mono">2049</td><td>TCP, UDP</td><th scope="row">NFS</th><td>7 · Application</td><td>Unix and Linux file sharing, hypervisor storage.</td></tr>
+              <tr data-ports="631" data-transport="tcp" data-mots="cups airprint printer printing"><td class="mono">631</td><td>TCP</td><th scope="row">IPP</th><td>7 · Application</td><td>Printing with the Internet Printing Protocol, used by CUPS and AirPrint.</td></tr>
+              <tr data-ports="9100" data-transport="tcp" data-mots="printer printing raw jetdirect"><td class="mono">9100</td><td>TCP</td><th scope="row">Raw printing</th><td>7 · Application</td><td>Raw delivery of print jobs to network printers (RAW, JetDirect).</td></tr>
+            </tbody>
+            <tbody data-categorie="messagerie">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Email</th></tr>
+              <tr data-ports="25" data-transport="tcp" data-mots="mail email relay"><td class="mono">25</td><td>TCP</td><th scope="row">SMTP</th><td>7 · Application</td><td>Mail relay between mail servers.</td></tr>
+              <tr data-ports="587" data-transport="tcp" data-mots="submission starttls mail email"><td class="mono">587</td><td>TCP</td><th scope="row">SMTP (submission)</th><td>7 · Application</td><td>Sending mail from an email client, authenticated and encrypted with STARTTLS.</td></tr>
+              <tr data-ports="465" data-transport="tcp" data-mots="tls submission mail email"><td class="mono">465</td><td>TCP</td><th scope="row">SMTPS</th><td>7 · Application</td><td>Mail submission encrypted with TLS from the start (RFC 8314).</td></tr>
+              <tr data-ports="110" data-transport="tcp" data-mots="mail email inbox"><td class="mono">110</td><td>TCP</td><th scope="row">POP3</th><td>7 · Application</td><td>Mail retrieval: messages are downloaded then, often, deleted from the server.</td></tr>
+              <tr data-ports="995" data-transport="tcp" data-mots="pop3 tls mail email"><td class="mono">995</td><td>TCP</td><th scope="row">POP3S</th><td>7 · Application</td><td>POP3 encrypted with TLS.</td></tr>
+              <tr data-ports="143" data-transport="tcp" data-mots="mail email inbox"><td class="mono">143</td><td>TCP</td><th scope="row">IMAP</th><td>7 · Application</td><td>Reading mail kept on the server, synchronised across devices.</td></tr>
+              <tr data-ports="993" data-transport="tcp" data-mots="imap tls mail email"><td class="mono">993</td><td>TCP</td><th scope="row">IMAPS</th><td>7 · Application</td><td>IMAP encrypted with TLS.</td></tr>
+            </tbody>
+            <tbody data-categorie="infrastructure">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Names, addresses and time</th></tr>
+              <tr data-ports="53" data-transport="udp tcp" data-mots="name resolution domain nslookup dig bind"><td class="mono">53</td><td>UDP, TCP</td><th scope="row">DNS</th><td>7 · Application</td><td>Domain name resolution: UDP for queries, TCP for large answers and zone transfers.</td></tr>
+              <tr data-ports="853" data-transport="tcp udp" data-mots="dns over tls quic dot doq"><td class="mono">853</td><td>TCP, UDP</td><th scope="row">Encrypted DNS (DoT, DoQ)</th><td>7 · Application</td><td>DNS over TLS on TCP, or over QUIC on UDP, for private queries.</td></tr>
+              <tr data-ports="67, 68" data-transport="udp" data-mots="bootp automatic address relay ip helper"><td class="mono">67, 68</td><td>UDP</td><th scope="row">DHCP</th><td>7 · Application</td><td>Automatic assignment of IPv4 addresses: 67 on the server side, 68 on the client side.</td></tr>
+              <tr data-ports="546, 547" data-transport="udp" data-mots="ipv6 automatic address"><td class="mono">546, 547</td><td>UDP</td><th scope="row">DHCPv6</th><td>7 · Application</td><td>Assignment of IPv6 addresses: 546 on the client side, 547 on the server side.</td></tr>
+              <tr data-ports="123" data-transport="udp" data-mots="time clock sync"><td class="mono">123</td><td>UDP</td><th scope="row">NTP</th><td>7 · Application</td><td>Clock synchronisation, essential for logs and Kerberos.</td></tr>
+              <tr data-ports="5353" data-transport="udp" data-mots="bonjour avahi multicast dns airplay chromecast discovery"><td class="mono">5353</td><td>UDP</td><th scope="row">mDNS</th><td>7 · Application</td><td>Discovery of local network services without a DNS server: Bonjour, Avahi, AirPlay.</td></tr>
+            </tbody>
+            <tbody data-categorie="annuaire">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Directory and authentication</th></tr>
+              <tr data-ports="88" data-transport="tcp udp" data-mots="active directory ad windows ticket"><td class="mono">88</td><td>TCP, UDP</td><th scope="row">Kerberos</th><td>7 · Application</td><td>Authentication of the users and services of an Active Directory domain.</td></tr>
+              <tr data-ports="389" data-transport="tcp udp" data-mots="directory active directory ad openldap"><td class="mono">389</td><td>TCP, UDP</td><th scope="row">LDAP</th><td>7 · Application</td><td>Directory queries (Active Directory, OpenLDAP): accounts, groups, computers.</td></tr>
+              <tr data-ports="636" data-transport="tcp" data-mots="ldap tls directory"><td class="mono">636</td><td>TCP</td><th scope="row">LDAPS</th><td>7 · Application</td><td>LDAP encrypted with TLS.</td></tr>
+              <tr data-ports="1812, 1813" data-transport="udp" data-mots="802.1x wpa2 wpa3 enterprise aaa nps freeradius eap wifi"><td class="mono">1812, 1813</td><td>UDP</td><th scope="row">RADIUS</th><td>7 · Application</td><td>802.1X and enterprise Wi-Fi authentication (1812), session accounting (1813).</td></tr>
+              <tr data-ports="49" data-transport="tcp" data-mots="aaa cisco"><td class="mono">49</td><td>TCP</td><th scope="row">TACACS+</th><td>7 · Application</td><td>Authentication of administrators on Cisco devices, with command-by-command authorisation.</td></tr>
+            </tbody>
+            <tbody data-categorie="supervision">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Monitoring and management</th></tr>
+              <tr data-ports="161" data-transport="udp" data-mots="monitoring zabbix centreon nagios mib"><td class="mono">161</td><td>UDP</td><th scope="row">SNMP</th><td>7 · Application</td><td>Polling of devices by the monitoring system: traffic, port status, load.</td></tr>
+              <tr data-ports="162" data-transport="udp" data-mots="trap alert monitoring"><td class="mono">162</td><td>UDP</td><th scope="row">SNMP Trap</th><td>7 · Application</td><td>Alerts sent by devices on their own to the monitoring server.</td></tr>
+              <tr data-ports="514" data-transport="udp" data-mots="logs logging rsyslog"><td class="mono">514</td><td>UDP</td><th scope="row">Syslog</th><td>7 · Application</td><td>Central collection of the logs of servers and network devices.</td></tr>
+              <tr data-ports="830" data-transport="tcp" data-mots="automation ansible yang ssh"><td class="mono">830</td><td>TCP</td><th scope="row">NETCONF</th><td>7 · Application</td><td>Automated configuration of devices over SSH, in XML: Ansible, Python scripts.</td></tr>
+            </tbody>
+            <tbody data-categorie="routage">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Routing and redundancy</th></tr>
+              <tr data-ports="179" data-transport="tcp" data-mots="routing as isp ebgp ibgp"><td class="mono">179</td><td>TCP</td><th scope="row">BGP</th><td>3 · Network</td><td>Routing between providers and autonomous systems: the backbone of the Internet.</td></tr>
+              <tr data-ports="520" data-transport="udp" data-mots="ripv2 ripng routing 521"><td class="mono">520</td><td>UDP</td><th scope="row">RIP</th><td>3 · Network</td><td>Distance-vector routing, limited to 15 hops; RIPng, for IPv6, uses port 521.</td></tr>
+              <tr data-ports="1985" data-transport="udp" data-mots="redundancy gateway fhrp cisco"><td class="mono">1985</td><td>UDP</td><th scope="row">HSRP</th><td>3 · Network</td><td>Virtual gateway shared between two Cisco routers, for redundancy.</td></tr>
+              <tr data-ports="" data-transport="ip" data-mots="routing link state area"><td class="mono">—</td><td>IP, protocol 89</td><th scope="row">OSPF</th><td>3 · Network</td><td>Link-state routing of enterprise networks; multicast 224.0.0.5 and 224.0.0.6.</td></tr>
+              <tr data-ports="" data-transport="ip" data-mots="routing cisco"><td class="mono">—</td><td>IP, protocol 88</td><th scope="row">EIGRP</th><td>3 · Network</td><td>Cisco advanced distance-vector routing; multicast 224.0.0.10.</td></tr>
+              <tr data-ports="" data-transport="ip" data-mots="redundancy gateway fhrp"><td class="mono">—</td><td>IP, protocol 112</td><th scope="row">VRRP</th><td>3 · Network</td><td>Redundant virtual gateway, open standard (RFC 5798); multicast 224.0.0.18.</td></tr>
+            </tbody>
+            <tbody data-categorie="vpn">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">VPNs and tunnels</th></tr>
+              <tr data-ports="51820" data-transport="udp" data-mots="vpn tunnel"><td class="mono">51820</td><td>UDP</td><th scope="row">WireGuard</th><td>3 · Network</td><td>Modern, lightweight VPN; default port, which can be changed in the configuration.</td></tr>
+              <tr data-ports="500" data-transport="udp" data-mots="ipsec vpn isakmp"><td class="mono">500</td><td>UDP</td><th scope="row">IKE (IPsec)</th><td>7 · Application</td><td>Negotiation of the keys and settings of IPsec tunnels.</td></tr>
+              <tr data-ports="4500" data-transport="udp" data-mots="ipsec vpn nat traversal"><td class="mono">4500</td><td>UDP</td><th scope="row">IPsec NAT-T</th><td>3 · Network</td><td>IPsec encapsulated in UDP to get through NAT.</td></tr>
+              <tr data-ports="1194" data-transport="udp tcp" data-mots="vpn tunnel tun tap"><td class="mono">1194</td><td>UDP, TCP</td><th scope="row">OpenVPN</th><td>3 · Network</td><td>VPN over TLS; also works over TCP, often on port 443 to get through firewalls.</td></tr>
+              <tr data-ports="1701" data-transport="udp" data-mots="vpn tunnel"><td class="mono">1701</td><td>UDP</td><th scope="row">L2TP</th><td>2 · Data link</td><td>Layer 2 tunnel, almost always combined with IPsec (L2TP/IPsec).</td></tr>
+              <tr data-ports="" data-transport="ip" data-mots="ipsec vpn encryption"><td class="mono">—</td><td>IP, protocol 50</td><th scope="row">ESP (IPsec)</th><td>3 · Network</td><td>Encryption and authentication of the packets of an IPsec tunnel.</td></tr>
+              <tr data-ports="" data-transport="ip" data-mots="ipsec"><td class="mono">—</td><td>IP, protocol 51</td><th scope="row">AH (IPsec)</th><td>3 · Network</td><td>Authentication of IPsec packets without encryption; incompatible with NAT.</td></tr>
+              <tr data-ports="" data-transport="ip" data-mots="tunnel"><td class="mono">—</td><td>IP, protocol 47</td><th scope="row">GRE</th><td>3 · Network</td><td>Generic tunnel between routers, often protected by IPsec.</td></tr>
+            </tbody>
+            <tbody data-categorie="voix">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Voice, video and IoT</th></tr>
+              <tr data-ports="5060" data-transport="udp tcp" data-mots="voip telephony phone asterisk 3cx"><td class="mono">5060</td><td>UDP, TCP</td><th scope="row">SIP</th><td>7 · Application</td><td>Signalling of IP telephony: setting up and ending calls.</td></tr>
+              <tr data-ports="5061" data-transport="tcp" data-mots="sips voip telephony tls"><td class="mono">5061</td><td>TCP</td><th scope="row">SIP over TLS</th><td>7 · Application</td><td>Encrypted SIP signalling.</td></tr>
+              <tr data-ports="10000-20000" data-transport="udp" data-mots="voice video voip srtp telephony"><td class="mono">10000–20000</td><td>UDP</td><th scope="row">RTP</th><td>7 · Application</td><td>Audio and video streams of calls; Asterisk range, Cisco uses 16384 to 32767.</td></tr>
+              <tr data-ports="3478" data-transport="udp tcp" data-mots="webrtc nat video conferencing"><td class="mono">3478</td><td>UDP, TCP</td><th scope="row">STUN, TURN</th><td>7 · Application</td><td>NAT traversal for video conferencing and WebRTC.</td></tr>
+              <tr data-ports="1883" data-transport="tcp" data-mots="iot connected devices home automation mosquitto 8883"><td class="mono">1883</td><td>TCP</td><th scope="row">MQTT</th><td>7 · Application</td><td>Messages of connected devices; 8883 for MQTT encrypted with TLS.</td></tr>
+            </tbody>
+            <tbody data-categorie="bdd">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Databases</th></tr>
+              <tr data-ports="3306" data-transport="tcp" data-mots="sql database"><td class="mono">3306</td><td>TCP</td><th scope="row">MySQL, MariaDB</th><td>7 · Application</td><td>Databases of websites: WordPress, PHP applications.</td></tr>
+              <tr data-ports="5432" data-transport="tcp" data-mots="sql postgres database"><td class="mono">5432</td><td>TCP</td><th scope="row">PostgreSQL</th><td>7 · Application</td><td>Open-source relational database.</td></tr>
+              <tr data-ports="1433" data-transport="tcp" data-mots="mssql microsoft sql database"><td class="mono">1433</td><td>TCP</td><th scope="row">SQL Server</th><td>7 · Application</td><td>Microsoft’s database.</td></tr>
+              <tr data-ports="6379" data-transport="tcp" data-mots="cache nosql database"><td class="mono">6379</td><td>TCP</td><th scope="row">Redis</th><td>7 · Application</td><td>In-memory cache and key-value store.</td></tr>
+              <tr data-ports="27017" data-transport="tcp" data-mots="nosql database"><td class="mono">27017</td><td>TCP</td><th scope="row">MongoDB</th><td>7 · Application</td><td>JSON document database.</td></tr>
+            </tbody>
+            <tbody data-categorie="controle">
+              <tr class="groupe"><th scope="rowgroup" colspan="5">Control and diagnostics</th></tr>
+              <tr data-ports="" data-transport="ip" data-mots="ping traceroute echo"><td class="mono">—</td><td>IP, protocol 1</td><th scope="row">ICMP</th><td>3 · Network</td><td>Ping, traceroute and error messages: destination unreachable, TTL exceeded.</td></tr>
+              <tr data-ports="" data-transport="ip" data-mots="ndp ping6 neighbors neighbours ipv6"><td class="mono">—</td><td>IP, protocol 58</td><th scope="row">ICMPv6</th><td>3 · Network</td><td>IPv6 ping, but also neighbour (NDP) and router discovery: do not block it.</td></tr>
+            </tbody>
+            <tbody id="aucun-port" hidden>
+              <tr><td colspan="5">
+                No protocol matches. Try a port number (<code>8080</code>), a protocol (<code>ssh</code>) or a use
+                (<code>vpn</code>, <code>directory</code>).
+              </td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-memo">
+        <h2 id="titre-memo">3. The twelve to know by heart</h2>
+        <p>The ports most often asked in networking tests, from university courses to CCNA:</p>
+        <ul class="memo-ports">
+          <li><span class="mono">20–21</span> FTP</li>
+          <li><span class="mono">22</span> SSH</li>
+          <li><span class="mono">23</span> Telnet</li>
+          <li><span class="mono">25</span> SMTP</li>
+          <li><span class="mono">53</span> DNS</li>
+          <li><span class="mono">67–68</span> DHCP</li>
+          <li><span class="mono">80</span> HTTP</li>
+          <li><span class="mono">110</span> POP3</li>
+          <li><span class="mono">143</span> IMAP</li>
+          <li><span class="mono">161</span> SNMP</li>
+          <li><span class="mono">443</span> HTTPS</li>
+          <li><span class="mono">3389</span> RDP</li>
+        </ul>
+        <p>
+          Also remember the TLS-encrypted versions, which have their own port: IMAPS 993, POP3S 995, LDAPS 636 and SMTPS
+          465. For addresses, move on to the <a href="/en/tools/subnetting-practice.html">subnetting practice</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-commandes">
+        <h2 id="titre-commandes">4. Viewing and testing open ports</h2>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Commands to list and test ports, by operating system</caption>
+            <thead>
+              <tr><th scope="col">Command</th><th scope="col">System</th><th scope="col">What it shows</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono">ss -tulpn</td><td>Linux</td><td>The listening TCP and UDP ports, with the program that opened them.</td></tr>
+              <tr><td class="mono">netstat -ano</td><td>Windows</td><td>Connections and listening ports, with the process ID.</td></tr>
+              <tr><td class="mono">Test-NetConnection server -Port 443</td><td>Windows (PowerShell)</td><td>Whether a remote TCP port answers, through the firewalls.</td></tr>
+              <tr><td class="mono">nc -zv server 22</td><td>Linux, macOS</td><td>The same check with netcat.</td></tr>
+              <tr><td class="mono">nmap -p 22,80,443 target</td><td>All</td><td>The state of several ports of a host: open, closed or filtered.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">
+          Only scan hosts you manage or for which you have written permission: an unauthorised port scan can be
+          punished. To check that a domain name points to your server before opening a port, use the
+          <a href="/en/tools/dns-lookup.html">DNS lookup</a>.
+        </p>
+        <p>
+          To make a service reachable from the Internet, the port forwarding of the router or firewall targets the
+          public address shown by the <a href="/en/tools/what-is-my-ip.html">what is my IP</a> page. And before allowing
+          a source in a rule, check that it really belongs to the intended network with the
+          <a href="/en/tools/ip-in-subnet-overlap.html">IP in subnet and overlap checker</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-faq">
+        <h2 id="titre-faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>What is the difference between a TCP port and a UDP port?</summary>
+            <div class="faq-reponse">
+              <p>
+                They are two separate number spaces: TCP and UDP each have their own ports from 0 to 65,535. A service
+                can listen on one, the other or both, like DNS on port 53: UDP for ordinary queries, TCP for large
+                answers and zone transfers.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Why does OSPF have no port number?</summary>
+            <div class="faq-reponse">
+              <p>
+                Because it uses neither TCP nor UDP: its messages are carried directly by IP, with protocol number 89. A
+                firewall therefore allows them by this protocol number, like ICMP (1), ESP (50) or GRE (47), and not by
+                a port.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Which ports should I open for a web server?</summary>
+            <div class="faq-reponse">
+              <p>
+                Port 443 over TCP for HTTPS, plus 443 over UDP if the server offers HTTP/3, and port 80 over TCP to
+                redirect visitors to HTTPS. SSH port 22 should only be open to the administrators’ addresses, or through
+                a VPN.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is an ephemeral port?</summary>
+            <div class="faq-reponse">
+              <p>
+                It is the source port the system picks at random for each outgoing connection: from 49,152 to 65,535
+                according to IANA and on Windows, from 32,768 to 60,999 by default on Linux. It tells apart several
+                connections from the same host to the same server.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Is an open port dangerous?</summary>
+            <div class="faq-reponse">
+              <p>
+                An open port exposes the program listening on it: the risk depends on that program, its version and who
+                can reach it. The rule is to open only what is needed, to filter by source address when possible and to
+                keep services up to date.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

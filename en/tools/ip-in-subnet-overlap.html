@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Check whether an IPv4 address is in a CIDR network, find the longest prefix match and detect overlapping networks in a list, as a routing table would." />
+    <title>Check if an IP Is in a CIDR Subnet, Find Overlaps · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/ui/appartenance.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>IP in subnet and overlap checker</h1>
+      <p class="chapeau">
+        Paste a list of networks: the tool spots those that overlap and tells you which ones contain a given address,
+        with the longest prefix match, just as a routing table would.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="reseaux">Networks</label>
+        <p class="aide" id="aide-reseaux">
+          One network per line, with an optional name before it: <code>LAN 10.0.0.0/16</code>,
+          <code>VPN: 10.8.0.0 255.255.255.0</code>. An address alone counts as a /32; lines starting with
+          <code>#</code> are ignored.
+        </p>
+        <textarea id="reseaux" name="reseaux" rows="7" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-reseaux">HQ LAN 10.0.0.0/16
+Servers 10.0.20.0/24
+VPN 10.8.0.0/24
+Guests 192.168.10.0/24
+Lab 10.0.20.128/25</textarea>
+
+        <label for="adresse" class="espace">Address to test (optional)</label>
+        <p class="aide" id="aide-adresse">A single IPv4 address, for example <code>10.0.20.130</code>.</p>
+        <input id="adresse" name="adresse" type="text" value="10.0.20.130" autocomplete="off"
+          spellcheck="false" autocapitalize="off" aria-describedby="aide-adresse" />
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-label="Result">
+        <p class="note" id="note" hidden></p>
+
+        <h2 id="titre-appartenance">Membership</h2>
+        <p id="verdict" class="verdict"></p>
+        <div class="tableau-defilant" id="zone-contenants">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache" id="legende-contenants"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Line</th>
+                <th scope="col">Name</th>
+                <th scope="col">Network</th>
+                <th scope="col">Range</th>
+                <th scope="col">Role of the address</th>
+              </tr>
+            </thead>
+            <tbody id="contenants"></tbody>
+          </table>
+        </div>
+
+        <h2>Overlaps</h2>
+        <p id="resume-chevauchements" class="verdict"></p>
+        <div class="tableau-defilant" id="zone-chevauchements">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Pairs of overlapping networks</caption>
+            <thead>
+              <tr>
+                <th scope="col">Enclosing network</th>
+                <th scope="col">Relation</th>
+                <th scope="col">Enclosed network</th>
+              </tr>
+            </thead>
+            <tbody id="chevauchements"></tbody>
+          </table>
+        </div>
+        <div class="boutons" id="exports"></div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Understanding membership and overlaps</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>The principle</h3>
+            <p>
+              An address belongs to the network <code>R/n</code> if its first <em>n</em> bits are the same as those
+              of <em>R</em>. Two networks overlap if they share at least one address.
+            </p>
+            <p>
+              With CIDR blocks, a partial overlap is impossible: either the two blocks are disjoint, or the smaller
+              one is entirely inside the larger one.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>The method</h3>
+            <pre class="formule">IP ∈ R/n  ⇔  (IP AND mask/n) = R
+A/a ⊇ B/b  ⇔  a ≤ b and (B AND mask/a) = A</pre>
+            <p>
+              If several networks contain the address, a router picks the one with the longest prefix, the most
+              specific one: that is the <em>longest prefix match</em>.
+            </p>
+          </article>
+        </div>
+
+        <h3>Worked example: the address 10.0.20.130</h3>
+        <p>
+          The list contains <code>10.0.0.0/16</code>, <code>10.0.20.0/24</code>, <code>10.0.20.128/25</code>,
+          <code>10.8.0.0/24</code> and <code>192.168.10.0/24</code>.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Membership.</strong> 10.0.20.130 starts with 10.0: it is in the /16. Its first three octets are
+            10.0.20: it is in the /24. Its last octet, 130, lies between 128 and 255: it is in the /25.
+          </li>
+          <li>
+            <strong>Longest prefix match.</strong> Of the three networks, the <code>/25</code> is the most specific:
+            that is the one a router would use.
+          </li>
+          <li>
+            <strong>Overlaps.</strong> The /16 contains the /24 and the /25, and the /24 contains the /25: three
+            pairs. <code>10.8.0.0/24</code> and <code>192.168.10.0/24</code> overlap with nothing.
+          </li>
+        </ol>
+
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Why are overlapping networks a problem?</summary>
+            <div class="faq-reponse">
+              <p>
+                Two sites joined by a VPN with the same addressing plan cannot reach each other without NAT; a cloud
+                provider refuses to peer two virtual networks that overlap; a route that is too broad can capture
+                another site’s traffic. An overlap can also be intended, such as a more specific route inside a
+                summary route.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is the longest prefix match?</summary>
+            <div class="faq-reponse">
+              <p>
+                It is how a routing table chooses: among the routes that contain the destination, the one with the
+                longest prefix wins. The default route <code>0.0.0.0/0</code> contains every address, but it is only
+                used as a last resort.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Is an address entered without a mask accepted?</summary>
+            <div class="faq-reponse">
+              <p>
+                Yes, in the list it counts as a <code>/32</code>: a block of a single address. An address that is not
+                the network address of its block, such as <code>10.0.20.5/24</code>, is moved to
+                <code>10.0.20.0/24</code> and the tool tells you so.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

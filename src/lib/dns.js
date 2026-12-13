@@ -11,6 +11,7 @@
  * Les deux mettent la zone (enregistrement SOA) dans « Authority » quand la réponse est vide.
  */
 
+import { nombre, tr } from './i18n.js';
 import { ErreurSaisie, formatIPv4, parseIPv4 } from './ipv4.js';
 import { formatCompresse, nomInverse, parseIPv6 } from './ipv6.js';
 import { DELAI_REQUETE, ErreurReseau, recupererJSON } from './reseau.js';
@@ -118,7 +119,10 @@ export function lireSaisie(texte) {
   // NFKC : chiffres et ponctuation « pleine chasse » (« １.１.１.１ ») ramenés à l'ASCII, comme le fait
   // la conversion IDNA des noms ; sans cela, une adresse IP ainsi écrite serait prise pour un nom.
   let reste = texte.normalize('NFKC').replace(/\s+/g, '');
-  if (reste === '') throw new ErreurSaisie('Saisissez un nom de domaine ou une adresse IP.');
+  if (reste === '')
+    throw new ErreurSaisie(
+      tr('Saisissez un nom de domaine ou une adresse IP.', 'Enter a domain name or an IP address.'),
+    );
 
   // Schéma (https://, ftp://…), puis tout ce qui suit le nom : chemin, requête, ancre.
   reste = reste.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
@@ -154,7 +158,10 @@ function cibleIPv6(texte) {
   try {
     adresse = parseIPv6(texte);
   } catch (erreur) {
-    if (erreur instanceof ErreurSaisie) throw new ErreurSaisie(`« ${texte} » n’est pas une adresse IPv6 valide.`);
+    if (erreur instanceof ErreurSaisie)
+      throw new ErreurSaisie(
+        tr(`« ${texte} » n’est pas une adresse IPv6 valide.`, `“${texte}” is not a valid IPv6 address.`),
+      );
     throw erreur;
   }
   return { nom: nomInverse(adresse), inverse: { adresse: formatCompresse(adresse), version: 6 } };
@@ -168,33 +175,60 @@ function cibleIPv6(texte) {
  */
 export function nomDeDomaine(texte) {
   let nom = texte.endsWith('.') && texte !== '.' ? texte.slice(0, -1) : texte;
-  if (nom === '' || nom === '.') throw new ErreurSaisie('Saisissez un nom de domaine, par exemple « exemple.fr ».');
+  if (nom === '' || nom === '.')
+    throw new ErreurSaisie(
+      tr('Saisissez un nom de domaine, par exemple « exemple.fr ».', 'Enter a domain name, for example “example.com”.'),
+    );
   // Nom accentué : conversion en Punycode par l'analyseur d'URL du navigateur (IDNA, RFC 5891).
   if (/[^\x20-\x7e]/.test(nom)) {
     try {
       nom = new URL(`http://${nom}`).hostname;
     } catch {
-      throw new ErreurSaisie(`« ${texte} » contient des caractères impossibles dans un nom de domaine.`);
+      throw new ErreurSaisie(
+        tr(
+          `« ${texte} » contient des caractères impossibles dans un nom de domaine.`,
+          `“${texte}” contains characters that cannot appear in a domain name.`,
+        ),
+      );
     }
   }
   nom = nom.toLowerCase();
   if (nom.length > LONGUEUR_NOM_MAX) {
-    throw new ErreurSaisie(`Nom trop long : ${nom.length} caractères, ${LONGUEUR_NOM_MAX} au plus.`);
+    throw new ErreurSaisie(
+      tr(
+        `Nom trop long : ${nom.length} caractères, ${LONGUEUR_NOM_MAX} au plus.`,
+        `Name too long: ${nom.length} characters, ${LONGUEUR_NOM_MAX} at most.`,
+      ),
+    );
   }
   for (const etiquette of nom.split('.')) {
     if (etiquette === '')
-      throw new ErreurSaisie(`« ${texte} » contient deux points consécutifs ou commence par un point.`);
+      throw new ErreurSaisie(
+        tr(
+          `« ${texte} » contient deux points consécutifs ou commence par un point.`,
+          `“${texte}” contains two consecutive dots or starts with a dot.`,
+        ),
+      );
     if (etiquette.length > LONGUEUR_ETIQUETTE_MAX) {
       throw new ErreurSaisie(
-        `« ${etiquette.slice(0, 20)}… » dépasse ${LONGUEUR_ETIQUETTE_MAX} caractères entre deux points.`,
+        tr(
+          `« ${etiquette.slice(0, 20)}… » dépasse ${LONGUEUR_ETIQUETTE_MAX} caractères entre deux points.`,
+          `“${etiquette.slice(0, 20)}…” is longer than ${LONGUEUR_ETIQUETTE_MAX} characters between two dots.`,
+        ),
       );
     }
     if (!MOTIF_ETIQUETTE.test(etiquette)) {
       const interdit = etiquette.match(/[^a-z0-9_-]/)?.[0];
       throw new ErreurSaisie(
         interdit
-          ? `« ${interdit} » n’est pas permis dans un nom de domaine (lettres, chiffres, « - » et « _ » seulement).`
-          : `« ${etiquette} » ne peut pas commencer ni finir par un tiret.`,
+          ? tr(
+              `« ${interdit} » n’est pas permis dans un nom de domaine (lettres, chiffres, « - » et « _ » seulement).`,
+              `“${interdit}” is not allowed in a domain name (letters, digits, “-” and “_” only).`,
+            )
+          : tr(
+              `« ${etiquette} » ne peut pas commencer ni finir par un tiret.`,
+              `“${etiquette}” cannot start or end with a hyphen.`,
+            ),
       );
     }
   }
@@ -353,16 +387,17 @@ export function decoderCAA(donnees) {
 }
 
 /**
- * Durée lisible d'un TTL : « 300 s (5 min) », « 90 061 s (1 j 1 h) ». Les deux plus grandes unités non
- * nulles sont gardées ; en dessous d'une minute, seules les secondes sont écrites.
+ * Durée lisible d'un TTL : « 300 s (5 min) », « 90 061 s (1 j 1 h) » (« 90,061 s (1 d 1 h) » en anglais).
+ * Les deux plus grandes unités non nulles sont gardées ; en dessous d'une minute, seules les secondes sont
+ * écrites.
  * @param {number} secondes
  */
 export function formaterTTL(secondes) {
   if (!Number.isInteger(secondes) || secondes < 0) return String(secondes);
-  const brut = `${secondes.toLocaleString('fr-FR')} s`;
+  const brut = `${nombre(secondes)} s`;
   if (secondes < 60) return brut;
   const unites = /** @type {[number, string][]} */ ([
-    [86_400, 'j'],
+    [86_400, tr('j', 'd')],
     [3600, 'h'],
     [60, 'min'],
     [1, 's'],
@@ -373,7 +408,7 @@ export function formaterTTL(secondes) {
   for (const [taille, symbole] of unites) {
     const n = Math.floor(reste / taille);
     reste -= n * taille;
-    if (n > 0) morceaux.push(`${n.toLocaleString('fr-FR')} ${symbole}`);
+    if (n > 0) morceaux.push(`${nombre(n)} ${symbole}`);
     else if (morceaux.length > 0) break; // « 1 j 0 h 5 min » : on s'arrête à la première unité nulle
     if (morceaux.length === 2) break;
   }
@@ -453,20 +488,25 @@ export function lireEnregistrement(brut) {
  * @typedef {object} Statut
  * @property {number} code RCODE (RFC 1035, 6895)
  * @property {string} sigle NOERROR, NXDOMAIN…
- * @property {string} explication en français
+ * @property {string} explication dans la langue de la page
  */
 
-/** Codes de réponse DNS courants (RCODE). */
-const STATUTS = /** @type {Record<number, [string, string]>} */ ({
-  0: ['NOERROR', 'La requête a abouti.'],
-  1: ['FORMERR', 'Le serveur n’a pas compris la requête.'],
+/** Codes de réponse DNS courants (RCODE) : sigle, explication en français puis en anglais. */
+const STATUTS = /** @type {Record<number, [string, string, string]>} */ ({
+  0: ['NOERROR', 'La requête a abouti.', 'The query succeeded.'],
+  1: ['FORMERR', 'Le serveur n’a pas compris la requête.', 'The server could not understand the query.'],
   2: [
     'SERVFAIL',
     'Le résolveur n’a pas obtenu de réponse fiable : serveurs du domaine injoignables ou signature DNSSEC invalide.',
+    'The resolver could not get a reliable answer: the domain’s servers are unreachable or the DNSSEC signature is invalid.',
   ],
-  3: ['NXDOMAIN', 'Ce nom de domaine n’existe pas.'],
-  4: ['NOTIMP', 'Ce type de requête n’est pas pris en charge par le serveur.'],
-  5: ['REFUSED', 'Le serveur a refusé de répondre.'],
+  3: ['NXDOMAIN', 'Ce nom de domaine n’existe pas.', 'This domain name does not exist.'],
+  4: [
+    'NOTIMP',
+    'Ce type de requête n’est pas pris en charge par le serveur.',
+    'The server does not support this type of query.',
+  ],
+  5: ['REFUSED', 'Le serveur a refusé de répondre.', 'The server refused to answer.'],
 });
 
 /**
@@ -475,8 +515,12 @@ const STATUTS = /** @type {Record<number, [string, string]>} */ ({
  * @returns {Statut}
  */
 export function traduireStatut(code) {
-  const [sigle, explication] = STATUTS[code] ?? [`RCODE ${code}`, 'Le serveur a renvoyé une erreur inhabituelle.'];
-  return { code, sigle, explication };
+  const [sigle, fr, en] = STATUTS[code] ?? [
+    `RCODE ${code}`,
+    'Le serveur a renvoyé une erreur inhabituelle.',
+    'The server returned an unusual error.',
+  ];
+  return { code, sigle, explication: tr(fr, en) };
 }
 
 /**
@@ -497,7 +541,10 @@ export function traduireStatut(code) {
  */
 export function lireReponse(donnees, type) {
   if (typeof donnees !== 'object' || donnees === null || typeof (/** @type {any} */ (donnees).Status) !== 'number') {
-    throw new ErreurReseau('reponse', 'Le résolveur a renvoyé une réponse illisible.');
+    throw new ErreurReseau(
+      'reponse',
+      tr('Le résolveur a renvoyé une réponse illisible.', 'The resolver returned an unreadable response.'),
+    );
   }
   const { Status, Answer, Authority, AD } = /** @type {Record<string, unknown>} */ (donnees);
   const enregistrements = (Array.isArray(Answer) ? Answer : []).map(lireEnregistrement).filter((e) => e !== null);
@@ -691,16 +738,28 @@ export function formatZone(enregistrements) {
  */
 export function messageErreurDNS(erreur, { enLigne = true } = {}) {
   if (!enLigne || (erreur instanceof ErreurReseau && erreur.code === 'hors-ligne')) {
-    return 'Vous semblez hors ligne : la recherche DNS a besoin d’Internet. Reconnectez-vous, puis relancez-la.';
+    return tr(
+      'Vous semblez hors ligne : la recherche DNS a besoin d’Internet. Reconnectez-vous, puis relancez-la.',
+      'You seem to be offline: a DNS lookup needs the Internet. Reconnect, then run it again.',
+    );
   }
   const code = erreur instanceof ErreurReseau ? erreur.code : 'reseau';
   switch (code) {
     case 'delai':
-      return `Ni Cloudflare ni Google n’ont répondu en ${DELAI_REQUETE / 1000} secondes. Réessayez dans un instant.`;
+      return tr(
+        `Ni Cloudflare ni Google n’ont répondu en ${DELAI_REQUETE / 1000} secondes. Réessayez dans un instant.`,
+        `Neither Cloudflare nor Google answered within ${DELAI_REQUETE / 1000} seconds. Try again in a moment.`,
+      );
     case 'http':
     case 'reponse':
-      return 'Les résolveurs ont renvoyé une réponse inutilisable. Vérifiez le nom saisi, ou réessayez plus tard.';
+      return tr(
+        'Les résolveurs ont renvoyé une réponse inutilisable. Vérifiez le nom saisi, ou réessayez plus tard.',
+        'The resolvers returned an unusable response. Check the name you entered, or try again later.',
+      );
     default:
-      return 'Cloudflare et Google sont injoignables : un bloqueur de publicités, un pare-feu ou un proxy bloque peut-être le DNS-over-HTTPS.';
+      return tr(
+        'Cloudflare et Google sont injoignables : un bloqueur de publicités, un pare-feu ou un proxy bloque peut-être le DNS-over-HTTPS.',
+        'Cloudflare and Google cannot be reached: an ad blocker, a firewall or a proxy may be blocking DNS-over-HTTPS.',
+      );
   }
 }

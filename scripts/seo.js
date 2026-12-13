@@ -9,7 +9,36 @@
  * peuvent pas diverger du contenu visible. La page d'erreur 404 n'est pas indexée : ni canonique ni partage.
  *
  * Le fil d'Ariane est écrit par le plugin du gabarit (scripts/gabarit.js), placé avant celui-ci.
+ *
+ * Site bilingue : chaque page française a son équivalent anglais sous /en/ (table ROUTES du catalogue). Les
+ * deux versions se citent par des balises hreflang (fr, en, et x-default vers le français), og:locale et
+ * inLanguage suivent la langue de la page, et le sitemap déclare les mêmes alternatives.
  */
+
+import { equivalent, langueDe, NOMS_SITE } from '../src/lib/catalogue.js';
+import { LANGUES } from '../src/lib/i18n.js';
+
+/** @typedef {import('../src/lib/i18n.js').Langue} Langue */
+
+/** Textes des données structurées et des balises, dans chaque langue. */
+const TEXTES = {
+  fr: {
+    accueil: 'Accueil',
+    systeme: 'Tout navigateur récent',
+    prerequis: 'JavaScript activé',
+    locale: 'fr_FR',
+    altImage:
+      'Outils réseau (labo-reseau.fr) : calculateurs IPv4, VLSM, IPv6 et DNS, cours et exercices corrigés ; gratuit, sans inscription, hors ligne. Exemple : découpage VLSM de 172.16.0.0/22.',
+  },
+  en: {
+    accueil: 'Home',
+    systeme: 'Any modern web browser',
+    prerequis: 'Requires JavaScript',
+    locale: 'en_US',
+    altImage:
+      'Network Tools (labo-reseau.fr): IPv4, VLSM, IPv6 and DNS calculators, courses and worked exercises; free, no sign-up, works offline. Example: VLSM split of 172.16.0.0/22.',
+  },
+};
 
 /** @typedef {'accueil' | 'outil' | 'guide' | 'page' | 'erreur'} TypePage */
 
@@ -108,8 +137,37 @@ export function lireMeta(html) {
  * @param {string} chemin
  */
 export function urlPage(site, chemin) {
-  const relatif = chemin.replace(/^\/+/, '');
-  return new URL(relatif === 'index.html' ? '' : relatif, site).href;
+  return new URL(chemin.replace(/^\/+/, '').replace(/(^|\/)index\.html$/, '$1'), site).href;
+}
+
+/**
+ * Accueil du site dans une langue (racine du site, ou /en/).
+ * @param {string} site
+ * @param {Langue} langue
+ */
+const accueilDe = (site, langue) => urlPage(site, langue === 'en' ? 'en/index.html' : 'index.html');
+
+/**
+ * Versions d'une page dans chaque langue, ou null pour une page hors de la table des routes.
+ * @param {string} site
+ * @param {string} chemin
+ * @returns {Record<Langue, string> | null}
+ */
+export function versions(site, chemin) {
+  const fr = equivalent(chemin, 'fr');
+  const en = equivalent(chemin, 'en');
+  return fr && en ? { fr: urlPage(site, fr), en: urlPage(site, en) } : null;
+}
+
+/**
+ * Balises hreflang d'une page : une par langue, et x-default vers la version française.
+ * @param {Record<Langue, string>} urls
+ */
+export function balisesHreflang(urls) {
+  return [
+    ...LANGUES.map((l) => `<link rel="alternate" hreflang="${l}" href="${attribut(urls[l])}" />`),
+    `<link rel="alternate" hreflang="x-default" href="${attribut(urls.fr)}" />`,
+  ];
 }
 
 /**
@@ -119,10 +177,13 @@ export function urlPage(site, chemin) {
  * @returns {TypePage}
  */
 export function typePage(chemin) {
-  const relatif = chemin.split('?')[0].replace(/^\/+/, '');
+  const relatif = chemin
+    .split('?')[0]
+    .replace(/^\/+/, '')
+    .replace(/^en(\/|$)/, '');
   if (relatif === '' || relatif === 'index.html') return 'accueil';
   if (relatif === '404.html') return 'erreur';
-  if (relatif.startsWith('outils/')) return 'outil';
+  if (relatif.startsWith('outils/') || relatif.startsWith('tools/')) return 'outil';
   return relatif.startsWith('guides/') ? 'guide' : 'page';
 }
 
@@ -140,14 +201,15 @@ export function jsonLD(donnees) {
  * @param {MetaPage} meta
  * @param {string} url
  * @param {string} site
+ * @param {Langue} [langue]
  */
-export function filArianeLD(meta, url, site) {
+export function filArianeLD(meta, url, site, langue = 'fr') {
   if (!meta.ariane) return null;
   return {
     '@type': 'BreadcrumbList',
     '@id': `${url}#ariane`,
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Accueil', item: site },
+      { '@type': 'ListItem', position: 1, name: TEXTES[langue].accueil, item: accueilDe(site, langue) },
       { '@type': 'ListItem', position: 2, name: meta.ariane, item: url },
     ],
   };
@@ -157,14 +219,15 @@ export function filArianeLD(meta, url, site) {
  * Questions fréquentes de la page (FAQPage), ou null si elle n'en a pas.
  * @param {MetaPage} meta
  * @param {string} url
+ * @param {Langue} [langue]
  */
-export function faqLD(meta, url) {
+export function faqLD(meta, url, langue = 'fr') {
   if (meta.faq.length === 0) return null;
   return {
     '@type': 'FAQPage',
     '@id': `${url}#faq`,
     url,
-    inLanguage: 'fr',
+    inLanguage: langue,
     mainEntity: meta.faq.map(({ question, reponse }) => ({
       '@type': 'Question',
       name: question,
@@ -174,12 +237,14 @@ export function faqLD(meta, url) {
 }
 
 /**
- * Données structurées d'une page.
+ * Données structurées d'une page, dans sa langue : textes, inLanguage, et site d'appartenance (l'accueil
+ * français ou l'accueil anglais).
  * @param {MetaPage} meta
  * @param {string} url
- * @param {{ site: string, nomSite: string, type: TypePage, image?: Image }} options
+ * @param {{ site: string, nomSite: string, type: TypePage, image?: Image, langue?: Langue }} options
  */
-export function donneesStructurees(meta, url, { site, nomSite, type, image }) {
+export function donneesStructurees(meta, url, { site, nomSite, type, image, langue = 'fr' }) {
+  const accueil = accueilDe(site, langue);
   if (type === 'accueil') {
     return {
       '@context': 'https://schema.org',
@@ -187,11 +252,12 @@ export function donneesStructurees(meta, url, { site, nomSite, type, image }) {
       name: nomSite,
       url,
       description: meta.description,
-      inLanguage: 'fr',
+      inLanguage: langue,
     };
   }
-  const ariane = filArianeLD(meta, url, site);
-  const faq = faqLD(meta, url);
+  const ariane = filArianeLD(meta, url, site, langue);
+  const faq = faqLD(meta, url, langue);
+  const siteWeb = { '@type': 'WebSite', name: nomSite, url: accueil };
   if (type === 'guide') {
     const editeur = { '@type': 'Organization', name: nomSite, url: site };
     /** @type {Record<string, unknown>} */
@@ -202,11 +268,11 @@ export function donneesStructurees(meta, url, { site, nomSite, type, image }) {
       description: meta.description,
       url,
       mainEntityOfPage: url,
-      inLanguage: 'fr',
+      inLanguage: langue,
       isAccessibleForFree: true,
       author: editeur,
       publisher: editeur,
-      isPartOf: { '@type': 'WebSite', name: nomSite, url: site },
+      isPartOf: siteWeb,
     };
     if (image) article.image = image.url;
     if (meta.date) Object.assign(article, { datePublished: meta.date, dateModified: meta.date });
@@ -218,8 +284,8 @@ export function donneesStructurees(meta, url, { site, nomSite, type, image }) {
       name: meta.titreOutil,
       url,
       description: meta.description,
-      inLanguage: 'fr',
-      isPartOf: { '@type': 'WebSite', name: nomSite, url: site },
+      inLanguage: langue,
+      isPartOf: siteWeb,
     };
     return ariane
       ? { '@context': 'https://schema.org', '@graph': [page, ariane] }
@@ -234,12 +300,12 @@ export function donneesStructurees(meta, url, { site, nomSite, type, image }) {
       url,
       description: meta.description,
       applicationCategory: 'UtilitiesApplication',
-      operatingSystem: 'Tout navigateur récent',
-      browserRequirements: 'JavaScript activé',
-      inLanguage: 'fr',
+      operatingSystem: TEXTES[langue].systeme,
+      browserRequirements: TEXTES[langue].prerequis,
+      inLanguage: langue,
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-      isPartOf: { '@type': 'WebSite', name: nomSite, url: site },
+      isPartOf: siteWeb,
     },
   ];
   if (faq) graphe.push(faq);
@@ -251,18 +317,21 @@ export function donneesStructurees(meta, url, { site, nomSite, type, image }) {
  * Balises à ajouter dans le <head> d'une page.
  * @param {MetaPage} meta
  * @param {string} url
- * @param {{ site: string, nomSite: string, image: Image, type: TypePage }} options
+ * @param {{ site: string, nomSite: string, image: Image, type: TypePage, langue?: Langue,
+ *   versions?: Record<Langue, string> | null }} options versions : URL de la page dans chaque langue (hreflang)
  */
 export function balisesHead(meta, url, options) {
-  const { nomSite, image } = options;
+  const { nomSite, image, langue = 'fr', versions: urls = null } = options;
   const meta_ = (/** @type {string} */ propriete, /** @type {string} */ valeur, cle = 'property') =>
     `<meta ${cle}="${propriete}" content="${attribut(valeur)}" />`;
   return [
     `<link rel="canonical" href="${attribut(url)}" />`,
+    ...(urls ? balisesHreflang(urls) : []),
     // Un guide est un article ; l'accueil, les outils et les pages d'information sont des pages de site.
     meta_('og:type', options.type === 'guide' ? 'article' : 'website'),
     meta_('og:site_name', nomSite),
-    meta_('og:locale', 'fr_FR'),
+    meta_('og:locale', TEXTES[langue].locale),
+    ...(urls ? LANGUES.filter((l) => l !== langue).map((l) => meta_('og:locale:alternate', TEXTES[l].locale)) : []),
     meta_('og:title', meta.titre),
     meta_('og:description', meta.description),
     meta_('og:url', url),
@@ -283,12 +352,24 @@ export function balisesHead(meta, url, options) {
 
 /**
  * Plan du site (protocole sitemaps.org). Pas de <lastmod> : une date de build appliquée à toutes
- * les pages serait fausse, et les moteurs ignorent une date peu fiable.
- * @param {string[]} urls
+ * les pages serait fausse, et les moteurs ignorent une date peu fiable. Une page qui existe dans les
+ * deux langues déclare ses versions (xhtml:link hreflang), comme les balises de son <head>.
+ * @param {(string | { url: string, versions: Record<Langue, string> | null })[]} pages
  */
-export function sitemap(urls) {
-  const entrees = urls.map((url) => `  <url><loc>${attribut(url)}</loc></url>`).join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entrees}\n</urlset>\n`;
+export function sitemap(pages) {
+  const entrees = pages.map((page) => {
+    const { url, versions: urls } = typeof page === 'string' ? { url: page, versions: null } : page;
+    if (!urls) return `  <url><loc>${attribut(url)}</loc></url>`;
+    const liens = [...LANGUES.map((l) => [l, urls[l]]), ['x-default', urls.fr]].map(
+      ([l, href]) => `\n    <xhtml:link rel="alternate" hreflang="${l}" href="${attribut(href)}"/>`,
+    );
+    return `  <url>\n    <loc>${attribut(url)}</loc>${liens.join('')}\n  </url>`;
+  });
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' +
+    `${entrees.join('\n')}\n</urlset>\n`
+  );
 }
 
 /** @param {string} urlSitemap */
@@ -297,20 +378,26 @@ export function robots(urlSitemap) {
 }
 
 /**
+ * Image de partage d'une page, avec son texte alternatif dans la langue de la page.
+ * @param {string} site
+ * @param {Langue} langue
+ * @returns {Image}
+ */
+export const imagePartage = (site, langue) => ({
+  // Générée par scripts/image-og.js à partir de scripts/image-og.html.
+  url: new URL('og-image.png', site).href,
+  largeur: 1200,
+  hauteur: 630,
+  alt: TEXTES[langue].altImage,
+});
+
+/**
  * Plugin Vite.
- * @param {{ site: string, nomSite: string, pages: string[] }} options
- *   site : URL publique terminée par / ; pages : chemins des fichiers HTML
+ * @param {{ site: string, pages: string[] }} options
+ *   site : URL publique terminée par / ; pages : chemins des fichiers HTML (français et anglais)
  * @returns {import('vite').Plugin}
  */
-export function referencement({ site, nomSite, pages }) {
-  /** @type {Image} */
-  const image = {
-    // Générée par scripts/image-og.js à partir de scripts/image-og.html.
-    url: new URL('og-image.png', site).href,
-    largeur: 1200,
-    hauteur: 630,
-    alt: `${nomSite} (labo-reseau.fr) : calculateurs IPv4, VLSM, IPv6 et DNS, cours et exercices corrigés ; gratuit, sans inscription, hors ligne. Exemple : découpage VLSM de 172.16.0.0/22.`,
-  };
+export function referencement({ site, pages }) {
   return {
     name: 'referencement',
     transformIndexHtml: {
@@ -319,19 +406,27 @@ export function referencement({ site, nomSite, pages }) {
         // En développement, path peut porter une requête (?ip=…) : seul le chemin compte.
         const chemin = path.split('?')[0];
         const type = typePage(chemin);
-        const url = urlPage(site, type === 'accueil' ? 'index.html' : chemin);
+        const url = urlPage(site, chemin);
         // Page d'erreur : servie à toute adresse inconnue, elle ne doit être ni indexée ni partagée.
         if (type === 'erreur') {
           lireMeta(html);
           return html.replace('</head>', '  <meta name="robots" content="noindex" />\n  </head>');
         }
-        const balises = balisesHead(lireMeta(html), url, { site, nomSite, image, type });
+        const langue = langueDe(chemin);
+        const balises = balisesHead(lireMeta(html), url, {
+          site,
+          nomSite: NOMS_SITE[langue],
+          image: imagePartage(site, langue),
+          type,
+          langue,
+          versions: versions(site, chemin),
+        });
         return html.replace('</head>', `  ${balises}\n  </head>`);
       },
     },
     generateBundle() {
-      const urls = pages.map((chemin) => urlPage(site, chemin));
-      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(urls) });
+      const entrees = pages.map((chemin) => ({ url: urlPage(site, chemin), versions: versions(site, chemin) }));
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: sitemap(entrees) });
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: robots(new URL('sitemap.xml', site).href) });
     },
   };
