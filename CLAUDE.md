@@ -182,7 +182,8 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
    (`scripts/voix.py`), la capture mobile de la page (`scripts/capture.mjs`, Edge headless), les props, puis
    `npx remotion render` vers `out/video-hq.mp4`. Il refuse une voix off plus longue que la vidéo. ntfy.sh sans compte
    refuse une pièce jointe de plus de 2 Mio (HTTP 413) : `out/video.mp4` est ce rendu, réencodé en deux passes s'il
-   dépasse.
+   dépasse. Un scénario peut choisir sa composition et son fichier (`composition: 'TikTokViral'`, `sortie` ; modèle
+   `videos/viral-ipv6.mjs` : défi chronométré, sous-titres dynamiques, effets sonores de `scripts/sons.mjs`).
 3. Contrôle : extraire quelques images (`ffmpeg -ss <s> -i out/video.mp4 -frames:v 1 <image>.png`) et vérifier que
    rien ne sort des zones sûres TikTok (`src/theme.ts`) ni ne se chevauche.
 4. Envoi sur le téléphone de `out/video.mp4` (2 Mio au plus ; ntfy.sh ne garde la pièce jointe que quelques heures) :
@@ -190,6 +191,10 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
    ```bash
    /c/Windows/System32/curl.exe -s -o /dev/null -w "HTTP %{http_code}\n" -T out/video.mp4 -H "Filename: tiktok-labo-reseau.mp4" "https://ntfy.sh/$NTFY_TOPIC"
    ```
+
+   Avec un champ `publication` dans le scénario, `node scripts/envoyer.mjs videos/<id>.mjs` enchaîne le rendu, l'envoi
+   de la vidéo puis celui du texte à coller (description, hashtags, idée de son, commentaire à épingler) ; c'est la
+   commande d'une tâche planifiée Windows (`cmd /c … > out\envoi.log 2>&1`, dossier `../tiktok-labo-reseau`).
 
 5. Aucune publication sur TikTok : je regarde la vidéo et la publie moi-même, avec le label « contenu généré par
    l'IA » si la voix de synthèse l'exige.
