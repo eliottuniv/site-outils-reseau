@@ -1,7 +1,7 @@
 /**
  * Génère les icônes PNG de la PWA à partir du dessin de public/favicon.svg, sans dépendance :
- * le motif (trois nœuds reliés) est rastérisé par distances signées, avec anticrénelage par
- * suréchantillonnage, puis encodé en PNG avec node:zlib.
+ * le logo de la charte v2 (trois nœuds en anneaux reliés en Y, orange sur surface sombre) est
+ * rastérisé par distances, avec anticrénelage par suréchantillonnage, puis encodé en PNG avec node:zlib.
  *
  * Usage : node scripts/icones.js (les fichiers sont écrits dans public/ et versionnés).
  * À relancer si le favicon change.
@@ -11,24 +11,23 @@ import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { crc32, deflateSync } from 'node:zlib';
 
-const BLEU = [0x1f, 0x5f, 0xbf];
-const BLANC = [0xff, 0xff, 0xff];
+/** Surface du logo (--surface-2 sombre) et accent orange (--accent sombre). */
+const FOND = [0x18, 0x1e, 0x20];
+const ORANGE = [0xff, 0x7a, 0x33];
 
-// Dessin du favicon, dans son repère 32 × 32.
+// Dessin du favicon, dans son repère 32 × 32 : trait de 2,2 à bouts ronds.
 const SEGMENTS = [
-  [16, 9, 16, 15],
-  [16, 15, 16, 18],
-  [9, 22, 9, 18],
-  [9, 18, 23, 18],
-  [23, 18, 23, 22],
+  [16, 11.5, 16, 16],
+  [16, 16, 10.8, 21],
+  [16, 16, 21.2, 21],
 ];
 const DEMI_TRAIT = 1.1;
 const NOEUDS = [
-  [16, 7.5],
-  [9, 24.5],
-  [23, 24.5],
+  [16, 9],
+  [9, 23],
+  [23, 23],
 ];
-const RAYON_NOEUD = 3;
+const RAYON_NOEUD = 2.5;
 
 /** Distance d'un point à un segment. */
 function distanceSegment(px, py, [ax, ay, bx, by]) {
@@ -38,11 +37,11 @@ function distanceSegment(px, py, [ax, ay, bx, by]) {
   return Math.hypot(px - ax - t * dx, py - ay - t * dy);
 }
 
-/** Vrai si le point (repère 32 × 32) est dans le motif blanc. */
+/** Vrai si le point (repère 32 × 32) est sur le trait orange : liaisons ou anneaux des nœuds. */
 function dansMotif(x, y) {
   return (
     SEGMENTS.some((s) => distanceSegment(x, y, s) <= DEMI_TRAIT) ||
-    NOEUDS.some(([cx, cy]) => Math.hypot(x - cx, y - cy) <= RAYON_NOEUD)
+    NOEUDS.some(([cx, cy]) => Math.abs(Math.hypot(x - cx, y - cy) - RAYON_NOEUD) <= DEMI_TRAIT)
   );
 }
 
@@ -77,7 +76,7 @@ function rasteriser(taille, { pleinCadre, echelle }) {
       }
       const i = (py * taille + px) * 4;
       const part = fond ? motif / fond : 0;
-      for (let c = 0; c < 3; c++) pixels[i + c] = Math.round(BLEU[c] + (BLANC[c] - BLEU[c]) * part);
+      for (let c = 0; c < 3; c++) pixels[i + c] = Math.round(FOND[c] + (ORANGE[c] - FOND[c]) * part);
       pixels[i + 3] = Math.round((fond / (N * N)) * 255);
     }
   }
