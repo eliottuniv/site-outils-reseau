@@ -123,6 +123,27 @@ Lors d'une tâche de veille communautaire ou de diffusion pour `labo-reseau.fr` 
   notification avec les liens (`curl.exe -d "…" "https://ntfy.sh/$NTFY_TOPIC"`). Ne pas contourner le blocage (old.reddit,
   API JSON, miroirs, archives).
 
+## Diffusion mobile autonome (Posts prêts à copier)
+
+Routine lancée par la tâche planifiée Windows `LaboReseau-PromoMobile` (mardi et vendredi à 12 h 30, dans ce dossier) :
+`claude -p "Exécute la routine Diffusion mobile autonome de CLAUDE.md"`. Les règles de la section précédente
+s'appliquent : Claude rédige et m'envoie le texte, je le relis et le publie moi-même.
+
+1. Lire le journal `../../obsidian/01-Projets/site-outils-reseau/posts-mobiles.md` ; choisir un sujet et un canal
+   différents des derniers envois.
+2. Rédiger un seul post court et utile avec les skills `/social`, `/community-marketing` et `/free-tools` : une astuce
+   VLSM ou IPv6, ou un cas d'usage concret d'un outil du site, pour LinkedIn ou un serveur Discord R&T. Le problème
+   d'abord, le lien ensuite, et seulement s'il prolonge l'astuce ; dire que le site est le mien ; jamais « sans pub »
+   (AdSense est en place) ; sur LinkedIn, lien en premier commentaire.
+3. Chiffres et exemples calculés avec `src/core/` (`node --input-type=module`), jamais de tête ; un lien pré-rempli ne
+   passe que des clés lues par la page visée (`partagerParURL`).
+4. Envoyer le texte brut : l'écrire dans un fichier UTF-8 temporaire, puis, dans Git Bash,
+   `/c/Windows/System32/curl.exe -H "Title: Post prêt - labo-reseau.fr" --data-binary "@<fichier>" "https://ntfy.sh/$NTFY_TOPIC"`
+   (le `curl.exe` de Git Bash résout mal `ntfy.sh` ; `NTFY_TOPIC` vient de `.claude/settings.local.json`, ne jamais
+   l'afficher).
+5. Ajouter au journal une ligne datée (canal, sujet, liens). Aucune publication, aucun envoi ailleurs que vers ntfy ;
+   si une étape est refusée faute de permission, s'arrêter sans contourner.
+
 ## Définition de « fini »
 
 1. `npm run check` et `npm run build` sans erreur ni avertissement, relancés après la dernière modification :
