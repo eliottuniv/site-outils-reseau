@@ -137,10 +137,18 @@ s'appliquent : Claude rédige et m'envoie le texte, je le relis et le publie moi
    (AdSense est en place) ; sur LinkedIn, lien en premier commentaire.
 3. Chiffres et exemples calculés avec `src/core/` (`node --input-type=module`), jamais de tête ; un lien pré-rempli ne
    passe que des clés lues par la page visée (`partagerParURL`).
-4. Envoyer le texte brut : l'écrire dans un fichier UTF-8 temporaire, puis, dans Git Bash,
-   `/c/Windows/System32/curl.exe -H "Title: Post prêt - labo-reseau.fr" --data-binary "@<fichier>" "https://ntfy.sh/$NTFY_TOPIC"`
-   (le `curl.exe` de Git Bash résout mal `ntfy.sh` ; `NTFY_TOPIC` vient de `.claude/settings.local.json`, ne jamais
-   l'afficher).
+4. Envoyer le texte brut sans fichier temporaire, en une seule commande Git Bash, le post entre les deux `POST` :
+
+   ```bash
+   /c/Windows/System32/curl.exe -s -o /dev/null -w "HTTP %{http_code}\n" -H "Title: Post prêt - labo-reseau.fr" --data-binary @- "https://ntfy.sh/$NTFY_TOPIC" <<'POST'
+   <texte du post>
+   POST
+   ```
+
+   Le `POST` final est seul sur sa ligne, sans espace devant. Le délimiteur entre apostrophes garde `$` et les accents
+   tels quels. Le `curl.exe` de Git Bash résout mal `ntfy.sh`.
+   `-o /dev/null` masque la réponse, qui contient le sujet : `NTFY_TOPIC` vient de `.claude/settings.local.json` et ne
+   s'affiche jamais. Attendu : `HTTP 200`.
 5. Ajouter au journal une ligne datée (canal, sujet, liens). Aucune publication, aucun envoi ailleurs que vers ntfy ;
    si une étape est refusée faute de permission, s'arrêter sans contourner.
 
