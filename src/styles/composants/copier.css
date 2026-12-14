@@ -1,0 +1,142 @@
+/* Bouton « Copier » : icône → coche, infobulle animée */
+
+@layer composants {
+  .copier {
+    position: relative;
+  }
+
+  .copier.icone-seule {
+    width: 2.25rem;
+    height: 2.25rem;
+    min-height: 0;
+    padding: 0;
+    color: var(--texte-doux);
+    background: transparent;
+    border-color: transparent;
+    border-radius: var(--rayon-m);
+  }
+
+  .copier.icone-seule:focus-visible {
+    color: var(--accent);
+    background: var(--accent-doux);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copier.icone-seule:hover {
+      color: var(--accent);
+      background: var(--accent-doux);
+      border-color: transparent;
+    }
+  }
+
+  .copier-icones {
+    display: grid;
+  }
+
+  .copier-icones .icone {
+    grid-area: 1 / 1;
+    transition:
+      transform var(--t-ui) var(--ease-out),
+      opacity var(--t-ui) var(--ease-out),
+      filter var(--t-ui) var(--ease-out);
+  }
+
+  .icone-valide {
+    opacity: 0;
+    filter: blur(2px);
+    transform: scale(0.6);
+  }
+
+  .copier[data-etat="copie"] {
+    color: var(--succes);
+    border-color: color-mix(in srgb, var(--succes) 45%, transparent);
+  }
+
+  .copier[data-etat="copie"] .icone-copier {
+    opacity: 0;
+    filter: blur(2px);
+    transform: scale(0.6);
+  }
+
+  .copier[data-etat="copie"] .icone-valide {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+
+  .copier[data-etat="echec"] {
+    color: var(--erreur);
+    border-color: var(--erreur);
+  }
+
+  /* Infobulle à gauche du bouton : au-dessus, elle serait coupée par le conteneur défilant.
+     Le texte de remplacement vide (« / "" ») l'exclut du nom accessible du bouton. */
+  .copier::after {
+    content: attr(data-infobulle) / "";
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.5rem);
+    padding: 0.25rem 0.55rem;
+    font-family: var(--police);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--fond);
+    background: var(--texte);
+    border-radius: var(--rayon-s);
+    opacity: 0;
+    transform: translate(6px, -50%) scale(0.95);
+    transition:
+      opacity var(--t-sortie) var(--ease-out),
+      transform var(--t-ui) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .copier[data-etat="copie"]::after {
+    color: var(--accent-texte);
+    background: var(--succes);
+  }
+
+  .copier.icone-seule:focus-visible:not([data-masquee])::after,
+  .copier[data-etat]:not([data-masquee])::after {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .copier.icone-seule:hover:not([data-masquee])::after {
+      opacity: 1;
+      transform: translate(0, -50%) scale(1);
+    }
+  }
+
+  /* Boutons avec texte (exports) : hors conteneur défilant, l'infobulle passe au-dessus,
+     sans quoi celle du premier bouton sortirait de l'écran sur mobile. */
+  .copier:not(.icone-seule)::after {
+    top: auto;
+    right: auto;
+    bottom: calc(100% + 0.5rem);
+    left: 50%;
+    transform: translate(-50%, 4px) scale(0.95);
+  }
+
+  .copier:not(.icone-seule)[data-etat]::after {
+    transform: translate(-50%, 0) scale(1);
+  }
+
+  .copier[data-etat="echec"]::after {
+    background: var(--erreur);
+  }
+
+  /* « Copier le lien » est juste sous le titre : l'infobulle passe à droite pour ne pas le masquer. */
+  .partage .copier::after {
+    top: 50%;
+    bottom: auto;
+    left: calc(100% + 0.5rem);
+    transform: translate(-6px, -50%) scale(0.95);
+  }
+
+  .partage .copier[data-etat]::after {
+    transform: translate(0, -50%) scale(1);
+  }
+}

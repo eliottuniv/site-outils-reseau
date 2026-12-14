@@ -3,49 +3,92 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
     <meta name="description" content="Free network tools, no sign-up: IPv4 subnet calculator, VLSM, VLAN network diagram, subnetting practice, IPv6, DNS lookup and password generator." />
     <title>Online Network Tools: IPv4 Subnet Calculator, VLSM, IPv6, CIDR</title>
-    <script>
-      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
-    </script>
     <script type="module" src="/src/pages/accueil.js"></script>
   </head>
   <body>
     <header id="entete"></header>
-    <main id="contenu">
-      <section class="accroche" aria-labelledby="titre-accueil">
-        <p class="surtitre">IP addressing toolbox</p>
-        <h1 id="titre-accueil">Network tools</h1>
-        <p class="chapeau">
-          Simple tools to calculate, draw and check your IP addressing plans, in class as in production, practise
-          subnetting before an exam, query the DNS of a domain and create strong passwords. Every calculation runs
-          in your browser.
-        </p>
-        <ul class="points-forts" aria-label="Highlights">
-          <li>Calculated in your browser</li>
-          <li>Free, no sign-up</li>
-          <li>Works offline</li>
-        </ul>
+    <main id="contenu" class="accueil">
+      <section class="scene" aria-labelledby="titre-accueil">
+        <p class="scene-fond" aria-hidden="true"><span>NETWORK</span><span>LAB</span></p>
+        <div class="scene-contenu">
+          <h1 id="titre-accueil">Network tools</h1>
+          <p class="chapeau">
+            Simple tools to calculate, draw and check your IP addressing plans, in class as in production, practise
+            subnetting before an exam, query the DNS of a domain and create strong passwords. Every calculation runs
+            in your browser.
+          </p>
+          <div class="scene-actions">
+            <a class="bouton principal" href="/en/tools/vlsm-calculator.html">Split a network with VLSM</a>
+            <a class="bouton" href="#titre-comparatif">Compare the tools</a>
+          </div>
+          <ul class="points-forts" aria-label="Highlights">
+            <li>Calculated in your browser</li>
+            <li>Free, no sign-up</li>
+            <li>Works offline</li>
+          </ul>
+        </div>
+        <ul class="chiffres" id="chiffres" aria-label="The site in figures"></ul>
       </section>
-      <section class="a-la-une" aria-labelledby="titre-une">
-        <h2 id="titre-une" class="titre-une">New: draw and practise</h2>
-        <ul class="cartes cartes-vedette" id="vedettes"></ul>
-      </section>
-      <h2 class="titre-une">All calculators</h2>
-      <ul class="cartes" id="cartes"></ul>
 
-      <section class="guide" aria-labelledby="titre-cours">
-        <h2 id="titre-cours">Lessons, cheat sheets and worked exercises</h2>
-        <p>
-          To revise for an exam or prepare a lab: the method explained step by step, reference tables and worked
-          exercises, each linked to the calculator that lets you check the result.
-        </p>
-        <ul class="cartes cartes-compactes" id="guides"></ul>
+      <section class="vitrine" aria-labelledby="titre-vitrine">
+        <h2 id="titre-vitrine">From addressing plan to exam prep</h2>
+        <article class="chapitre" aria-labelledby="chapitre-1">
+          <div class="chapitre-texte">
+            <p class="chapitre-sigle" aria-hidden="true">VLSM</p>
+            <h3 id="chapitre-1">VLSM subnetting</h3>
+            <p>
+              Enter the network you were given and the number of hosts per department: subnets are placed from
+              largest to smallest, aligned and without overlap. Export the plan as CSV or Markdown, and draw the VLAN
+              diagram in one click.
+            </p>
+            <a class="lien-action" href="/en/tools/vlsm-calculator.html">Open the VLSM calculator</a>
+          </div>
+          <figure class="chapitre-visuel" id="vitrine-vlsm"></figure>
+        </article>
+        <article class="chapitre" aria-labelledby="chapitre-2">
+          <div class="chapitre-texte">
+            <p class="chapitre-sigle" aria-hidden="true">IPv6</p>
+            <h3 id="chapitre-2">IPv6 calculator</h3>
+            <p>
+              An IPv6 address in its normalised compressed form and in full, its type, the range of its prefix
+              and the EUI-64 interface identifier derived from a MAC address.
+            </p>
+            <a class="lien-action" href="/en/tools/ipv6-calculator.html">Open the IPv6 calculator</a>
+          </div>
+          <figure class="chapitre-visuel" id="vitrine-ipv6"></figure>
+        </article>
+        <article class="chapitre" aria-labelledby="chapitre-3">
+          <div class="chapitre-texte">
+            <p class="chapitre-sigle" aria-hidden="true">R&amp;T</p>
+            <h3 id="chapitre-3">Study guides</h3>
+            <p>
+              To revise for an exam or prepare a lab: the method explained step by step, reference tables and worked
+              exercises, each linked to the calculator that lets you check the result.
+            </p>
+          </div>
+          <ul class="fiches-accueil chapitre-visuel" id="fiches-accueil"></ul>
+        </article>
+      </section>
+
+      <section class="apercu-direct" aria-labelledby="titre-apercu">
+        <div class="apercu-texte">
+          <h2 id="titre-apercu">Try it now</h2>
+          <p>
+            Type an address and its mask: the network, broadcast address and host range update with every
+            keystroke, just like in the full calculator.
+          </p>
+        </div>
+        <form class="apercu-formulaire" id="apercu" novalidate>
+          <label for="apercu-ip">IPv4 address and mask</label>
+          <p class="aide" id="apercu-aide">For example 10.0.20.130/22 or 172.16.5.4 255.255.240.0.</p>
+          <input id="apercu-ip" name="ip" type="text" value="192.168.1.10/24" autocomplete="off" spellcheck="false"
+            autocapitalize="off" aria-describedby="apercu-aide" />
+          <p class="erreur" id="apercu-erreur" aria-live="polite"></p>
+          <dl class="apercu-resultat" id="apercu-resultat"></dl>
+          <a class="lien-action" id="apercu-lien" href="/en/tools/subnet-calculator.html?ip=192.168.1.10%2F24">Open the subnet calculator</a>
+        </form>
       </section>
 
       <section class="guide" aria-labelledby="titre-usages">
@@ -127,6 +170,12 @@
             </p>
           </article>
         </div>
+      </section>
+
+      <section class="comparatif" aria-labelledby="titre-comparatif">
+        <h2 id="titre-comparatif">Every tool, side by side</h2>
+        <p>What each tool takes, what it calculates, and whether it works without a connection.</p>
+        <div class="tableau-defilant" id="comparatif"></div>
       </section>
 
       <section class="guide" aria-labelledby="titre-faq">

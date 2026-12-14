@@ -3,49 +3,92 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
     <meta name="description" content="Outils réseau gratuits et sans inscription : sous-réseau IPv4, VLSM, schéma réseau VLAN, exercices corrigés, IPv6, recherche DNS, mots de passe." />
     <title>Outils réseau en ligne : sous-réseau IPv4, VLSM, IPv6, CIDR</title>
-    <script>
-      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
-    </script>
     <script type="module" src="/src/pages/accueil.js"></script>
   </head>
   <body>
     <header id="entete"></header>
-    <main id="contenu">
-      <section class="accroche" aria-labelledby="titre-accueil">
-        <p class="surtitre">Boîte à outils d’adressage IP</p>
-        <h1 id="titre-accueil">Outils réseau</h1>
-        <p class="chapeau">
-          Des outils simples pour calculer, dessiner et vérifier vos plans d’adressage, en cours comme en
-          production, vous entraîner aux sous-réseaux avant un examen, interroger le DNS d’un domaine et créer des
-          mots de passe robustes. Tous les calculs se font dans votre navigateur.
-        </p>
-        <ul class="points-forts" aria-label="Points forts">
-          <li>Calculs dans votre navigateur</li>
-          <li>Gratuit, sans inscription</li>
-          <li>Utilisable hors ligne</li>
-        </ul>
+    <main id="contenu" class="accueil">
+      <section class="scene" aria-labelledby="titre-accueil">
+        <p class="scene-fond" aria-hidden="true"><span>LABO</span><span>RÉSEAU</span></p>
+        <div class="scene-contenu">
+          <h1 id="titre-accueil">Outils réseau</h1>
+          <p class="chapeau">
+            Des outils simples pour calculer, dessiner et vérifier vos plans d’adressage, en cours comme en
+            production, vous entraîner aux sous-réseaux avant un examen, interroger le DNS d’un domaine et créer
+            des mots de passe robustes. Tous les calculs se font dans votre navigateur.
+          </p>
+          <div class="scene-actions">
+            <a class="bouton principal" href="/outils/vlsm.html">Découper un réseau en VLSM</a>
+            <a class="bouton" href="#titre-comparatif">Comparer les outils</a>
+          </div>
+          <ul class="points-forts" aria-label="Points forts">
+            <li>Calculs dans votre navigateur</li>
+            <li>Gratuit, sans inscription</li>
+            <li>Utilisable hors ligne</li>
+          </ul>
+        </div>
+        <ul class="chiffres" id="chiffres" aria-label="Le site en chiffres"></ul>
       </section>
-      <section class="a-la-une" aria-labelledby="titre-une">
-        <h2 id="titre-une" class="titre-une">Nouveau : dessinez et entraînez-vous</h2>
-        <ul class="cartes cartes-vedette" id="vedettes"></ul>
-      </section>
-      <h2 class="titre-une">Tous les calculateurs</h2>
-      <ul class="cartes" id="cartes"></ul>
 
-      <section class="guide" aria-labelledby="titre-cours">
-        <h2 id="titre-cours">Cours, mémos et exercices corrigés</h2>
-        <p>
-          Pour réviser un examen ou préparer un TP : la méthode expliquée pas à pas, des tableaux de référence et des
-          exercices corrigés, chacun relié au calculateur qui permet de vérifier le résultat.
-        </p>
-        <ul class="cartes cartes-compactes" id="guides"></ul>
+      <section class="vitrine" aria-labelledby="titre-vitrine">
+        <h2 id="titre-vitrine">Du plan d’adressage à la révision</h2>
+        <article class="chapitre" aria-labelledby="chapitre-1">
+          <div class="chapitre-texte">
+            <p class="chapitre-sigle" aria-hidden="true">VLSM</p>
+            <h3 id="chapitre-1">Découpage VLSM</h3>
+            <p>
+              Indiquez le réseau attribué et le nombre de machines par service : les sous-réseaux sont placés
+              du plus grand au plus petit, alignés et sans chevauchement. Le plan s’exporte en CSV et en Markdown, et
+              le schéma VLAN se dessine en un clic.
+            </p>
+            <a class="lien-action" href="/outils/vlsm.html">Ouvrir le calculateur VLSM</a>
+          </div>
+          <figure class="chapitre-visuel" id="vitrine-vlsm"></figure>
+        </article>
+        <article class="chapitre" aria-labelledby="chapitre-2">
+          <div class="chapitre-texte">
+            <p class="chapitre-sigle" aria-hidden="true">IPv6</p>
+            <h3 id="chapitre-2">Calculateur IPv6</h3>
+            <p>
+              Une adresse IPv6 sous sa forme compressée normalisée et sous sa forme complète, son type, la
+              plage de son préfixe et l’identifiant EUI-64 tiré d’une adresse MAC.
+            </p>
+            <a class="lien-action" href="/outils/ipv6.html">Ouvrir le calculateur IPv6</a>
+          </div>
+          <figure class="chapitre-visuel" id="vitrine-ipv6"></figure>
+        </article>
+        <article class="chapitre" aria-labelledby="chapitre-3">
+          <div class="chapitre-texte">
+            <p class="chapitre-sigle" aria-hidden="true">R&amp;T</p>
+            <h3 id="chapitre-3">Fiches de révision</h3>
+            <p>
+              Pour réviser un examen ou préparer un TP : la méthode expliquée pas à pas, des tableaux de
+              référence et des exercices corrigés, chacun relié au calculateur qui permet de vérifier le résultat.
+            </p>
+          </div>
+          <ul class="fiches-accueil chapitre-visuel" id="fiches-accueil"></ul>
+        </article>
+      </section>
+
+      <section class="apercu-direct" aria-labelledby="titre-apercu">
+        <div class="apercu-texte">
+          <h2 id="titre-apercu">Essayez tout de suite</h2>
+          <p>
+            Tapez une adresse et son masque : le réseau, la diffusion et la plage d’hôtes s’affichent à chaque
+            frappe, comme dans le calculateur complet.
+          </p>
+        </div>
+        <form class="apercu-formulaire" id="apercu" novalidate>
+          <label for="apercu-ip">Adresse IPv4 et masque</label>
+          <p class="aide" id="apercu-aide">Par exemple 10.0.20.130/22 ou 172.16.5.4 255.255.240.0.</p>
+          <input id="apercu-ip" name="ip" type="text" value="192.168.1.10/24" autocomplete="off" spellcheck="false"
+            autocapitalize="off" aria-describedby="apercu-aide" />
+          <p class="erreur" id="apercu-erreur" aria-live="polite"></p>
+          <dl class="apercu-resultat" id="apercu-resultat"></dl>
+          <a class="lien-action" id="apercu-lien" href="/outils/sous-reseau.html?ip=192.168.1.10%2F24">Ouvrir le calculateur de sous-réseau</a>
+        </form>
       </section>
 
       <section class="guide" aria-labelledby="titre-usages">
@@ -129,6 +172,12 @@
             </p>
           </article>
         </div>
+      </section>
+
+      <section class="comparatif" aria-labelledby="titre-comparatif">
+        <h2 id="titre-comparatif">Tous les outils, côte à côte</h2>
+        <p>Ce que chaque outil attend, ce qu’il calcule, et s’il fonctionne sans connexion.</p>
+        <div class="tableau-defilant" id="comparatif"></div>
       </section>
 
       <section class="guide" aria-labelledby="titre-faq">

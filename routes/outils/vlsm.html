@@ -3,16 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
     <meta name="description" content="Découpez un réseau IPv4 en sous-réseaux de tailles variables (VLSM) : masques, plages, diffusion, espace libre, export CSV et Markdown. Méthode et exemple." />
     <title>Calculateur VLSM : découpage en sous-réseaux · Outils réseau</title>
-    <script>
-      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
-    </script>
     <script type="module" src="/src/pages/outils/vlsm.js"></script>
   </head>
   <body>
@@ -63,18 +55,16 @@ Liaison routeurs 2</textarea>
           </figcaption>
         </figure>
         <div class="tableau-defilant">
-          <table class="resultats tableau-vlsm">
+          <table class="resultats tableau-vlsm tableau-fiches">
             <caption class="visuellement-cache">Sous-réseaux alloués, du plus grand au plus petit</caption>
             <thead>
               <tr>
                 <th scope="col">Nom</th>
-                <th scope="col">Hôtes demandés</th>
-                <th scope="col">Hôtes disponibles</th>
+                <th scope="col" class="nombre">Hôtes</th>
                 <th scope="col">Réseau</th>
-                <th scope="col">Masque</th>
-                <th scope="col">Premier hôte</th>
-                <th scope="col">Dernier hôte</th>
+                <th scope="col">Plage d’hôtes</th>
                 <th scope="col">Diffusion</th>
+                <th scope="col"><span class="visuellement-cache">Copier</span></th>
               </tr>
             </thead>
             <tbody id="lignes"></tbody>

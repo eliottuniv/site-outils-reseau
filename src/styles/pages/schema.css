@@ -1,0 +1,167 @@
+/* Schéma réseau */
+
+@layer pages {
+  .facultatif {
+    font-weight: 400;
+    color: var(--texte-doux);
+  }
+
+  .reglages-schema {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+  }
+
+  @media (max-width: 680px) {
+    .reglages-schema {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .reglages-schema label {
+    margin-bottom: 0.35rem;
+  }
+
+  .reglages-schema input,
+  .reglages-schema select {
+    max-width: none;
+  }
+
+  .reglages-schema .aide {
+    margin: 0.35rem 0 0;
+  }
+
+  .import-vlsm {
+    margin-top: 0.5rem;
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-m);
+    background: var(--surface-2);
+  }
+
+  .import-vlsm summary {
+    padding: 0.7rem 1rem;
+    font-weight: 600;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .import-corps {
+    padding: 0 1rem 1rem;
+  }
+
+  .import-corps .aide:first-child {
+    margin-top: 0;
+  }
+
+  .import-corps button {
+    margin-top: 1rem;
+  }
+
+  .schema-barre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .schema-theme label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 600;
+  }
+
+  .bouton-export[aria-busy="true"] {
+    cursor: progress;
+    opacity: 0.75;
+  }
+
+  .bouton-export[data-etat="fait"] {
+    border-color: var(--succes);
+  }
+
+  .bouton-export[data-etat="echec"] {
+    border-color: var(--erreur);
+  }
+
+  /* L'aperçu garde une largeur lisible : sur un petit écran, il défile plutôt que de rapetisser. */
+  .schema-cadre {
+    overflow-x: auto;
+    background: var(--fond);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+  }
+
+  .schema-cadre svg {
+    display: block;
+    width: 100%;
+    min-width: 44rem;
+    height: auto;
+  }
+
+  .schema-legende {
+    margin: 0.6rem 0 1.25rem;
+  }
+
+  #remarques:not([hidden]) {
+    margin-bottom: 1.5rem;
+  }
+
+  .config-ios + .config-ios {
+    margin-top: 1.25rem;
+  }
+
+  .config-entete {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .config-entete h3 {
+    margin: 0;
+    font-family: var(--police-mono);
+  }
+
+  .config-code {
+    max-height: 26rem;
+    margin: 0;
+    padding: 0.9rem 1.1rem;
+    overflow: auto;
+    font-size: 0.85rem;
+    line-height: 1.55;
+    background: var(--surface-2);
+    border: 1px solid color-mix(in srgb, var(--reseau) 40%, var(--ligne));
+    border-radius: var(--rayon-m);
+  }
+
+  .config-code code {
+    padding: 0;
+    font-size: inherit;
+    background: none;
+    border: none;
+  }
+
+  /* Lien vers l'outil suivant d'un parcours (découpage VLSM → schéma). */
+  .suite-schema {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 1.25rem 0 0;
+  }
+
+  .suite-schema .aide {
+    margin: 0;
+  }
+
+  /* Chiffres sans partie réseau ni hôte (un octet converti, une adresse IPv6 à réécrire). */
+  .bits .neutre {
+    padding: 0.05em 0;
+    color: var(--texte);
+    background: var(--surface-2);
+  }
+}

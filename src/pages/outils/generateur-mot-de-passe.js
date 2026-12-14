@@ -22,7 +22,9 @@ import {
 } from '../../core/mot-de-passe.js';
 import { compte, nombre } from '../../i18n/index.js';
 import { textes } from '../../i18n/mot-de-passe.js';
-import { annoncer, creer } from '../commun.js';
+import '../commun.js';
+import { annoncer } from '../../components/ui/annonce.js';
+import { creer } from '../../components/ui/dom.js';
 import { partagerParURL } from '../partage-url.js';
 
 /** @typedef {import('../../core/mot-de-passe.js').Options} Options */

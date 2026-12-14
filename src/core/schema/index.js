@@ -958,7 +958,7 @@ export function configurationIOS(plan) {
  */
 
 /**
- * Couleurs du schéma, reprises des jetons de main.css (le fichier exporté ne dépend d'aucune feuille
+ * Couleurs du schéma, reprises des jetons de styles/jetons.css (le fichier exporté ne dépend d'aucune feuille
  * de style). Pastilles : contraste ≥ 4,5:1 avec leur texte ; liens et équipements : ≥ 3:1 avec le fond
  * (vérifiés par les tests).
  * @type {Readonly<Record<Theme, Palette>>}

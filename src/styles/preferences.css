@@ -1,0 +1,48 @@
+/* Dernière couche : elle l'emporte sur toutes les autres sans !important. */
+
+@layer preferences {
+  /* Un élément masqué le reste, même si son composant fixe display. */
+  [hidden]:not([hidden="until-found"]) {
+    display: none;
+  }
+
+  /* Changement de thème (View Transitions) : le nouveau thème se dévoile en cercle depuis le bouton,
+     dont theme.js fournit la position dans --vt-x / --vt-y. */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-new(root) {
+    animation: devoiler 420ms var(--ease-in-out);
+  }
+
+  @keyframes devoiler {
+    from {
+      clip-path: circle(0 at var(--vt-x, 100%) var(--vt-y, 0));
+    }
+    to {
+      clip-path: circle(150vmax at var(--vt-x, 100%) var(--vt-y, 0));
+    }
+  }
+
+  /* Mouvement réduit : plus de déplacements ; les changements d'état restent instantanés et lisibles. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms;
+      animation-iteration-count: 1;
+      animation-delay: 0s;
+      transition-duration: 0.01ms;
+      transition-delay: 0s;
+      scroll-behavior: auto;
+    }
+
+    button:active,
+    .bouton:active {
+      transform: none;
+    }
+  }
+}

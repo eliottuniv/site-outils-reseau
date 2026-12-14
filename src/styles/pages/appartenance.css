@@ -1,0 +1,58 @@
+/* Appartenance et chevauchement */
+
+@layer pages {
+  /* Conclusion d'une vérification : le texte porte le sens, la couleur de la bordure le souligne. */
+  .verdict {
+    margin: 0 0 1rem;
+    padding: 0.7rem 1rem;
+    font-weight: 500;
+    background: var(--surface-2);
+    border: 1px solid color-mix(in srgb, var(--ligne-forte) 40%, var(--ligne));
+    border-radius: var(--rayon-m);
+  }
+
+  .verdict.oui {
+    background: color-mix(in srgb, var(--succes) 9%, transparent);
+    border-color: color-mix(in srgb, var(--succes) 45%, var(--ligne));
+  }
+
+  .verdict.invite {
+    font-weight: 400;
+    color: var(--texte-doux);
+    border-style: dashed;
+  }
+
+  .verdict.non {
+    border-color: color-mix(in srgb, var(--texte-doux) 45%, var(--ligne));
+  }
+
+  .verdict.attention {
+    background: var(--hote-fond);
+    border-color: color-mix(in srgb, var(--hote) 45%, var(--ligne));
+  }
+
+  .tableau-liste tbody tr.retenu {
+    background: var(--accent-doux);
+  }
+
+  .tableau-liste .badge {
+    margin-left: 0.35rem;
+    white-space: nowrap;
+  }
+
+  .tableau-liste .detail {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--texte-doux);
+  }
+
+  /* Note en tête de résultat (pas de titre visible au-dessus) : elle se détache du formulaire. */
+  #resultat > .note:first-child {
+    margin-top: 1.5rem;
+  }
+
+  .tableau-defilant + .boutons {
+    margin-top: 1rem;
+  }
+}

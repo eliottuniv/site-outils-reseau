@@ -205,6 +205,9 @@ const PLAGES_SPECIALES = [
   cle: `${base}/${prefixe}`,
 }));
 
+/** Nombre de plages spéciales reconnues (chiffre clé de l’accueil). */
+export const NB_PLAGES_SPECIALES = PLAGES_SPECIALES.length;
+
 /**
  * Type d'une adresse : privée, bouclage, multicast… ou publique.
  * @param {number} adresse

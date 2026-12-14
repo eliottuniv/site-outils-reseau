@@ -1,0 +1,156 @@
+/* Formulaires : champs en chasse fixe, validation immédiate (coche dès que la saisie est valide), erreur
+   affichée après une pause dans la frappe, jamais pendant. */
+
+@layer composants {
+  .saisie {
+    min-width: 0;
+    padding: 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+  }
+
+  .saisie label,
+  .saisie legend {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--texte);
+  }
+
+  .saisie .espace {
+    margin-top: 1.25rem;
+  }
+
+  .aide {
+    margin: 0.2rem 0 0.55rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--texte-doux);
+  }
+
+  .aide code {
+    font-size: 0.8125rem;
+  }
+
+  input[type="text"],
+  input[type="password"],
+  input[type="search"],
+  input[type="number"],
+  textarea,
+  select {
+    display: block;
+    width: 100%;
+    max-width: 40rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 0.85rem;
+    font-size: 1rem;
+    color: var(--texte);
+    background: var(--fond-2);
+    border: 1px solid var(--bordure-champ);
+    border-radius: var(--rayon-m);
+    transition:
+      border-color var(--t-survol) ease,
+      background-color var(--t-survol) ease;
+  }
+
+  textarea {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  ::placeholder {
+    color: var(--texte-discret);
+    opacity: 1;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    input:is([type="text"], [type="password"], [type="search"], [type="number"]):hover,
+    textarea:hover,
+    select:hover {
+      border-color: color-mix(in srgb, var(--texte) 45%, var(--bordure-champ));
+    }
+  }
+
+  input:is([type="text"], [type="password"], [type="search"], [type="number"]):focus,
+  textarea:focus,
+  select:focus {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+    background: var(--surface);
+    border-color: var(--focus);
+  }
+
+  /* Saisie valide : coche verte à droite, aussitôt. */
+  :is(input, textarea)[data-etat="valide"] {
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235cd69b' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.8rem top 0.8rem;
+    background-size: 1.05rem;
+  }
+
+  :root[data-theme="clair"] :is(input, textarea)[data-etat="valide"] {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2313794c' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+  }
+
+  input[aria-invalid="true"],
+  textarea[aria-invalid="true"] {
+    border-color: var(--erreur);
+  }
+
+  input[aria-invalid="true"]:focus,
+  textarea[aria-invalid="true"]:focus {
+    outline-color: var(--erreur);
+  }
+
+  .case {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.25rem;
+  }
+
+  .case input {
+    flex-shrink: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .case label {
+    font-size: 0.9375rem;
+    font-weight: 450;
+  }
+
+  .erreur {
+    min-height: 1.5em;
+    margin: 0.6rem 0 0;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--erreur);
+  }
+
+  .erreur:not(:empty) {
+    padding: 0.55rem 0.8rem;
+    background: var(--erreur-fond);
+    border: 1px solid color-mix(in srgb, var(--erreur) 35%, transparent);
+    border-radius: var(--rayon-m);
+  }
+
+  .grille-bases {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 1rem;
+  }
+
+  .grille-bases label {
+    margin-bottom: 0.3rem;
+  }
+
+  .bloc + .bloc {
+    margin-top: 2.75rem;
+  }
+}

@@ -1,0 +1,170 @@
+/* Base : réinitialisation, typographie, liens, données en chasse fixe, surfaces du navigateur. */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    background: var(--fond);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* Les ancres et les défilements automatiques s'arrêtent sous l'en-tête collant. */
+    scroll-padding-top: 5rem;
+    accent-color: var(--accent);
+    caret-color: var(--accent);
+    scrollbar-color: var(--ligne-forte) transparent;
+  }
+
+  body {
+    position: relative;
+    isolation: isolate;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: var(--texte);
+    font-family: var(--police);
+    font-size: 1rem;
+    line-height: 1.6;
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Ambiance : un halo sarcelle très diffus en haut de page, rien d'autre. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(56rem 26rem at 50% -8rem, var(--ambiance), transparent 70%);
+  }
+
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: var(--largeur);
+    margin: 0 auto;
+    padding: 1.5rem var(--marge) 5rem;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+    color: var(--texte);
+  }
+
+  h1 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 1.35rem + 1.4vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
+  }
+
+  h2 {
+    margin: 3rem 0 1rem;
+    font-size: 1.375rem;
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    margin: 2rem 0 0.6rem;
+    font-size: 1.125rem;
+    font-weight: 550;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--texte);
+    text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-color var(--t-survol) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    a:hover {
+      text-decoration-color: var(--accent);
+    }
+  }
+
+  strong {
+    font-weight: 600;
+  }
+
+  /* Données réseau : chasse fixe sans ligatures (« :: », « 0x » restent lisibles), zéro barré, chiffres
+     tabulaires alignés. */
+  code,
+  kbd,
+  pre,
+  .mono,
+  input[type="text"],
+  input[type="password"],
+  textarea {
+    font-family: var(--police-mono);
+    font-variant-ligatures: none;
+    font-feature-settings:
+      "zero" 1,
+      "tnum" 1;
+  }
+
+  code {
+    padding: 0.08em 0.38em;
+    font-size: 0.875em;
+    color: var(--texte);
+    background: var(--surface-2);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-s);
+    overflow-wrap: anywhere;
+  }
+
+  ::selection {
+    color: var(--texte);
+    background: var(--selection);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  hr {
+    height: 1px;
+    margin: 3rem 0;
+    background: var(--ligne);
+    border: 0;
+  }
+
+  .visuellement-cache {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .icone {
+    width: 1.15em;
+    height: 1.15em;
+    flex-shrink: 0;
+  }
+}

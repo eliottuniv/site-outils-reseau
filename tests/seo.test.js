@@ -12,6 +12,7 @@ import {
   typePage,
   urlPage,
 } from '../build/seo.js';
+import { baliseTete, COULEURS_THEME } from '../src/layouts/tete.js';
 import { lirePage } from './pages.js';
 
 const SITE = 'https://exemple.github.io/site/';
@@ -351,11 +352,13 @@ describe('pages du site', () => {
       }
     }
   });
-  it('déclarent une couleur de barre pour le thème clair et pour le sombre', () => {
-    for (const chemin of [...chemins, '404.html']) {
-      const html = lirePage(chemin);
-      expect(html, chemin).toContain('name="theme-color" media="(prefers-color-scheme: light)"');
-      expect(html, chemin).toContain('name="theme-color" media="(prefers-color-scheme: dark)"');
-    }
+  it('reçoivent au build le thème sombre par défaut, sa couleur de barre et le script du thème mémorisé', () => {
+    const tete = baliseTete();
+    expect(tete).toContain('<meta name="color-scheme" content="dark light" />');
+    expect(tete).toContain(`<meta name="theme-color" content="${COULEURS_THEME.sombre}" />`);
+    expect(tete).toContain(`'${COULEURS_THEME.clair}'`);
+    // La balise viewport sert de repère d'insertion : chaque page doit l'avoir.
+    for (const chemin of [...chemins, '404.html'])
+      expect(lirePage(chemin), chemin).toMatch(/<meta name="viewport"[^>]*>/);
   });
 });

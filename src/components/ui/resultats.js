@@ -4,7 +4,8 @@
 
 import { ErreurSaisie } from '../../core/ipv4/index.js';
 import { textes } from '../../i18n/composants.js';
-import { annoncer, creer } from '../../pages/commun.js';
+import { annoncer } from './annonce.js';
+import { creer } from './dom.js';
 import { icone } from './icones.js';
 
 /**
@@ -93,6 +94,21 @@ export function boutonCopier(valeur, libelle, texte) {
 /** Délai avant d'afficher une erreur : une saisie en cours (« 10.0. ») n'est pas annoncée à chaque frappe. */
 export const DELAI_ERREUR = 500;
 
+/** @typedef {HTMLInputElement | HTMLTextAreaElement} Champ */
+
+/**
+ * Coche de validation (data-etat="valide") : posée dès qu'une saisie non vide est acceptée, retirée
+ * aussitôt qu'elle ne l'est plus. Pas d'animation : elle suit la frappe.
+ * @param {Champ[]} champs
+ * @param {boolean} valide
+ */
+function marquerValides(champs, valide) {
+  for (const c of champs) {
+    if (valide && c.value.trim() !== '') c.dataset.etat = 'valide';
+    else delete c.dataset.etat;
+  }
+}
+
 /**
  * Affichage différé des erreurs : le message et aria-invalid n'apparaissent qu'après une pause
  * de DELAI_ERREUR dans la frappe ; une saisie redevenue valide efface tout immédiatement.
@@ -151,9 +167,11 @@ export function gestionSaisie(champ, zoneErreur, zoneResultat) {
     try {
       calcul();
       erreurs.effacer();
+      marquerValides([champ], true);
       zoneResultat.hidden = false;
     } catch (erreur) {
       if (!(erreur instanceof ErreurSaisie)) throw erreur;
+      marquerValides([champ], false);
       // Pas d'erreur affichée pour un champ vide : l'utilisateur n'a encore rien saisi.
       if (champ.value.trim() === '') erreurs.effacer();
       else erreurs.signaler(erreur.message, champ);
@@ -161,8 +179,6 @@ export function gestionSaisie(champ, zoneErreur, zoneResultat) {
     }
   };
 }
-
-/** @typedef {HTMLInputElement | HTMLTextAreaElement} Champ */
 
 /**
  * Variante de gestionSaisie pour un calcul qui lit plusieurs champs.
@@ -203,9 +219,11 @@ export function gestionSaisieMultiple(champs, zoneErreur, zoneResultat) {
       try {
         calcul();
         erreurs.effacer();
+        marquerValides(champs, true);
         zoneResultat.hidden = false;
       } catch (erreur) {
         if (!(erreur instanceof ErreurSaisie)) throw erreur;
+        marquerValides(champs, false);
         if (champs.every((c) => c.value.trim() === '')) erreurs.effacer();
         else erreurs.signaler(erreur.message, fautifs.get(erreur));
         zoneResultat.hidden = true;

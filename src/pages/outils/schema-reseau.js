@@ -34,7 +34,9 @@ import {
 import { calculerVLSM, parseBesoins } from '../../core/vlsm.js';
 import { compte } from '../../i18n/index.js';
 import { textes } from '../../i18n/schema.js';
-import { annoncer, creer } from '../commun.js';
+import '../commun.js';
+import { annoncer } from '../../components/ui/annonce.js';
+import { creer } from '../../components/ui/dom.js';
 import { partagerParURL } from '../partage-url.js';
 
 /** @typedef {import('../../core/schema/index.js').Plan} Plan */

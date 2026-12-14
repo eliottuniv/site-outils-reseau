@@ -28,26 +28,37 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 ## Architecture
 
 - `routes/` (racine de Vite, chemins = URL) : `index.html`, `outils/*.html`, `guides/*.html`, pages d'information,
-  HTML source avec des emplacements vides
-  (`<header id="entete">`, `<footer id="pied">`, listes `#cartes`, `#vedettes`, `#guides`) remplis au build.
-- `src/core/` : calculs purs, sans DOM, tous testés (`ipv4/`, `ipv6/`, `vlsm`, `schema/`, `entrainement/`, `ports`…) ;
-  `services/` (DNS, mon IP, `http.js`), `exports/`, `donnees/`. `src/i18n/` : `tr`, `nombre`, `compte`.
-- `src/catalogue/index.js` : fiches bilingues des outils (`principal` = lien direct dans la barre, `vedette` = carte
-  « Nouveau » de l'accueil, `lies` = « Voir aussi »), des guides et des pages d'information, et table `ROUTES`
-  (page française ↔ page anglaise, `equivalent`). Il pilote navigation, cartes, pied, fil d'Ariane et hreflang.
+  HTML source avec des emplacements vides (`<header id="entete">`, `<footer id="pied">`, et sur l'accueil
+  `#chiffres`, `#vitrine-vlsm`, `#vitrine-ipv6`, `#fiches-accueil`, `#apercu-resultat`, `#comparatif` ; sur la 404
+  `#liste-outils`) remplis au build.
+- `src/core/` : calculs purs, sans DOM, tous testés (`ipv4/`, `ipv6/`, `vlsm`, `schema/`, `entrainement/`, `apercu`…) ;
+  `services/` (DNS, mon IP, `http.js`), `exports/`, `donnees/`. `src/i18n/` : dictionnaires, `nombre`, `compte`.
+- `src/catalogue/index.js` : fiches bilingues des outils (`famille` = colonne du menu « Outils réseau », `coque` =
+  `cote` saisie et résultat côte à côte ou `empilee`, `saisie`/`resultat` = grille comparative, `lies` = « Voir
+  aussi »), des guides et des pages d'information, et table `ROUTES` (page française ↔ page anglaise,
+  `equivalent`). Il pilote navigation, accueil, pied, fil d'Ariane et hreflang.
 - `routes/en/` : version anglaise (`en/tools/`, `en/guides/`, `about`, `contact`, `legal-notice`, `privacy-policy`), mêmes
   identifiants et même script que la page française ; `build/manifeste.js` produit `en/manifest.webmanifest`.
-- `src/pages/` : un module par page (`outils/`, `fiches/`, `accueil.js`), `commun.js` (menus, thème, `creer`,
-  `annoncer`), `partage-url.js` (`partagerParURL`). `src/components/ui/` : `resultats.js` (saisie, copie,
-  téléchargement), `ligne-binaire.js`, `icones.js`, `exemples.js`.
-- `build/gabarit.js` et `build/seo.js` sont des plugins Vite : en-tête, menus, cartes, « Voir aussi », pied,
-  canonique, Open Graph, JSON-LD, sitemap. Le HTML servi contient tous les liens sans attendre JavaScript.
-- `src/styles/main.css` : un seul fichier, jetons `light-dark()` (`--fond`, `--surface`, `--texte-doux`, `--accent`…).
+- `src/layouts/` : fonctions pures qui renvoient du HTML échappé (`tete`, `entete` avec trois menus Outils réseau /
+  Fiches de révision / Informations, `pied`, `contenu` : cartes, « Voir aussi », fil d'Ariane, `accueil`).
+- `src/pages/` : un module par page (`outils/`, `fiches/`, `accueil.js`), `commun.js` (feuille de style, menus,
+  thème, langue, service worker), `partage-url.js` (`partagerParURL`). `src/components/ui/` : `dom.js` (`creer`),
+  `annonce.js` (`annoncer`), `navigation.js`, `theme.js`, `langues.js`, `resultats.js` (saisie, coche de
+  validation, copie, téléchargement), `ligne-binaire.js`, `icones.js`, `exemples.js`.
+- `build/gabarit.js` et `build/seo.js` sont des plugins Vite qui appliquent `src/layouts/` (balises de tête, en-tête,
+  accueil, « Voir aussi », pied), puis canonique, Open Graph, JSON-LD, sitemap. Le HTML servi contient tous les
+  liens et les exemples calculés sans attendre JavaScript.
+- `src/styles/index.css` : couches `reset, jetons, base, composants, mises-en-page, pages, preferences`, un fichier
+  par composant, mise en page ou page (un seul paquet CSS : un sélecteur de page reste global, le préfixer).
+  Jetons `light-dark()` dans `jetons.css` (`--fond`, `--surface`, `--ligne`, `--texte-doux`, `--accent`…) ;
+  `preferences` (mouvement réduit, `[hidden]`) passe en dernier, sans `!important`. Polices auto-hébergées (Mona
+  Sans, JetBrains Mono) dans `public/fonts/`. Lightning CSS minifie : écrire `backdrop-filter` sans préfixe, et pas
+  de `translate` à annuler dans une requête média (la déclaration peut disparaître).
 
 ## Ajouter une page
 
 - Outil : `routes/outils/x.html`, `src/core/x.js` et ses tests, `src/pages/outils/x.js` (appelle `partagerParURL` avant son premier
-  calcul), entrées `pages` et `raccourcis` de `vite.config.js`, fiche `fr`/`en` dans `FICHES_OUTILS` (trois `lies`),
+  calcul), entrées `pages` et `raccourcis` de `vite.config.js`, fiche `fr`/`en` dans `FICHES_OUTILS` (`famille`, `coque`, `saisie`, `resultat`, trois `lies`),
   page anglaise `routes/en/tools/x.html`.
 - Guide : `routes/guides/x.html` (`<main id="contenu" class="page-info page-guide">`, `<p class="maj"><time datetime>`,
   FAQ en `details.faq-question`), entrée `pagesGuides` de `vite.config.js`, fiche dans `FICHES_GUIDES` (outils cités,
@@ -77,7 +88,10 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 
 ## Design et accessibilité
 
-- Thèmes clair et sombre (`prefers-color-scheme` et bouton mémorisé), contraste ≥ 4,5:1 dans les deux.
+- Thème sombre par défaut, clair au choix (bouton, choix mémorisé), contraste ≥ 4,5:1 dans les deux. Charte :
+  surfaces nettes à filets fins, une seule élévation, accent orange, données en chasse fixe à chiffres tabulaires.
+- Mouvement : `transform` et `opacity` seulement, 100 à 200 ms en `--ease-out` (sauf entrée de l'accueil et
+  animations liées au défilement), jamais sur une frappe ; survols sous `(hover: hover) and (pointer: fine)`.
 - De 320 à 1 280 px, aucun débordement horizontal de la page : tableaux et schémas défilent dans leur cadre ; les
   tableaux de référence des guides passent en fiches sous 640 px.
 - Libellés sur tous les champs, erreurs et résultats annoncés (`aria-live`, `annoncer`), focus déplacé avec
@@ -89,8 +103,10 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 
 - Titre ≤ 70 caractères, description de 100 à 170, uniques : testés par `tests/seo.test.js`.
 - Le JSON-LD reprend le texte visible : `FAQPage` = les `details.faq-question` de la page ; guides = `Article` daté.
-- Chaque page est reliée depuis la navigation (outils `principal`, menus « Tous les outils » et « Guides »), les
-  cartes de l'accueil, les « Voir aussi » et le pied de page. Le sitemap est produit au build.
+- Chaque page est reliée depuis la navigation (menus « Outils réseau », « Fiches de révision » et « Informations »),
+  l'accueil (vitrine, fiches, grille comparative), les « Voir aussi » et le pied de page. Le sitemap est produit au
+  build. `npm run build` vérifie le contrat SEO (`tests/fixtures/contrat-seo.json`) ; un changement voulu se fige
+  avec `npm run contrat-seo:figer` après lecture des écarts.
 - Chiffres des corrigés et exemples : recalculés avec `src/core/`, jamais recopiés à la main.
 
 ## Définition de « fini »

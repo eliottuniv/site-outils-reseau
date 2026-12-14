@@ -4,11 +4,11 @@
  * mise à jour (sans nouvelle entrée d'historique). Un bouton « Copier le lien » est ajouté sous le titre.
  */
 
+import { creer } from '../components/ui/dom.js';
 import { boutonCopier } from '../components/ui/resultats.js';
 import { ErreurSaisie } from '../core/ipv4/index.js';
 import { COCHE, ecrireEtat, lireEtat } from '../core/partage.js';
 import { textes } from '../i18n/partage.js';
-import { creer } from './commun.js';
 
 /** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Champ */
 

@@ -13,7 +13,9 @@ import {
 } from '../../core/services/dns.js';
 import { textes } from '../../i18n/dns.js';
 import { compte } from '../../i18n/index.js';
-import { annoncer, creer } from '../commun.js';
+import '../commun.js';
+import { annoncer } from '../../components/ui/annonce.js';
+import { creer } from '../../components/ui/dom.js';
 import { partagerParURL } from '../partage-url.js';
 
 /** @typedef {import('../../core/services/dns.js').Enregistrement} Enregistrement */

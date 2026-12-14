@@ -1,0 +1,264 @@
+/* Générateur de mots de passe */
+
+@layer pages {
+  /* Onglets « Mot de passe » / « Phrase secrète » : contrôle segmenté. */
+  /* Onglets segmentés : deux pilules qui se partagent la largeur, sans jamais dépasser le formulaire.
+     Le changement d'onglet n'est pas animé (action répétée, souvent au clavier). */
+  .onglets {
+    display: inline-grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.25rem;
+    max-width: 100%;
+    margin-bottom: 1.25rem;
+    padding: 0.25rem;
+    background: var(--fond-2);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-pilule);
+  }
+
+  .onglets [role="tab"] {
+    min-width: 0;
+    padding: 0.45rem 1rem;
+    color: var(--texte-doux);
+    white-space: normal;
+    background: transparent;
+    border-color: transparent;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .onglets [role="tab"]:hover {
+      color: var(--texte);
+      background: transparent;
+      border-color: transparent;
+    }
+  }
+
+  .onglets [role="tab"][aria-selected="true"] {
+    color: var(--texte);
+    background: var(--surface-3);
+    border-color: var(--ligne-forte);
+  }
+
+  /* Curseur : libellé à gauche, valeur à droite, glissière pleine largeur dessous. */
+  .curseur {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    max-width: 40rem;
+  }
+
+  .curseur-valeur {
+    font-family: var(--police-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  input[type="range"] {
+    flex-basis: 100%;
+    width: 100%;
+    height: 1.6rem;
+    margin: 0.35rem 0 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .familles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0 1rem;
+    max-width: 40rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    border: none;
+  }
+
+  .familles legend {
+    padding: 0;
+    font-weight: 600;
+  }
+
+  .familles .case {
+    margin-top: 0.75rem;
+  }
+
+  .exemple-car {
+    margin-left: 0.3rem;
+    font-size: 0.85em;
+    color: var(--texte-doux);
+  }
+
+  .panneau .aide:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Secret généré : grande carte, comme l'adresse de « Mon adresse IP ». */
+  .secret-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.35rem;
+    background: radial-gradient(120% 140% at 0% 0%, var(--accent-doux), transparent 60%), var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--ligne));
+    border-radius: var(--rayon-l);
+  }
+
+  .secret-libelle {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+  }
+
+  .secret-valeur {
+    margin: 0;
+    font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+
+  .secret-valeur.nouveau {
+    animation: apparaitre-secret 0.3s var(--ease-out);
+  }
+
+  @keyframes apparaitre-secret {
+    from {
+      opacity: 0.2;
+      filter: blur(3px);
+    }
+  }
+
+  .car-chiffre {
+    color: var(--accent);
+  }
+
+  .car-symbole {
+    color: var(--hote);
+  }
+
+  .regenerer .icone {
+    transition: transform 0.4s var(--ease-out);
+  }
+
+  .regenerer:hover .icone {
+    transform: rotate(90deg);
+  }
+
+  /* Barre de force : 4 segments remplis selon le niveau (0 Faible à 3 Très fort). */
+  .force {
+    --couleur-force: var(--erreur);
+    margin: 1rem 0;
+  }
+
+  .force-barre {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.3rem;
+    max-width: 40rem;
+  }
+
+  .force-barre span {
+    height: 0.5rem;
+    background: var(--surface-2);
+    border: 1px solid var(--ligne);
+    border-radius: 999px;
+    transition:
+      background-color 0.3s,
+      border-color 0.3s;
+  }
+
+  .force[data-niveau="1"] {
+    --couleur-force: var(--hote);
+  }
+
+  .force[data-niveau="2"] {
+    --couleur-force: var(--reseau);
+  }
+
+  .force[data-niveau="3"] {
+    --couleur-force: var(--succes);
+  }
+
+  .force[data-niveau="0"] .force-barre span:nth-child(-n + 1),
+  .force[data-niveau="1"] .force-barre span:nth-child(-n + 2),
+  .force[data-niveau="2"] .force-barre span:nth-child(-n + 3),
+  .force[data-niveau="3"] .force-barre span {
+    background: var(--couleur-force);
+    border-color: var(--couleur-force);
+  }
+
+  .force-texte {
+    margin: 0.5rem 0 0;
+  }
+
+  .force-texte strong {
+    color: var(--couleur-force);
+  }
+
+  .hypothese {
+    margin-top: 0.6rem;
+  }
+
+  /* Testeur : champ masqué et bouton « Afficher » côte à côte. */
+  .testeur {
+    margin-top: 2.5rem;
+  }
+
+  .champ-avec-bouton {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 40rem;
+  }
+
+  .champ-avec-bouton input {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .champ-avec-bouton button {
+    flex-shrink: 0;
+    min-width: 6rem;
+  }
+
+  #resultat-test {
+    margin-top: 1rem;
+  }
+
+  .remarques {
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .remarques li {
+    position: relative;
+    margin-top: 0.4rem;
+    padding: 0.5rem 0.8rem 0.5rem 2rem;
+    background: var(--hote-fond);
+    border-radius: var(--rayon-m);
+  }
+
+  .remarques li::before {
+    content: "!";
+    position: absolute;
+    top: 0.55rem;
+    left: 0.7rem;
+    display: grid;
+    place-items: center;
+    width: 0.95rem;
+    height: 0.95rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--surface);
+    background: var(--hote);
+    border-radius: 50%;
+  }
+}

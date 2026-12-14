@@ -1,0 +1,117 @@
+/* Mon adresse IP publique */
+
+@layer pages {
+  .mon-ip {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .mon-ip > :not(.ip-carte) {
+    grid-column: 1 / -1;
+  }
+
+  .ip-carte {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    min-width: 0;
+    padding: 1.25rem 1.35rem;
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+  }
+
+  .ip-principale {
+    background: radial-gradient(120% 140% at 0% 0%, var(--accent-doux), transparent 60%), var(--surface);
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--ligne));
+  }
+
+  .ip-libelle {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+  }
+
+  .ip-valeur {
+    margin: 0;
+    font-family: var(--police-mono);
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .ip-principale .ip-valeur {
+    font-size: clamp(1.9rem, 6vw, 2.8rem);
+    letter-spacing: -0.02em;
+    color: var(--accent);
+  }
+
+  .ip-valeur.absente {
+    font-family: var(--police);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: normal;
+    color: var(--texte-doux);
+  }
+
+  .ip-valeur.chargement {
+    color: var(--texte-doux);
+    animation: pulser 1.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulser {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  .ip-carte .boutons {
+    margin-top: auto;
+  }
+
+  /* Bouton « Copier » sans adresse à copier : la règle button { display } l'emporterait sur [hidden]. */
+  .ip-carte .copier[hidden] {
+    display: none;
+  }
+
+  /* Zone d'erreur toujours présente (aria-live) : vide, elle n'occupe aucune place. */
+  .mon-ip > .erreur {
+    margin: 0;
+  }
+
+  .mon-ip > .erreur:empty {
+    min-height: 0;
+    margin-top: -1rem;
+  }
+
+  .mon-ip > h2 {
+    margin-bottom: 0;
+  }
+
+  .mon-ip > .verdict {
+    margin: 0;
+  }
+
+  /* Le User-Agent et les noms d'opérateurs sont longs : ils passent à la ligne. */
+  .tableau-mon-ip td,
+  .tableau-mon-ip td.mono {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tableau-mon-ip th {
+    width: 30%;
+  }
+
+  @media (max-width: 680px) {
+    .mon-ip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

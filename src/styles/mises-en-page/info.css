@@ -1,0 +1,48 @@
+/* Pages d'information (à propos, contact, mentions légales, confidentialité) */
+
+@layer mises-en-page {
+  .page-info {
+    max-width: 75ch;
+  }
+
+  .page-info section {
+    margin-top: 2.25rem;
+  }
+
+  .page-info p,
+  .page-info li {
+    line-height: 1.65;
+  }
+
+  .page-info address {
+    font-style: normal;
+  }
+
+  .page-info .maj {
+    font-size: 0.875rem;
+    color: var(--texte-doux);
+  }
+
+  /* Guides : le texte garde la largeur de lecture, les tableaux et les cartes prennent toute la page. */
+  .page-guide {
+    max-width: 66rem;
+  }
+
+  .page-guide > :is(p, h1),
+  .page-guide section > :is(p, ul, ol, h2, h3) {
+    max-width: 75ch;
+  }
+
+  .page-guide .tableau-defilant {
+    margin: 1rem 0;
+  }
+
+  .page-guide .resultats td.mono,
+  .page-guide .resultats th.mono {
+    white-space: nowrap;
+  }
+
+  .page-guide .note {
+    margin-top: 1rem;
+  }
+}

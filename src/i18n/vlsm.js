@@ -37,6 +37,10 @@ const fr = {
   premierHote: 'Premier hôte',
   dernierHote: 'Dernier hôte',
   diffusion: 'Diffusion',
+  hotes: 'Hôtes',
+  plageHotes: 'Plage d’hôtes',
+  demandes: ['demandé', 'demandés'],
+  reseauDe: (/** @type {Valeur} */ nom) => `Réseau « ${nom} »`,
   sousReseaux: ['sous-réseau', 'sous-réseaux'],
   adresseReseauDecoupagePart: (
     /** @type {Valeur} */ adresse,
@@ -95,6 +99,10 @@ const en = {
   premierHote: 'First host',
   dernierHote: 'Last host',
   diffusion: 'Broadcast',
+  hotes: 'Hosts',
+  plageHotes: 'Host range',
+  demandes: ['requested', 'requested'],
+  reseauDe: (nom) => `Network “${nom}”`,
   sousReseaux: ['subnet', 'subnets'],
   adresseReseauDecoupagePart: (adresse, prefixe, reseau) =>
     `${adresse} is not the network address of its /${prefixe}: the split starts from ${reseau}.`,

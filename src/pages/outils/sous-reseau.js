@@ -1,4 +1,5 @@
 import { ajouterExemples } from '../../components/ui/exemples.js';
+import '../commun.js';
 import { ligneChiffres } from '../../components/ui/ligne-binaire.js';
 import { afficherLignes, element, gestionSaisie } from '../../components/ui/resultats.js';
 import {

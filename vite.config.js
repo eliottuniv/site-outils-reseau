@@ -63,7 +63,7 @@ const toutesLesPages = { ...pages, ...pagesGuides, ...pagesInfo, ...pagesAnglais
 /** Page servie par GitHub Pages pour toute adresse inconnue : construite, mais hors du sitemap. */
 const pageErreur = { 404: '404.html' };
 
-/** Noms des raccourcis proposés par l'application installée (appui long sur l'icône). */
+/** Noms des raccourcis de l'application installée (appui long sur l'icône) : dix au plus, la limite de Chrome. */
 /** @type {Record<string, Record<'fr' | 'en', string>>} */
 const raccourcis = {
   'sous-reseau': { fr: 'Calculateur de sous-réseau', en: 'Subnet calculator' },
@@ -75,7 +75,6 @@ const raccourcis = {
   appartenance: { fr: 'Appartenance et chevauchement', en: 'IP in subnet and overlap' },
   agregation: { fr: 'Agrégation de routes', en: 'Route summarization' },
   'mon-ip': { fr: 'Mon adresse IP publique', en: 'My public IP address' },
-  'generateur-mot-de-passe': { fr: 'Générateur de mots de passe', en: 'Password generator' },
   'dns-lookup': { fr: 'Recherche DNS', en: 'DNS lookup' },
 };
 
@@ -93,15 +92,16 @@ const icones = [
  */
 const raccourcisDe = (langue) =>
   Object.entries(pages)
-    .filter(([nom]) => nom !== 'accueil')
+    .filter(([nom]) => nom in raccourcis)
     .map(([nom, chemin]) => ({ name: raccourcis[nom][langue], url: `/${equivalent(chemin, langue)}` }));
 
 /** Réglages communs aux deux manifestes. @type {Partial<import('vite-plugin-pwa').ManifestOptions>} */
 const manifesteCommun = {
   dir: 'ltr',
   display: 'standalone',
-  theme_color: '#1f5fbf',
-  background_color: '#f5f7fb',
+  // Thème sombre par défaut : la barre et l'écran de lancement prennent la couleur de --fond.
+  theme_color: '#0a0d0e',
+  background_color: '#0a0d0e',
   icons: icones,
 };
 
@@ -158,7 +158,7 @@ export default defineConfig({
         // Tout le site (41 pages : 20 en français, 20 en anglais et la 404, scripts, styles, icônes) est mis en cache à l'installation. Les pages
         // « Mon adresse IP » et « Recherche DNS » s'ouvrent hors ligne, mais leurs requêtes demandent le
         // réseau (message dédié). Les réponses DNS ne sont jamais mises en cache par le service worker.
-        globPatterns: ['**/*.{html,js,css,svg,png}'],
+        globPatterns: ['**/*.{html,js,css,svg,png,woff2}'],
         // Les images de partage ne servent qu'aux réseaux sociaux : inutile de les mettre en cache.
         globIgnores: ['og-image.png', 'og-image-en.png'],
         // Partage par URL : ?ip=… doit servir la page en cache. Par défaut, Workbox n'ignore que

@@ -1,4 +1,5 @@
 import { ajouterExemples } from '../../components/ui/exemples.js';
+import '../commun.js';
 import { afficherLignes, element, gestionSaisie, gestionSaisieMultiple } from '../../components/ui/resultats.js';
 import {
   adresseEUI64,

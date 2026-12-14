@@ -1,0 +1,175 @@
+/* Guide des adresses spéciales */
+
+@layer pages {
+  /* Colonne « Usage » : avant-dernière des deux tableaux (IPv4 avec « Portée », IPv6 sans). */
+  .tableau-plages td:nth-last-child(2) {
+    min-width: 20rem;
+  }
+
+  .tableau-plages td:last-child {
+    white-space: nowrap;
+  }
+
+  .lien-test {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-weight: 500;
+  }
+
+  .page-guide .test-adresse {
+    max-width: 44rem;
+    margin: 1.25rem 0 0;
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--reseau) 40%, var(--ligne));
+    border-radius: var(--rayon-l);
+  }
+
+  /*
+   * Tableaux de référence des guides (ports, plages d'adresses) sur petit écran : une fiche par ligne
+   * plutôt qu'un tableau à faire défiler de côté. Le HTML reste un tableau : les en-têtes de colonnes
+   * sont seulement masqués à l'écran et chaque fiche se lit dans l'ordre de ses cellules. Les lignes
+   * et groupes masqués par le filtre des ports ([hidden]) restent masqués.
+   */
+  @media (width <= 640px) {
+    :is(.tableau-ports, .tableau-plages),
+    :is(.tableau-ports, .tableau-plages) tbody:not([hidden]),
+    .tableau-ports tr.groupe,
+    .tableau-ports tr.groupe th {
+      display: block;
+    }
+
+    :is(.tableau-ports, .tableau-plages) thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    :is(.tableau-ports, .tableau-plages) tbody tr:not(.groupe, [hidden]) {
+      display: grid;
+      gap: 0.25rem 0.65rem;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--ligne);
+    }
+
+    :is(.tableau-ports, .tableau-plages) tbody:last-of-type tr:last-child {
+      border-bottom: none;
+    }
+
+    :is(.tableau-ports, .tableau-plages) tbody tr:not(.groupe) > * {
+      min-width: 0;
+      padding: 0;
+      white-space: normal;
+      border: none;
+    }
+
+    /* Ports : « 22  SSH ··· TCP », puis la couche OSI, puis l'usage. */
+    .tableau-ports tbody tr:not(.groupe, [hidden]) {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        "port protocole transport"
+        "couche couche couche"
+        "usage usage usage";
+      align-items: baseline;
+    }
+
+    .tableau-ports tbody tr:not(.groupe) > :nth-child(1) {
+      grid-area: port;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .tableau-ports tbody tr:not(.groupe) > :nth-child(2) {
+      grid-area: transport;
+      font-size: 0.8rem;
+      color: var(--texte-doux);
+      text-align: right;
+    }
+
+    .tableau-ports tbody tr:not(.groupe) > :nth-child(3) {
+      grid-area: protocole;
+    }
+
+    .tableau-ports tbody tr:not(.groupe) > :nth-child(4) {
+      grid-area: couche;
+      font-size: 0.8rem;
+      color: var(--texte-doux);
+    }
+
+    .tableau-ports tbody tr:not(.groupe) > :nth-child(4)::before {
+      content: "Couche ";
+    }
+
+    .tableau-ports:lang(en) tbody tr:not(.groupe) > :nth-child(4)::before {
+      content: "Layer ";
+    }
+
+    .tableau-ports tbody tr:not(.groupe) > :nth-child(5) {
+      grid-area: usage;
+      margin-top: 0.15rem;
+    }
+
+    /* Plages : la plage, son type (et sa portée en IPv4), l'usage, puis le lien de test. */
+    .tableau-plages tbody tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .tableau-plages tbody th {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .tableau-plages tbody td:nth-child(2) {
+      font-weight: 600;
+    }
+
+    #plages-ipv4 td:nth-child(3) {
+      font-size: 0.85rem;
+      color: var(--texte-doux);
+    }
+
+    #plages-ipv4 td:nth-child(3)::before {
+      content: "Portée : ";
+    }
+
+    #plages-ipv4:lang(en) td:nth-child(3)::before {
+      content: "Scope: ";
+    }
+
+    .tableau-plages tbody td:last-child {
+      margin-top: 0.2rem;
+    }
+  }
+
+  .test-adresse h3 {
+    margin: 0 0 0.6rem;
+  }
+
+  .test-adresse label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
+  }
+
+  .test-adresse .aide {
+    margin: 0.6rem 0 0;
+  }
+
+  /* Intitulés des deux blocs de cartes de l'accueil. */
+  .titre-une {
+    margin: 2.5rem 0 0;
+    font-size: 0.85rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+  }
+
+  .titre-une + .cartes {
+    margin-top: 0.9rem;
+  }
+}

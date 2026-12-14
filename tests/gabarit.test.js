@@ -1,20 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ajouterAudience, appliquerGabarit, scriptAudience } from '../build/gabarit.js';
 import {
-  ajouterAudience,
-  appliquerGabarit,
-  carte,
-  carteGuide,
-  echapper,
-  entete,
-  filAriane,
-  pied,
-  scriptAudience,
-  voirAussi,
-  voirAussiGuide,
-} from '../build/gabarit.js';
-import {
+  FAMILLES,
   GUIDES,
   guideDe,
   guidesDe,
@@ -24,6 +13,11 @@ import {
   PAGES_INFO,
   PIED_LOCAL,
 } from '../src/catalogue/index.js';
+import { comparatif, listeOutils } from '../src/layouts/accueil.js';
+import { carte, filAriane, voirAussi, voirAussiGuide } from '../src/layouts/contenu.js';
+import { entete } from '../src/layouts/entete.js';
+import { echapper } from '../src/layouts/html.js';
+import { pied } from '../src/layouts/pied.js';
 import { lirePage } from './pages.js';
 
 const OPTIONS = { base: '/', annee: 2026, domaine: 'exemple.fr' };
@@ -91,35 +85,41 @@ describe('echapper', () => {
 });
 
 describe('entete', () => {
-  it('lie chaque outil et chaque guide, et marque la page courante', () => {
+  it('lie chaque outil, chaque guide et chaque page d’information, et marque la page courante', () => {
     const html = entete('/outils/vlsm.html', '/');
     for (const outil of OUTILS) expect(html).toContain(`href="/${outil.chemin}"`);
     for (const guide of GUIDES) expect(html).toContain(`href="/${guide.chemin}"`);
-    // Un outil principal est marqué deux fois : son lien direct et son entrée du menu « Tous les outils ».
-    expect(html.match(/aria-current="page"/g)).toHaveLength(2);
-    expect(html.match(/<a href="\/outils\/vlsm\.html" aria-current="page">/g)).toHaveLength(2);
+    for (const info of PAGES_INFO) expect(html).toContain(`href="/${info.chemin}"`);
+    expect(html.match(/aria-current="page"/g)).toHaveLength(1);
+    expect(html).toContain('<a href="/outils/vlsm.html" aria-current="page">');
     expect(html).toContain('class="lien-evitement"');
   });
-  it('met en avant les outils principaux, puis range tous les outils et les guides dans deux menus', () => {
+  it('range la navigation en trois menus exclusifs : outils réseau, fiches de révision, informations', () => {
     const html = entete('/', '/');
-    const directs = html.slice(0, html.indexOf('<li class="nav-groupe">'));
-    const principaux = OUTILS.filter((o) => o.principal);
-    expect(principaux.length).toBeGreaterThanOrEqual(3);
-    expect(directs.match(/<li><a href=/g)).toHaveLength(principaux.length);
-    for (const outil of principaux) expect(directs).toContain(`href="/${outil.chemin}"`);
-    expect(html.match(/<details class="nav-menu/g)).toHaveLength(2);
-    expect(html.match(/name="menu-principal"/g)).toHaveLength(2);
+    expect(html.match(/<details class="nav-menu/g)).toHaveLength(3);
+    expect(html.match(/name="menu-principal"/g)).toHaveLength(3);
+    for (const menu of ['menu-outils', 'menu-guides', 'menu-infos']) expect(html).toContain(`nav-menu ${menu}"`);
+    expect(html).toContain('Fiches de révision');
     expect(html).not.toContain('data-actif');
+  });
+  it('regroupe les outils par famille, chaque liste nommée par son titre', () => {
+    const html = entete('/', '/');
+    expect(html.match(/class="nav-famille"/g)).toHaveLength(FAMILLES.length);
+    for (const famille of FAMILLES) {
+      expect(html).toContain(`id="menu-famille-${famille}"`);
+      expect(html).toContain(`aria-labelledby="menu-famille-${famille}"`);
+    }
+    for (const outil of OUTILS) expect(FAMILLES).toContain(outil.famille);
   });
   it('signale le menu qui contient la page courante', () => {
     const outil = entete('/outils/ipv6.html', '/');
-    expect(outil.match(/aria-current="page"/g)).toHaveLength(1);
     expect(outil).toMatch(/<details class="nav-menu menu-outils"[^>]*data-actif/);
     const guide = entete(`/${GUIDES[0].chemin}`, '/');
     expect(guide).toMatch(/<details class="nav-menu menu-guides"[^>]*data-actif/);
     expect(guide).not.toMatch(/menu-outils"[^>]*data-actif/);
+    expect(entete('/contact.html', '/')).toMatch(/<details class="nav-menu menu-infos"[^>]*data-actif/);
   });
-  it('écrit le bouton de thème sans aria-pressed (posé par layout.js selon le thème réel)', () => {
+  it('écrit le bouton de thème sans aria-pressed (posé par le script selon le thème réel)', () => {
     const bouton = entete('/', '/').match(/<button[^>]*bouton-theme[^>]*>/)?.[0];
     expect(bouton).toBeDefined();
     expect(bouton).not.toContain('aria-pressed');
@@ -140,27 +140,26 @@ describe('pied', () => {
     expect(html).toContain('<a href="/contact.html" aria-current="page">Contact</a>');
     expect(html).toContain('© 2026 Outils réseau · exemple.fr');
   });
-  it('lie chaque guide dans une navigation dédiée', () => {
+  it('lie chaque outil et chaque guide dans des colonnes dédiées', () => {
     const html = pied(`/${GUIDES[1].chemin}`, '/', OPTIONS);
-    expect(html).toContain('aria-label="Guides et exercices corrigés"');
-    for (const { chemin } of GUIDES) expect(html).toContain(`href="/${chemin}"`);
+    expect(html.match(/<nav class="pied-colonne"/g)).toHaveLength(3);
+    for (const { chemin } of [...OUTILS, ...GUIDES]) expect(html).toContain(`href="/${chemin}"`);
     expect(html).toContain(`<a href="/${GUIDES[1].chemin}" aria-current="page">`);
   });
 });
 
 describe('cartes et voir aussi', () => {
-  it('écrit une carte avec titre lié, description et notions', () => {
-    const html = carte(OUTILS[0], 2, '/');
-    expect(html).toContain('style="--i: 2"');
+  it('écrit une carte avec icône, titre lié et description', () => {
+    const html = carte(OUTILS[0], '/');
+    expect(html).toContain('class="carte-icone"');
     expect(html).toContain(`<h3><a href="/${OUTILS[0].chemin}">${echapper(OUTILS[0].titre)}</a></h3>`);
-    expect(html).toContain('class="etiquettes"');
+    expect(html).toContain(`<p>${echapper(OUTILS[0].description)}</p>`);
   });
-  it('propose les trois outils liés, sans les notions', () => {
+  it('propose les trois outils liés', () => {
     const vlsm = /** @type {import('../src/catalogue/index.js').Outil} */ (outilDe('outils/vlsm.html'));
     const html = voirAussi(vlsm, '/');
     expect(html.match(/class="carte"/g)).toHaveLength(3);
     for (const chemin of vlsm.lies) expect(html).toContain(`href="/${chemin}"`);
-    expect(html).not.toContain('class="etiquettes"');
   });
   it('cite sous un outil les guides qui le mettent en pratique', () => {
     const vlsm = /** @type {import('../src/catalogue/index.js').Outil} */ (outilDe('outils/vlsm.html'));
@@ -179,11 +178,6 @@ describe('cartes et voir aussi', () => {
     expect(html).not.toContain(`href="/${GUIDES[0].chemin}"`);
     expect(() => voirAussiGuide({ ...GUIDES[0], outils: ['outils/absent.html'] }, '/')).toThrow(/inconnu/);
   });
-  it('écrit une carte de guide liée', () => {
-    const html = carteGuide(GUIDES[0], 1, '/');
-    expect(html).toContain(`<h3><a href="/${GUIDES[0].chemin}">${echapper(GUIDES[0].titre)}</a></h3>`);
-    expect(html).toContain('Cours · exercices');
-  });
   it('refuse un outil lié inconnu', () => {
     expect(() => voirAussi({ ...OUTILS[0], lies: ['outils/absent.html'] }, '/')).toThrow(/inconnu/);
   });
@@ -193,10 +187,10 @@ describe('appliquerGabarit', () => {
   it('remplit l’en-tête, le pied, le fil d’Ariane, le titre et « Voir aussi » d’un outil', () => {
     const html = appliquerGabarit(page('<h1>Découpage VLSM</h1><p>Texte</p>'), '/outils/vlsm.html', OPTIONS);
     expect(html).toContain('<nav id="navigation"');
-    expect(html).toContain('class="liens-pied"');
+    expect(html).toContain('class="pied-grille"');
     expect(html).toContain(filAriane('Découpage VLSM', '/'));
-    expect(html).toMatch(/<p class="surtitre">IPv4<\/p>\s*<h1><span class="titre-icone"/);
-    expect(html).toContain('<noscript>');
+    expect(html).toContain('<main id="contenu" class="outil outil-empilee">');
+    expect(html).toMatch(/<h1>Découpage VLSM<\/h1>\s*<noscript>/);
     expect(html).toMatch(/<section class="voir-aussi"[\s\S]*<\/section>\s*<\/main>/);
   });
   it('ajoute le fil d’Ariane aux pages d’information, même si <main> a une classe', () => {
@@ -215,32 +209,41 @@ describe('appliquerGabarit', () => {
     expect(html).toMatch(/<section class="voir-aussi"[\s\S]*<\/section>\s*<\/main>/);
     expect(html).not.toContain('<noscript>');
   });
-  it('remplit les cartes des guides de l’accueil', () => {
-    const html = appliquerGabarit(page('<ul class="cartes cartes-compactes" id="guides"></ul>'), '/', OPTIONS);
-    for (const { chemin } of GUIDES) expect(html).toContain(`<h3><a href="/${chemin}">`);
-    const accueil = lirePage('index.html');
-    expect(accueil).toContain('<ul class="cartes cartes-compactes" id="guides"></ul>');
+  it('dispose les outils à résultat compact côte à côte avec leur saisie', () => {
+    const html = appliquerGabarit(page('<h1>Calculateur</h1>'), '/outils/sous-reseau.html', OPTIONS);
+    expect(html).toContain('<main id="contenu" class="outil outil-cote">');
   });
-  it('n’ajoute ni fil d’Ariane ni « Voir aussi » à l’accueil ou à la 404, mais remplit les cartes', () => {
-    for (const chemin of ['/', '/404.html']) {
-      const html = appliquerGabarit(page('<ul class="cartes" id="cartes"></ul>'), chemin, OPTIONS);
-      expect(html).not.toContain('fil-ariane');
-      expect(html).not.toContain('voir-aussi');
-      expect(html.match(/class="carte"/g)).toHaveLength(OUTILS.filter((o) => !o.vedette).length);
-    }
+  it('remplit les zones de l’accueil : chiffres, vitrine calculée, aperçu, fiches et comparatif', () => {
+    const zones = ['chiffres', 'fiches-accueil', 'comparatif', 'apercu-resultat', 'vitrine-vlsm', 'vitrine-ipv6'];
+    const source = lirePage('index.html');
+    for (const id of zones) expect(source, id).toMatch(new RegExp(`id="${id}"[^>]*></`));
+    const html = appliquerGabarit(source, '/', OPTIONS);
+    expect(html).not.toContain('fil-ariane');
+    expect(html).not.toContain('voir-aussi');
+    expect(html.match(/<li class="chiffre">/g)).toHaveLength(4);
+    expect(html).toContain(`value="${OUTILS.length}"`);
+    for (const { chemin } of GUIDES) expect(html).toContain(`<a href="/${chemin}">`);
+    // Valeurs calculées par src/core/, pas recopiées : 192.168.1.10/24 et le plan VLSM d'exemple.
+    expect(html).toContain('<dd class="mono" data-cle="reseau">192.168.1.0/24</dd>');
+    expect(html).toContain('<dd class="mono" data-cle="hotes">254</dd>');
+    expect(html).toContain('192.168.1.0/25');
+    expect(html).toContain('2001:db8:85a3::8a2e:370:7334');
   });
-  it('remplit les cartes « à la une » de l’accueil et de la 404, avec leur aperçu', () => {
-    const vedettes = OUTILS.filter((o) => o.vedette);
-    expect(vedettes.length).toBe(2);
-    const html = appliquerGabarit(page('<ul class="cartes cartes-vedette" id="vedettes"></ul>'), '/', OPTIONS);
-    expect(html.match(/class="carte carte-vedette"/g)).toHaveLength(vedettes.length);
-    for (const { chemin } of vedettes) expect(html).toContain(`<h3><a href="/${chemin}">`);
-    expect(html.match(/class="apercu/g)?.length).toBeGreaterThanOrEqual(vedettes.length);
-    for (const chemin of ['index.html', '404.html']) {
-      const source = lirePage(chemin);
-      expect(source, chemin).toContain('<ul class="cartes cartes-vedette" id="vedettes"></ul>');
-      expect(source, chemin).toContain('<ul class="cartes" id="cartes"></ul>');
-    }
+  it('compare tous les outils, rangés par famille, avec un libellé par cellule pour les fiches mobiles', () => {
+    const html = comparatif('fr', '/');
+    expect(html.match(/<tr class="comparatif-famille">/g)).toHaveLength(FAMILLES.length);
+    for (const outil of OUTILS) expect(html).toContain(`href="/${outil.chemin}"`);
+    expect(html.match(/<th scope="row">/g)).toHaveLength(OUTILS.length);
+    expect(html.match(/data-libelle="/g)).toHaveLength(OUTILS.length * 3);
+    expect(html.match(/class="en-ligne"/g)).toHaveLength(OUTILS.filter((o) => o.externe).length);
+  });
+  it('liste tous les outils par famille sur la 404, sans fil d’Ariane', () => {
+    const source = lirePage('404.html');
+    expect(source).toContain('<ul class="liste-outils" id="liste-outils"></ul>');
+    const html = appliquerGabarit(source, '/404.html', OPTIONS);
+    expect(html).not.toContain('fil-ariane');
+    for (const outil of OUTILS) expect(html).toContain(`href="/${outil.chemin}"`);
+    expect(listeOutils('fr', '/').match(/class="liste-famille"/g)).toHaveLength(FAMILLES.length);
   });
   it('trouve ses emplacements vides dans chaque page du site', () => {
     const chemins = [

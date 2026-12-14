@@ -4,7 +4,9 @@
  */
 
 import { textes } from '../../i18n/composants.js';
-import { annoncer, creer } from '../../pages/commun.js';
+import { annoncer } from './annonce.js';
+import { creer } from './dom.js';
+import { icone } from './icones.js';
 
 /** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Champ */
 
@@ -33,7 +35,8 @@ export function ajouterExemples(formulaire, exemples, synchroniserURL, intitule 
   zone.append(titre);
 
   for (const { libelle, valeurs } of exemples) {
-    const bouton = creer('button', { type: 'button', class: 'exemple' }, libelle);
+    const bouton = creer('button', { type: 'button', class: 'exemple' });
+    bouton.append(icone('plus'), creer('span', {}, libelle));
     bouton.addEventListener('click', () => {
       for (const [champ, valeur] of valeurs) {
         if (typeof valeur === 'boolean') /** @type {HTMLInputElement} */ (champ).checked = valeur;

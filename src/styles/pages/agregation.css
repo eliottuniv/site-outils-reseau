@@ -1,0 +1,15 @@
+/* Agrégation de routes */
+
+@layer pages {
+  /* Note et boutons sous un tableau ou une liste de blocs, même quand la note est masquée. */
+  .tableau-defilant + .note,
+  .tableau-defilant + .note[hidden] + .boutons,
+  .liste-blocs + .boutons {
+    margin-top: 1rem;
+  }
+
+  /* La liste des préfixes regroupés passe à la ligne sans écraser sa colonne : sur mobile, le tableau défile. */
+  .tableau-agregation td:last-child {
+    min-width: 16rem;
+  }
+}

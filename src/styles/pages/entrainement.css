@@ -1,0 +1,418 @@
+/* Entraînement */
+
+@layer pages {
+  .niveaux {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    min-width: 0;
+    margin: 0 0 1.1rem;
+    padding: 0;
+    border: 0;
+  }
+
+  @media (width <= 720px) {
+    .niveaux {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Carte cliquable : tout le libellé coche le bouton radio qu'il contient. */
+  .niveau {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 0.3rem;
+    padding: 1rem 1.1rem 1.05rem 2.85rem;
+    cursor: pointer;
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+    transition:
+      border-color var(--t-ui),
+      background-color var(--t-ui),
+      box-shadow var(--t-ui);
+  }
+
+  .niveau:hover {
+    border-color: var(--ligne-forte);
+  }
+
+  .niveau input {
+    position: absolute;
+    top: 1.2rem;
+    left: 1.05rem;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0;
+    accent-color: var(--accent);
+  }
+
+  .niveau:has(input:checked) {
+    background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .niveau:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .niveau-nom {
+    font-size: 1.05rem;
+    font-weight: 650;
+  }
+
+  .niveau-plages {
+    justify-self: start;
+    padding: 0.1rem 0.5rem;
+    font-size: 0.78rem;
+    color: var(--accent);
+    background: var(--accent-doux);
+    border-radius: 999px;
+  }
+
+  .niveau-contenu {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--texte-doux);
+  }
+
+  .defi-recu {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    font-weight: 500;
+    background: color-mix(in srgb, var(--reseau) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--reseau) 40%, var(--ligne));
+    border-radius: var(--rayon-m);
+  }
+
+  .exercice {
+    padding: clamp(1.1rem, 3vw, 1.75rem);
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+  }
+
+  .progression {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .progression p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--texte-doux);
+  }
+
+  /* Une case par question : à venir, en cours, juste ou fausse. */
+  .cases {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cases li {
+    width: 1.05rem;
+    height: 1.05rem;
+    background: var(--surface-2);
+    border: 1px solid var(--ligne-forte);
+    border-radius: 0.3rem;
+  }
+
+  .cases li.en-cours {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .cases li.juste {
+    background: var(--succes);
+    border-color: var(--succes);
+  }
+
+  .cases li.faux {
+    background: var(--erreur);
+    border-color: var(--erreur);
+  }
+
+  .consigne {
+    margin: 0 0 0.6rem;
+    font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+  }
+
+  .consigne:focus {
+    outline: none;
+  }
+
+  .donnee {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 0 1.1rem;
+    padding: 0.4rem 0.8rem;
+    font-size: clamp(1.05rem, 3.4vw, 1.45rem);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    background: var(--surface-2);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-m);
+  }
+
+  .reponse-ligne {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .reponse-ligne input {
+    flex: 1 1 16rem;
+    min-width: 0;
+    font-size: 1.05rem;
+  }
+
+  .reponse-ligne input:read-only {
+    color: var(--texte-doux);
+  }
+
+  .choix {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  /* L'attribut hidden doit l'emporter sur le display de ces composants (et sur button { display }). */
+  .reponse-ligne[hidden],
+  .choix[hidden],
+  .bouton-discret[hidden],
+  .filtres-ports[hidden],
+  .suite-schema[hidden] {
+    display: none;
+  }
+
+  .choix .option {
+    min-width: 6.5rem;
+    padding: 0.6rem 1.1rem;
+    font-size: 1rem;
+  }
+
+  .choix .option:disabled {
+    cursor: default;
+    opacity: 0.7;
+  }
+
+  .choix .option.bonne,
+  .choix .option.choisie {
+    opacity: 1;
+  }
+
+  .choix .option.bonne {
+    color: var(--succes);
+    background: color-mix(in srgb, var(--succes) 10%, var(--surface));
+    border-color: var(--succes);
+    box-shadow: 0 0 0 1px var(--succes);
+  }
+
+  .choix .option.choisie {
+    color: var(--erreur);
+    text-decoration: line-through;
+    border-color: var(--erreur);
+  }
+
+  .bouton-discret {
+    margin-top: 0.75rem;
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    color: var(--texte-doux);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    background: none;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .bouton-discret:hover {
+    color: var(--accent);
+    background: none;
+  }
+
+  .correction {
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ligne);
+  }
+
+  .correction h3 {
+    margin: 0.25rem 0 0;
+  }
+
+  .correction .binaire {
+    margin-bottom: 1rem;
+    box-shadow: none;
+  }
+
+  .verdict.faux {
+    background: color-mix(in srgb, var(--erreur) 8%, transparent);
+    border-color: color-mix(in srgb, var(--erreur) 45%, var(--ligne));
+  }
+
+  .verdict strong {
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+
+  .bilan h3 {
+    margin-top: 1.75rem;
+  }
+
+  /* Carte de score : lisible d'un coup d'œil, et pensée pour la capture d'écran. */
+  .carte-score {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    padding: 1.75rem 1.25rem 1.5rem;
+    overflow: hidden;
+    text-align: center;
+    background:
+      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+      radial-gradient(120% 140% at 100% 100%, color-mix(in srgb, var(--reseau) 14%, transparent), transparent 55%),
+      var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+  }
+
+  .carte-score p {
+    margin: 0;
+  }
+
+  .score-niveau {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+  }
+
+  .score {
+    font-size: clamp(3rem, 13vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .score .sur {
+    font-size: 0.42em;
+    font-weight: 600;
+    color: var(--texte-doux);
+  }
+
+  .score-temps {
+    color: var(--texte-doux);
+  }
+
+  .cases-bilan {
+    justify-content: center;
+    margin: 0.6rem 0 0.4rem;
+  }
+
+  .cases-bilan li {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.4rem;
+  }
+
+  .appreciation {
+    max-width: 34rem;
+    font-weight: 500;
+  }
+
+  .carte-score .score-signature {
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--texte-doux);
+  }
+
+  .texte-bilan {
+    margin: 0 0 0.9rem;
+    padding: 0.9rem 1rem;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--surface-2);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-m);
+  }
+
+  .recapitulatif {
+    margin-top: 1.5rem;
+  }
+
+  .recapitulatif summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .recapitulatif ol {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .recapitulatif li {
+    padding: 0.6rem 0.9rem;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--succes) 40%, var(--ligne));
+    border-radius: var(--rayon-m);
+  }
+
+  .recapitulatif li.faux {
+    border-color: color-mix(in srgb, var(--erreur) 45%, var(--ligne));
+  }
+
+  .recapitulatif p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .recap-etat {
+    font-weight: 650;
+    color: var(--succes);
+  }
+
+  .recapitulatif li.faux .recap-etat {
+    color: var(--erreur);
+  }
+
+  .recapitulatif .recap-detail {
+    margin-top: 0.2rem;
+    font-size: 0.9rem;
+    color: var(--texte-doux);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bilan:not([hidden]) .carte-score {
+      animation: apparition-score 0.45s ease-out;
+    }
+  }
+
+  @keyframes apparition-score {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem) scale(0.98);
+    }
+  }
+}

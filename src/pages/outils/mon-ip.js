@@ -10,7 +10,8 @@ import {
   typeConnexion,
 } from '../../core/services/mon-ip.js';
 import { textes } from '../../i18n/mon-ip.js';
-import { annoncer } from '../commun.js';
+import '../commun.js';
+import { annoncer } from '../../components/ui/annonce.js';
 
 const zone = element('resultat', HTMLElement);
 const champIPv4 = element('ipv4', HTMLParagraphElement);

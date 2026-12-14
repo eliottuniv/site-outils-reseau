@@ -13,7 +13,9 @@ import {
 } from '../../core/entrainement/index.js';
 import { textes } from '../../i18n/entrainement.js';
 import { compte, nombre } from '../../i18n/index.js';
-import { annoncer, creer, mouvementReduit } from '../commun.js';
+import '../commun.js';
+import { annoncer } from '../../components/ui/annonce.js';
+import { creer, mouvementReduit } from '../../components/ui/dom.js';
 
 /** @typedef {import('../../core/entrainement/index.js').Niveau} Niveau */
 /** @typedef {import('../../core/entrainement/index.js').Question} Question */

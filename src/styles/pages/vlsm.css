@@ -1,0 +1,188 @@
+/* VLSM */
+
+@layer pages {
+  /* Palette des sous-réseaux, partagée par la barre d'occupation et les pastilles du tableau. */
+  .seg-0 {
+    --seg: light-dark(#2f6fe4, #78a9ff);
+  }
+
+  .seg-1 {
+    --seg: light-dark(#0f9488, #4fd1c5);
+  }
+
+  .seg-2 {
+    --seg: light-dark(#7c4ddb, #b39bff);
+  }
+
+  .seg-3 {
+    --seg: light-dark(#b45f06, #fbbf4f);
+  }
+
+  .seg-4 {
+    --seg: light-dark(#d23f86, #ff8cc6);
+  }
+
+  .seg-5 {
+    --seg: light-dark(#2f9e44, #69db7c);
+  }
+
+  .seg-6 {
+    --seg: light-dark(#e0592a, #ff9466);
+  }
+
+  .seg-7 {
+    --seg: light-dark(#0284c7, #5cc8ff);
+  }
+
+  .pastille-seg {
+    background: var(--seg);
+  }
+
+  /* Fond hachuré : l'espace libre du réseau. */
+  .occupation,
+  .pastille-seg.libre {
+    background: repeating-linear-gradient(-45deg, var(--surface-2) 0 5px, var(--ligne-forte) 5px 6px);
+  }
+
+  .occupation-figure {
+    margin: 0 0 1.25rem;
+  }
+
+  .occupation {
+    display: flex;
+    height: 0.9rem;
+    overflow: hidden;
+    border: 1px solid var(--bordure-champ);
+    border-radius: var(--rayon-pilule);
+  }
+
+  /* Les largeurs suivent le calcul sans animation (la frappe ne s'anime pas) ; un nouveau segment
+     apparaît en fondu. Un fin séparateur sépare deux sous-réseaux voisins. */
+  .segment {
+    flex: 0 0 var(--part);
+    min-width: 0;
+    background: var(--seg);
+    border-right: 1px solid var(--surface);
+    transition: opacity var(--t-ui) var(--ease-out);
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  .tableau-vlsm tbody th,
+  .tableau-liste tbody th {
+    font-weight: 550;
+    color: var(--texte);
+  }
+
+  /* Plan VLSM. Nom : largeur minimale confortable, retour à la ligne entre les mots seulement ; un mot
+     plus long que la colonne l'élargit (le tableau défile alors dans son cadre) au lieu d'être coupé.
+     Adresses : jamais coupées ; la plage d'hôtes tient sur une ligne. */
+  .tableau-vlsm .nom {
+    min-width: 12rem;
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+  }
+
+  .tableau-vlsm .pastille-seg {
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.6rem;
+    vertical-align: 0.05em;
+    border-radius: 2px;
+  }
+
+  .tableau-vlsm td {
+    white-space: nowrap;
+  }
+
+  .tableau-vlsm .secondaire {
+    display: block;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.15rem;
+    font-size: 0.8125rem;
+    color: var(--texte-doux);
+  }
+
+  .tableau-vlsm .tiret {
+    color: var(--texte-discret);
+  }
+
+  /* Fiches sous 640 px : le nom en titre, puis libellé et valeur ; la plage passe à la ligne au tiret. */
+  @media (width < 40rem) {
+    .tableau-vlsm.tableau-fiches tbody th.nom {
+      display: block;
+      min-width: 0;
+      padding-bottom: 0.4rem;
+      font-size: 1rem;
+    }
+
+    /* Une adresse ne se coupe jamais : chacune tient sur sa ligne, même à 320 px. */
+    .tableau-vlsm.tableau-fiches td {
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+
+    .tableau-vlsm.tableau-fiches td.mono,
+    .tableau-vlsm.tableau-fiches td .mono {
+      overflow-wrap: normal;
+    }
+
+    .tableau-vlsm.tableau-fiches td.nombre {
+      text-align: left;
+    }
+
+    .tableau-vlsm.tableau-fiches td > span {
+      grid-column: 2;
+    }
+
+    .tableau-vlsm.tableau-fiches .secondaire {
+      margin-top: 0;
+    }
+
+    .tableau-vlsm.tableau-fiches .plage {
+      grid-template-rows: auto auto;
+    }
+
+    .tableau-vlsm.tableau-fiches .plage .mono:last-child {
+      grid-column: 2;
+    }
+
+    .tableau-vlsm.tableau-fiches .tiret {
+      display: none;
+    }
+  }
+
+  .liste-blocs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .liste-blocs li {
+    padding: 0.2rem 0.6rem;
+    font-size: 0.9rem;
+    background: var(--surface);
+    border: 1px dashed var(--ligne-forte);
+    border-radius: 6px;
+  }
+
+  .liste-blocs li.vide {
+    font-family: var(--police);
+    color: var(--texte-doux);
+    border-style: solid;
+  }
+
+  .boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+}

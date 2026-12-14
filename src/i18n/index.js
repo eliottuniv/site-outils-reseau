@@ -42,9 +42,13 @@ export function definirLangue(nouvelle) {
  * @template T
  * @param {T} fr
  * @param {T} en
- * @returns {() => T} à appeler au moment d'afficher, jamais au chargement d'un module
+ * @returns {(langue?: Langue) => T} textes de la langue de la page, ou de la langue demandée (build) ; à
+ *   appeler au moment d'afficher, jamais au chargement d'un module
  */
-export const dictionnaire = (fr, en) => () => (courante === 'en' ? en : fr);
+export const dictionnaire =
+  (fr, en) =>
+  (langue = courante) =>
+    langue === 'en' ? en : fr;
 
 /** Valeur insérée dans un texte (nombre déjà formaté, adresse, nom saisi…). @typedef {string | number | bigint} Valeur */
 

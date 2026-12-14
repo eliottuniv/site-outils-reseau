@@ -3,13 +3,15 @@ import { icone } from '../../components/ui/icones.js';
 import { boutonCopier, element, gestionSaisieMultiple, telecharger } from '../../components/ui/resultats.js';
 import { ErreurSaisie, formatIPv4, parseAdresseEtMasque } from '../../core/ipv4/index.js';
 import { lignesDepuisVLSM } from '../../core/schema/depuis-vlsm.js';
-import { calculerVLSM, cellules, parseBesoins, versCSV, versMarkdown } from '../../core/vlsm.js';
+import { calculerVLSM, parseBesoins, versCSV, versMarkdown } from '../../core/vlsm.js';
 import { compte, nombre } from '../../i18n/index.js';
 import { textes } from '../../i18n/vlsm.js';
-import { creer } from '../commun.js';
+import '../commun.js';
+import { creer } from '../../components/ui/dom.js';
 import { partagerParURL } from '../partage-url.js';
 
 /** @typedef {import('../../core/vlsm.js').ResultatVLSM} ResultatVLSM */
+/** @typedef {import('../../core/vlsm.js').SousReseauVLSM} SousReseauVLSM */
 
 const champReseau = element('reseau', HTMLInputElement);
 const champBesoins = element('besoins', HTMLTextAreaElement);
@@ -31,7 +33,7 @@ const formulaire = gestionSaisieMultiple(
   element('resultat', HTMLElement),
 );
 
-/** Nombre de couleurs de la palette des sous-réseaux (classes seg-0 à seg-7 dans main.css). */
+/** Nombre de couleurs de la palette des sous-réseaux (classes seg-0 à seg-7, styles/pages/vlsm.css). */
 const NB_COULEURS = 8;
 
 /** Nombre de sous-réseaux, accordé. @param {number} n */
@@ -63,21 +65,7 @@ function calculer() {
 
   afficherOccupation(r, taux);
 
-  corps.replaceChildren(
-    ...r.sousReseaux.map((s, i) => {
-      const [nom, ...valeurs] = cellules(s);
-      const ligne = creer('tr');
-      const th = creer('th', { scope: 'row' });
-      // Même couleur que le segment de la barre d'occupation.
-      th.append(creer('span', { class: `pastille-seg seg-${i % NB_COULEURS}`, 'aria-hidden': 'true' }), nom);
-      ligne.append(th);
-      valeurs.forEach((v, j) => {
-        // Colonnes 0 et 1 : nombres d'hôtes, alignés à droite ; les suivantes : adresses.
-        ligne.append(creer('td', { class: j < 2 ? 'nombre' : 'mono' }, v || '—'));
-      });
-      return ligne;
-    }),
-  );
+  corps.replaceChildren(...r.sousReseaux.map(ligneSousReseau));
 
   afficherLienSchema(r, reseau);
 
@@ -86,6 +74,54 @@ function calculer() {
       ? [creer('li', { class: 'vide' }, textes().aucunReseauEntierementUtilise)]
       : r.espaceLibre.map((b) => creer('li', {}, `${formatIPv4(b.reseau)}/${b.prefixe}`))),
   );
+}
+
+/**
+ * Cellule à valeur principale et précision secondaire (« 126 » et « 100 demandés »).
+ * @param {string} libelle libellé de la colonne, repris en fiche sous 640 px
+ * @param {string} classe
+ * @param {string} principale
+ * @param {string} secondaire
+ * @param {boolean} [secondaireMono] la précision est une adresse (masque) plutôt qu'un texte
+ */
+function cellule(libelle, classe, principale, secondaire, secondaireMono = false) {
+  const td = creer('td', { class: classe, 'data-libelle': libelle });
+  td.append(
+    creer('span', { class: 'mono' }, principale),
+    creer('span', { class: secondaireMono ? 'secondaire mono' : 'secondaire' }, secondaire),
+  );
+  return td;
+}
+
+/**
+ * Une ligne du plan : nom (jamais coupé dans un mot), hôtes disponibles sur demandés, réseau et masque,
+ * plage d'hôtes d'un seul tenant, diffusion, copie du réseau. L'export garde une colonne par valeur.
+ * @param {SousReseauVLSM} s
+ * @param {number} i rang, pour la couleur du segment de la barre d'occupation
+ */
+function ligneSousReseau(s, i) {
+  const t = textes();
+  const cidr = `${formatIPv4(s.reseau)}/${s.prefixe}`;
+  const th = creer('th', { scope: 'row', class: 'nom' });
+  th.append(creer('span', { class: `pastille-seg seg-${i % NB_COULEURS}`, 'aria-hidden': 'true' }), s.nom);
+  const plage = creer('td', { class: 'plage', 'data-libelle': t.plageHotes });
+  plage.append(
+    creer('span', { class: 'mono' }, formatIPv4(s.premierHote)),
+    creer('span', { class: 'tiret', 'aria-hidden': 'true' }, ' – '),
+    creer('span', { class: 'mono' }, formatIPv4(s.dernierHote)),
+  );
+  const action = creer('td', { class: 'action' });
+  action.append(boutonCopier(cidr, t.reseauDe(s.nom)));
+  const ligne = creer('tr');
+  ligne.append(
+    th,
+    cellule(t.hotes, 'nombre', nombre(s.hotesDisponibles), compte(s.hotesDemandes, t.demandes)),
+    cellule(t.reseau, 'reseau', cidr, formatIPv4(s.masque), true),
+    plage,
+    creer('td', { class: 'mono', 'data-libelle': t.diffusion }, s.broadcast === null ? '—' : formatIPv4(s.broadcast)),
+    action,
+  );
+  return ligne;
 }
 
 /**

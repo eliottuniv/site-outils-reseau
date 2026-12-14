@@ -1,0 +1,192 @@
+/* Guide pédagogique et FAQ */
+
+@layer mises-en-page {
+  /* « Voir aussi » : trois outils proches, sous le guide d'un outil. */
+  .voir-aussi {
+    margin-top: 4rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--ligne);
+  }
+
+  .voir-aussi > h2 {
+    margin-top: 0;
+  }
+
+  /* Guides cités sous les cartes de « Voir aussi » (outils et guides). */
+  .guides-lies {
+    margin: 1.25rem 0 0;
+    padding-left: 1.2rem;
+  }
+
+  .guides-lies li {
+    max-width: 75ch;
+    line-height: 1.6;
+    color: var(--texte-doux);
+  }
+
+  .guide {
+    margin-top: 4rem;
+    padding-top: 2.25rem;
+    border-top: 1px solid var(--ligne);
+  }
+
+  .guide > h2 {
+    margin-top: 0;
+  }
+
+  .guide p,
+  .guide li {
+    max-width: 75ch;
+    line-height: 1.65;
+  }
+
+  /* Colonnes éditoriales à filet supérieur, pas des boîtes. */
+  .guide-grille {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 0 2rem;
+  }
+
+  .guide-carte {
+    padding: 1.25rem 0 0.5rem;
+    border-top: 1px solid var(--ligne);
+  }
+
+  .guide-carte h3 {
+    margin-top: 0;
+  }
+
+  .guide-carte p {
+    margin: 0.5rem 0;
+  }
+
+  .formule {
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    font-family: var(--police-mono);
+    font-size: 0.85rem;
+    font-variant-ligatures: none;
+    line-height: 1.6;
+    background: var(--surface-2);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-m);
+  }
+
+  /* Étapes numérotées dans une pastille, reliées par un trait vertical. */
+  .etapes {
+    margin: 0.75rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: etape;
+  }
+
+  .etapes li {
+    position: relative;
+    padding: 0 0 1rem 2.6rem;
+    counter-increment: etape;
+  }
+
+  .etapes li::before {
+    content: counter(etape);
+    position: absolute;
+    top: 0.1rem;
+    left: 0;
+    display: grid;
+    place-items: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    font-family: var(--police-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-doux);
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+    border-radius: 50%;
+  }
+
+  .etapes li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 2rem;
+    bottom: 0.1rem;
+    left: calc(0.85rem - 1px);
+    width: 2px;
+    background: var(--ligne-forte);
+  }
+
+  .faq {
+    display: grid;
+    gap: 0.6rem;
+  }
+
+  .faq-question {
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-m);
+    transition: border-color var(--t-ui);
+  }
+
+  .faq-question[open] {
+    border-color: var(--ligne-forte);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq-question:hover {
+      border-color: var(--ligne-forte);
+    }
+  }
+
+  .faq-question summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    font-weight: 500;
+    cursor: pointer;
+    list-style: none;
+    border-radius: var(--rayon-m);
+  }
+
+  .faq-question summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Chevron dessiné par deux bordures, tourné à l'ouverture. */
+  .faq-question summary::after {
+    content: "";
+    flex-shrink: 0;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-top: -0.25rem;
+    border-right: 2px solid var(--accent);
+    border-bottom: 2px solid var(--accent);
+    transform: rotate(45deg);
+    transition: transform var(--t-ui) var(--ease-out);
+  }
+
+  .faq-question[open] summary::after {
+    margin-top: 0.25rem;
+    transform: rotate(-135deg);
+  }
+
+  .faq-reponse {
+    padding: 0 1.1rem 0.9rem;
+  }
+
+  .faq-reponse p {
+    margin: 0;
+  }
+
+  .faq-question[open] .faq-reponse {
+    animation: apparaitre-reponse 0.25s var(--ease-out);
+  }
+
+  @keyframes apparaitre-reponse {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+}

@@ -3,6 +3,7 @@
  * Le tableau est écrit dans la page : sans JavaScript, il reste entier et lisible.
  */
 
+import '../commun.js';
 import { element } from '../../components/ui/resultats.js';
 import { compteLignes, correspond, lirePlages, normaliser } from '../../core/ports.js';
 

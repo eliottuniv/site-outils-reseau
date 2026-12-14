@@ -1,0 +1,110 @@
+/* Pages d'outil : fil d'Ariane, titre, chapeau, puis la coque. « outil-cote » : saisie à gauche (collante),
+   résultat à droite, pour un résultat compact. « outil-empilee » : saisie puis résultat pleine largeur,
+   pour un tableau large (VLSM, appartenance, DNS…). Le guide et « Voir aussi » suivent en pleine largeur. */
+
+@layer mises-en-page {
+  .fil-ariane ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin: 0 0 1.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    color: var(--texte-discret);
+  }
+
+  .fil-ariane li + li::before {
+    content: "/";
+    margin-right: 0.35rem;
+    color: var(--ligne-forte);
+  }
+
+  .fil-ariane a {
+    color: var(--texte-doux);
+    text-decoration: none;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fil-ariane a:hover {
+      color: var(--texte);
+    }
+  }
+
+  .fil-ariane [aria-current] {
+    color: var(--texte-doux);
+  }
+
+  .chapeau {
+    max-width: var(--largeur-texte);
+    margin: 0 0 1.75rem;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--texte-doux);
+  }
+
+  .avis-sans-js {
+    max-width: var(--largeur-texte);
+    padding: 0.75rem 1rem;
+    background: var(--surface);
+    border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--ligne));
+    border-radius: var(--rayon-m);
+  }
+
+  /* Partage par URL : bouton « Copier le lien » sous le titre d'un outil. */
+  .partage {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.8rem;
+    margin: -0.25rem 0 1.5rem;
+  }
+
+  .partage .aide {
+    margin: 0;
+  }
+
+  #resultat > h2:first-child,
+  .resultat-titre {
+    margin-top: 0;
+  }
+
+  .outil > #resultat,
+  .outil > [id^="resultat-"] {
+    min-width: 0;
+  }
+
+  /* Résultat d'un outil empilé : séparé de la saisie par l'espace, pas par un cadre. */
+  .outil-empilee > #resultat {
+    margin-top: 2.5rem;
+  }
+
+  @media (width >= 60rem) {
+    .outil-cote {
+      display: grid;
+      grid-template-columns: minmax(20rem, 26rem) minmax(0, 1fr);
+      column-gap: 2.5rem;
+      align-items: start;
+    }
+
+    .outil-cote > * {
+      grid-column: 1 / -1;
+    }
+
+    .outil-cote > .saisie {
+      grid-column: 1;
+      position: sticky;
+      top: 5rem;
+    }
+
+    .outil-cote > #resultat,
+    .outil-cote > [id^="resultat-"] {
+      grid-column: 2;
+    }
+
+    .outil-cote > .saisie input:is([type="text"], [type="password"]),
+    .outil-cote > .saisie textarea {
+      max-width: none;
+    }
+  }
+}

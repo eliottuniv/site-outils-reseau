@@ -1,0 +1,130 @@
+/* Boutons : secondaire par défaut (filet, fond transparent), principal en pilule claire (encre en thème
+   clair), bouton d'icône. Appui : léger enfoncement scale(.97), retour immédiat. */
+
+@layer composants {
+  button,
+  .bouton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    max-width: 100%;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--texte);
+    text-align: center;
+    text-decoration: none;
+    text-wrap: balance;
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid var(--ligne-forte);
+    border-radius: var(--rayon-pilule);
+    transition:
+      transform var(--t-appui) var(--ease-out),
+      background-color var(--t-survol) ease,
+      border-color var(--t-survol) ease,
+      color var(--t-survol) ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover,
+    .bouton:hover {
+      background: var(--surface-2);
+      border-color: color-mix(in srgb, var(--texte) 28%, transparent);
+    }
+  }
+
+  button:active,
+  .bouton:active {
+    transform: scale(0.97);
+  }
+
+  button:disabled {
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  /* Action principale : la pilule claire des captures de référence. */
+  .bouton-principal,
+  .bouton.principal {
+    color: var(--cta-texte);
+    background: var(--cta-fond);
+    border-color: var(--cta-fond);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bouton-principal:hover,
+    .bouton.principal:hover {
+      color: var(--cta-texte);
+      background: color-mix(in srgb, var(--cta-fond) 88%, var(--fond));
+      border-color: transparent;
+    }
+  }
+
+  .bouton .icone,
+  button .icone {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .bouton-icone {
+    width: 2.5rem;
+    height: 2.5rem;
+    min-height: 0;
+    padding: 0;
+    color: var(--texte-doux);
+    border-color: transparent;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .bouton-icone:hover {
+      color: var(--texte);
+      background: var(--surface-2);
+      border-color: var(--ligne);
+    }
+  }
+
+  .bouton-icone .icone {
+    width: 1.2rem;
+    height: 1.2rem;
+  }
+
+  /* Rangée de boutons (exports, actions). */
+  .boutons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* Lien d'action : texte souligné d'orange, flèche qui avance au survol. */
+  .lien-action {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 500;
+    color: var(--texte);
+    text-decoration: none;
+  }
+
+  .lien-action .icone {
+    color: var(--accent);
+  }
+
+  .lien-action::after {
+    content: "→";
+    color: var(--accent);
+    transition: transform var(--t-survol) var(--ease-out);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .lien-action:hover::after {
+      transform: translateX(3px);
+    }
+  }
+}

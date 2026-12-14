@@ -1,0 +1,181 @@
+/* Résultats : tableaux à filets fins, valeurs en chasse fixe alignées, défilement dans leur cadre seulement.
+   Sous 640 px, un tableau .tableau-fiches devient une pile de fiches (chaque cellule porte son libellé). */
+
+@layer composants {
+  .tableau-defilant {
+    position: relative; /* un texte masqué dans une cellule ne fait pas déborder la page */
+    max-width: 100%;
+    overflow-x: auto;
+    background: var(--surface);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-l);
+    overscroll-behavior-x: contain;
+  }
+
+  .resultats {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .resultats th,
+  .resultats td {
+    padding: 0.7rem 1rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .resultats tr:last-child > * {
+    border-bottom: none;
+  }
+
+  .resultats thead th {
+    padding-block: 0.6rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texte-doux);
+    background: var(--fond-2);
+    white-space: nowrap;
+  }
+
+  .resultats tbody th {
+    font-weight: 450;
+    color: var(--texte-doux);
+    white-space: nowrap;
+  }
+
+  .resultats td.mono {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+
+  .resultats .nombre {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .resultats .action {
+    width: 1%;
+    padding-block: 0.35rem;
+    text-align: right;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .resultats tbody tr {
+      transition: background-color var(--t-survol) ease;
+    }
+
+    .resultats tbody tr:hover {
+      background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+    }
+  }
+
+  /* Résultat clé d'un outil : la valeur qu'on vient chercher, en grand. */
+  .valeur-cle {
+    font-family: var(--police-mono);
+    font-size: 1.5rem;
+    font-weight: 500;
+    font-variant-ligatures: none;
+    font-feature-settings:
+      "zero" 1,
+      "tnum" 1;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+  }
+
+  @media (width < 40rem) {
+    .resultats:not(.tableau-vlsm, .tableau-liste) th {
+      white-space: normal;
+    }
+
+    .resultats:not(.tableau-vlsm, .tableau-liste) td.mono {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* Tableau en fiches : une ligne = une fiche ; le libellé de chaque cellule vient de data-libelle. */
+    .tableau-fiches thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .tableau-fiches,
+    .tableau-fiches tbody,
+    .tableau-fiches tr,
+    .tableau-fiches td,
+    .tableau-fiches th {
+      display: block;
+    }
+
+    .tableau-fiches tr {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--ligne);
+    }
+
+    .tableau-fiches tr:last-child {
+      border-bottom: none;
+    }
+
+    .tableau-fiches td,
+    .tableau-fiches tbody th {
+      display: grid;
+      grid-template-columns: minmax(5.75rem, 34%) minmax(0, 1fr);
+      gap: 0.1rem 0.75rem;
+      padding: 0.25rem 0;
+      text-align: left;
+      white-space: normal;
+      border: 0;
+    }
+
+    .tableau-fiches td::before,
+    .tableau-fiches tbody th[data-libelle]::before {
+      content: attr(data-libelle);
+      font-family: var(--police);
+      font-size: 0.8125rem;
+      font-weight: 450;
+      color: var(--texte-doux);
+    }
+
+    .tableau-fiches td.mono {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    /* Bouton d'action en haut à droite de la fiche ; seule la première ligne lui laisse la place. */
+    .tableau-fiches .action {
+      position: absolute;
+      top: 0.45rem;
+      right: 0.5rem;
+      display: block;
+      width: auto;
+      padding: 0;
+    }
+
+    .tableau-fiches .action::before {
+      content: none;
+    }
+
+    .tableau-fiches tr:has(.action) {
+      position: relative;
+    }
+
+    .tableau-fiches tr:has(.action) > :first-child {
+      padding-right: 2.75rem;
+    }
+  }
+
+  .note {
+    margin: 0 0 1rem;
+    padding: 0.7rem 1rem;
+    color: var(--texte);
+    background: var(--accent-doux);
+    border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    border-radius: var(--rayon-m);
+  }
+}

@@ -118,6 +118,10 @@ const FORMES = {
   menu: [['path', { d: 'M4 7h16M4 12h16M4 17h16' }]],
   fermer: [['path', { d: 'M6 6l12 12M18 6 6 18' }]],
   fleche: [['path', { d: 'M5 12h14m-6-6 6 6-6 6' }]],
+  plus: [
+    ['circle', { cx: '12', cy: '12', r: '8.5' }],
+    ['path', { d: 'M12 8.5v7M8.5 12h7' }],
+  ],
 };
 
 /** @typedef {keyof typeof FORMES} NomIcone */

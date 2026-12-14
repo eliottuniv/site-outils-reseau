@@ -11,7 +11,8 @@ import { cidr, designation, noteNormalisation, parseReseaux } from '../../core/a
 import { formatIPv4, prefixeVersMasque } from '../../core/ipv4/index.js';
 import { textes } from '../../i18n/agregation.js';
 import { compte, nombre } from '../../i18n/index.js';
-import { creer } from '../commun.js';
+import '../commun.js';
+import { creer } from '../../components/ui/dom.js';
 import { partagerParURL } from '../partage-url.js';
 
 /** @typedef {import('../../core/appartenance.js').Reseau} Reseau */

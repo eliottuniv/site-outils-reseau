@@ -27,6 +27,8 @@ export const NOM_SITE = NOMS_SITE.fr;
  * @property {string} badge famille de l'outil, affichée en surtitre
  * @property {string[]} etiquettes notions couvertes, affichées sur la carte d'accueil
  * @property {string} [externe] l'outil interroge un service externe : phrase qui le signale dans le pied de page
+ * @property {string} saisie ce que l'on saisit (grille comparative de l'accueil)
+ * @property {string} resultat ce que l'outil produit (grille comparative de l'accueil)
  */
 
 /**
@@ -35,15 +37,20 @@ export const NOM_SITE = NOMS_SITE.fr;
  * @property {TexteOutil} en
  * @property {NomIcone} icone
  * @property {string[]} lies chemins français des outils proposés en « Voir aussi » sous l'outil
- * @property {boolean} [principal] lien direct dans la barre de navigation (les autres outils sont dans le menu
- *   « Tous les outils »)
- * @property {boolean} [vedette] grande carte « À la une » sur l'accueil, au-dessus de la grille des outils
+ * @property {Famille} famille groupe de l'outil dans le menu « Outils réseau » et le pied de page
+ * @property {Coque} coque disposition de la page : saisie et résultat côte à côte (résultat compact), ou
+ *   empilés (tableau large)
  */
+
+/** @typedef {'adressage' | 'conception' | 'diagnostic'} Famille */
+/** @typedef {'cote' | 'empilee'} Coque */
+
+/** Familles d'outils, dans l'ordre du menu. @type {readonly Famille[]} */
+export const FAMILLES = ['adressage', 'conception', 'diagnostic'];
 
 /**
  * Un outil vu dans une langue : ses textes, et les chemins de ses outils liés dans cette même langue.
- * @typedef {TexteOutil & { langue: Langue, icone: NomIcone, lies: string[], principal?: boolean,
- *   vedette?: boolean }} Outil
+ * @typedef {TexteOutil & { langue: Langue, icone: NomIcone, lies: string[], famille: Famille, coque: Coque }} Outil
  */
 
 /** @type {FicheOutil[]} Outils : ajouter ici chaque nouvel outil, dans les deux langues. */
@@ -56,6 +63,8 @@ const FICHES_OUTILS = [
       description: 'Réseau, diffusion, plage d’hôtes, masque inversé et type d’une adresse IPv4.',
       badge: 'IPv4',
       etiquettes: ['CIDR', 'Wildcard', 'Binaire'],
+      saisie: 'Adresse et masque',
+      resultat: 'Réseau, diffusion, plage d’hôtes, binaire',
     },
     en: {
       chemin: 'en/tools/subnet-calculator.html',
@@ -64,10 +73,13 @@ const FICHES_OUTILS = [
       description: 'Network, broadcast, usable host range, wildcard mask and type of an IPv4 address.',
       badge: 'IPv4',
       etiquettes: ['CIDR', 'Wildcard', 'Binary'],
+      saisie: 'Address and mask',
+      resultat: 'Network, broadcast, host range, binary',
     },
     icone: 'sous-reseau',
     lies: ['outils/vlsm.html', 'outils/entrainement.html', 'outils/appartenance.html'],
-    principal: true,
+    famille: 'adressage',
+    coque: 'cote',
   },
   {
     fr: {
@@ -77,6 +89,8 @@ const FICHES_OUTILS = [
       description: 'Décimal, binaire, hexadécimal ; masque ↔ préfixe CIDR ; adresse IPv4 en entier.',
       badge: 'Bases',
       etiquettes: ['Bin', 'Hex', 'Masques'],
+      saisie: 'Nombre, masque ou adresse',
+      resultat: 'Décimal, binaire, hexadécimal, CIDR',
     },
     en: {
       chemin: 'en/tools/converter.html',
@@ -85,9 +99,13 @@ const FICHES_OUTILS = [
       description: 'Decimal, binary, hexadecimal; subnet mask ↔ CIDR prefix; IPv4 address as an integer.',
       badge: 'Number bases',
       etiquettes: ['Bin', 'Hex', 'Masks'],
+      saisie: 'Number, mask or address',
+      resultat: 'Decimal, binary, hexadecimal, CIDR',
     },
     icone: 'convertisseur',
     lies: ['outils/sous-reseau.html', 'outils/entrainement.html', 'outils/ipv6.html'],
+    famille: 'adressage',
+    coque: 'cote',
   },
   {
     fr: {
@@ -97,6 +115,8 @@ const FICHES_OUTILS = [
       description: 'Répartition d’un réseau IPv4 en sous-réseaux de tailles variables, export CSV et Markdown.',
       badge: 'IPv4',
       etiquettes: ['VLSM', 'RFC 3021', 'CSV'],
+      saisie: 'Réseau et besoins en hôtes',
+      resultat: 'Plan d’adressage, export CSV et Markdown',
     },
     en: {
       chemin: 'en/tools/vlsm-calculator.html',
@@ -105,10 +125,13 @@ const FICHES_OUTILS = [
       description: 'Split an IPv4 network into variable-length subnets, with CSV and Markdown export.',
       badge: 'IPv4',
       etiquettes: ['VLSM', 'RFC 3021', 'CSV'],
+      saisie: 'Network and host counts',
+      resultat: 'Addressing plan, CSV and Markdown export',
     },
     icone: 'vlsm',
     lies: ['outils/schema-reseau.html', 'outils/sous-reseau.html', 'outils/agregation.html'],
-    principal: true,
+    famille: 'adressage',
+    coque: 'empilee',
   },
   {
     fr: {
@@ -119,6 +142,8 @@ const FICHES_OUTILS = [
         'Topologie de vos VLAN dessinée automatiquement, plan d’adressage et configuration Cisco, export PNG et SVG.',
       badge: 'Conception',
       etiquettes: ['VLAN', 'Inter-VLAN', 'PNG · SVG'],
+      saisie: 'Liste de sous-réseaux',
+      resultat: 'Schéma SVG, plan, configuration Cisco IOS',
     },
     en: {
       chemin: 'en/tools/network-diagram.html',
@@ -128,11 +153,13 @@ const FICHES_OUTILS = [
         'Your VLAN topology drawn automatically, with the addressing plan, Cisco configuration and PNG or SVG export.',
       badge: 'Design',
       etiquettes: ['VLAN', 'Inter-VLAN', 'PNG · SVG'],
+      saisie: 'List of subnets',
+      resultat: 'SVG diagram, plan, Cisco IOS configuration',
     },
     icone: 'schema',
     lies: ['outils/vlsm.html', 'outils/sous-reseau.html', 'outils/appartenance.html'],
-    principal: true,
-    vedette: true,
+    famille: 'conception',
+    coque: 'empilee',
   },
   {
     fr: {
@@ -143,6 +170,8 @@ const FICHES_OUTILS = [
         'Exercices corrigés bit à bit à l’infini : réseau, diffusion, masques, binaire, IPv6. Trois niveaux, score à partager.',
       badge: 'Révisions',
       etiquettes: ['Quiz', 'Bit à bit', 'Défi'],
+      saisie: 'Niveau ou code de défi',
+      resultat: 'Dix questions corrigées, bilan partageable',
     },
     en: {
       chemin: 'en/tools/subnetting-practice.html',
@@ -152,11 +181,13 @@ const FICHES_OUTILS = [
         'Endless exercises corrected bit by bit: network, broadcast, masks, binary, IPv6. Three levels, a score to share.',
       badge: 'Exam prep',
       etiquettes: ['Quiz', 'Bit by bit', 'Challenge'],
+      saisie: 'Level or challenge code',
+      resultat: 'Ten corrected questions, shareable score',
     },
     icone: 'entrainement',
     lies: ['outils/sous-reseau.html', 'outils/convertisseur.html', 'outils/ipv6.html'],
-    principal: true,
-    vedette: true,
+    famille: 'conception',
+    coque: 'empilee',
   },
   {
     fr: {
@@ -166,6 +197,8 @@ const FICHES_OUTILS = [
       description: 'Forme compressée (RFC 5952) et étendue, préfixe, plage, type d’adresse, MAC ↔ EUI-64.',
       badge: 'IPv6',
       etiquettes: ['RFC 5952', 'EUI-64', 'PTR'],
+      saisie: 'Adresse IPv6, préfixe, MAC',
+      resultat: 'Formes compressée et complète, type, EUI-64',
     },
     en: {
       chemin: 'en/tools/ipv6-calculator.html',
@@ -174,9 +207,13 @@ const FICHES_OUTILS = [
       description: 'Compressed (RFC 5952) and expanded forms, prefix, range, address type, MAC ↔ EUI-64.',
       badge: 'IPv6',
       etiquettes: ['RFC 5952', 'EUI-64', 'PTR'],
+      saisie: 'IPv6 address, prefix, MAC',
+      resultat: 'Compressed and full forms, type, EUI-64',
     },
     icone: 'ipv6',
     lies: ['outils/convertisseur.html', 'outils/dns-lookup.html', 'outils/mon-ip.html'],
+    famille: 'adressage',
+    coque: 'cote',
   },
   {
     fr: {
@@ -186,6 +223,8 @@ const FICHES_OUTILS = [
       description: 'Une adresse est-elle dans un réseau ? Quels réseaux d’une liste se chevauchent ?',
       badge: 'IPv4',
       etiquettes: ['CIDR', 'Plus long préfixe', 'Doublons'],
+      saisie: 'Adresse et liste de réseaux',
+      resultat: 'Réseau qui la contient, chevauchements',
     },
     en: {
       chemin: 'en/tools/ip-in-subnet-overlap.html',
@@ -194,9 +233,13 @@ const FICHES_OUTILS = [
       description: 'Is an address inside a network? Which networks in a list overlap each other?',
       badge: 'IPv4',
       etiquettes: ['CIDR', 'Longest prefix match', 'Duplicates'],
+      saisie: 'Address and network list',
+      resultat: 'Matching network, overlaps',
     },
     icone: 'appartenance',
     lies: ['outils/agregation.html', 'outils/sous-reseau.html', 'outils/vlsm.html'],
+    famille: 'adressage',
+    coque: 'empilee',
   },
   {
     fr: {
@@ -206,6 +249,8 @@ const FICHES_OUTILS = [
       description: 'Résumé de plusieurs préfixes IPv4 : blocs CIDR exacts et super-réseau minimal.',
       badge: 'IPv4',
       etiquettes: ['Supernet', 'Résumé', 'CIDR'],
+      saisie: 'Liste de préfixes',
+      resultat: 'Résumé exact, super-réseau',
     },
     en: {
       chemin: 'en/tools/route-summarization.html',
@@ -214,9 +259,13 @@ const FICHES_OUTILS = [
       description: 'Summarize several IPv4 prefixes: exact CIDR blocks and the smallest supernet.',
       badge: 'IPv4',
       etiquettes: ['Supernet', 'Summary route', 'CIDR'],
+      saisie: 'List of prefixes',
+      resultat: 'Exact summary, supernet',
     },
     icone: 'agregation',
     lies: ['outils/appartenance.html', 'outils/vlsm.html', 'outils/sous-reseau.html'],
+    famille: 'adressage',
+    coque: 'empilee',
   },
   {
     fr: {
@@ -226,6 +275,8 @@ const FICHES_OUTILS = [
       description: 'Votre adresse IP publique IPv4 et IPv6, avec l’opérateur, l’ASN et la localisation approximative.',
       badge: 'IPv4 · IPv6',
       etiquettes: ['IP publique', 'FAI', 'ASN'],
+      saisie: 'Rien à saisir',
+      resultat: 'Adresses IPv4 et IPv6, opérateur',
       externe: 'Pour connaître votre adresse publique, cette page interroge ipify et ipwho.is.',
     },
     en: {
@@ -235,10 +286,14 @@ const FICHES_OUTILS = [
       description: 'Your public IPv4 and IPv6 address, with your ISP, ASN and approximate location.',
       badge: 'IPv4 · IPv6',
       etiquettes: ['Public IP', 'ISP', 'ASN'],
+      saisie: 'Nothing to type',
+      resultat: 'IPv4 and IPv6 addresses, provider',
       externe: 'To find your public address, this page queries ipify and ipwho.is.',
     },
     icone: 'mon-ip',
     lies: ['outils/dns-lookup.html', 'outils/ipv6.html', 'outils/sous-reseau.html'],
+    famille: 'diagnostic',
+    coque: 'cote',
   },
   {
     fr: {
@@ -248,6 +303,8 @@ const FICHES_OUTILS = [
       description: 'Mots de passe et phrases secrètes aléatoires, entropie en bits et test de robustesse.',
       badge: 'Sécurité',
       etiquettes: ['Entropie', 'Phrase secrète', '100 % local'],
+      saisie: 'Longueur et options',
+      resultat: 'Mot de passe, phrase secrète, robustesse',
     },
     en: {
       chemin: 'en/tools/password-generator.html',
@@ -256,9 +313,13 @@ const FICHES_OUTILS = [
       description: 'Random passwords and passphrases, entropy in bits and a password strength test.',
       badge: 'Security',
       etiquettes: ['Entropy', 'Passphrase', '100% local'],
+      saisie: 'Length and options',
+      resultat: 'Password, passphrase, strength',
     },
     icone: 'cadenas',
     lies: ['outils/dns-lookup.html', 'outils/mon-ip.html', 'outils/convertisseur.html'],
+    famille: 'diagnostic',
+    coque: 'cote',
   },
   {
     fr: {
@@ -268,6 +329,8 @@ const FICHES_OUTILS = [
       description: 'Enregistrements A, AAAA, MX, TXT, NS, SOA, CAA et PTR d’un domaine, par DNS-over-HTTPS.',
       badge: 'DNS',
       etiquettes: ['MX', 'SPF · DMARC', 'PTR'],
+      saisie: 'Nom de domaine ou adresse IP',
+      resultat: 'Enregistrements A, AAAA, MX, TXT, NS, SOA, CAA',
       externe: 'Pour interroger le DNS, cette page envoie le nom recherché à Cloudflare ou à Google (DNS-over-HTTPS).',
     },
     en: {
@@ -277,10 +340,14 @@ const FICHES_OUTILS = [
       description: 'A, AAAA, MX, TXT, NS, SOA, CAA and PTR records of a domain, over DNS-over-HTTPS.',
       badge: 'DNS',
       etiquettes: ['MX', 'SPF · DMARC', 'PTR'],
+      saisie: 'Domain name or IP address',
+      resultat: 'A, AAAA, MX, TXT, NS, SOA, CAA records',
       externe: 'To query DNS, this page sends the name you look up to Cloudflare or Google (DNS-over-HTTPS).',
     },
     icone: 'dns',
     lies: ['outils/mon-ip.html', 'outils/ipv6.html', 'outils/generateur-mot-de-passe.html'],
+    famille: 'diagnostic',
+    coque: 'empilee',
   },
 ];
 
@@ -459,8 +526,8 @@ function vue(langue) {
     langue,
     icone: f.icone,
     lies: f.lies.map((c) => traduireChemin(langue, c)),
-    ...(f.principal ? { principal: true } : {}),
-    ...(f.vedette ? { vedette: true } : {}),
+    famille: f.famille,
+    coque: f.coque,
   }));
   /** @type {Guide[]} */
   const guides = FICHES_GUIDES.map((f) => ({

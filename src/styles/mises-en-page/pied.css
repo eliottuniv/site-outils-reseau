@@ -1,0 +1,89 @@
+/* Pied de page : marque et engagement sur les données, trois colonnes de liens, mention du site. */
+
+@layer mises-en-page {
+  #pied {
+    margin-top: auto;
+    padding: 3rem max(var(--marge), calc((100% - var(--largeur)) / 2 + var(--marge))) 2rem;
+    font-size: 0.875rem;
+    color: var(--texte-doux);
+    background: var(--fond-2);
+    border-top: 1px solid var(--ligne);
+  }
+
+  .pied-grille {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .pied-marque p {
+    max-width: 30rem;
+    margin: 0.75rem 0 0;
+    line-height: 1.55;
+  }
+
+  .pied-titre {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--texte);
+  }
+
+  .pied-colonne ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  #pied a {
+    color: var(--texte-doux);
+    text-decoration: none;
+    transition: color var(--t-survol) ease;
+  }
+
+  #pied .logo {
+    color: var(--texte);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    #pied a:hover {
+      color: var(--texte);
+    }
+  }
+
+  #pied a[aria-current="page"] {
+    color: var(--texte);
+  }
+
+  .signature {
+    margin: 2.5rem 0 0;
+    padding-top: 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--texte-discret);
+    border-top: 1px solid var(--ligne);
+  }
+
+  #pied .signature a {
+    color: var(--texte-doux);
+    text-decoration: underline;
+    text-decoration-color: var(--ligne-forte);
+  }
+
+  @media (width < 52rem) {
+    .pied-grille {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pied-marque {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (width < 30rem) {
+    .pied-grille {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

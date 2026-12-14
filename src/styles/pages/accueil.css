@@ -1,0 +1,744 @@
+/* Accueil : scène noire profonde, titre monumental, mot géant qui glisse au défilement, halos ambrés
+   discrets, chiffres clés, vitrine des outils révélée au défilement, aperçu en direct, grille comparative.
+   Mouvement : transform et opacity seulement, et seulement sous prefers-reduced-motion: no-preference. */
+
+@layer pages {
+  /* Fond noir profond en thème sombre (#050507), gris très clair en thème clair. */
+  :root:has(main.accueil) {
+    --fond: light-dark(#f4f5f4, #050507);
+    --fond-2: light-dark(#eceeed, #09090c);
+    --verre: light-dark(rgb(244 245 244 / 0.76), rgb(5 5 7 / 0.72));
+    --halo: light-dark(rgb(194 65 12 / 0.1), rgb(255 122 51 / 0.2));
+    --halo-ambre: light-dark(rgb(180 110 0 / 0.08), rgb(255 176 64 / 0.13));
+    --bord-accueil: max(var(--marge), calc((100% - var(--largeur)) / 2 + var(--marge)));
+  }
+
+  :root:has(main.accueil) body::before {
+    display: none;
+  }
+
+  main.accueil {
+    max-width: none;
+    padding: 0 0 5rem;
+    overflow-x: clip; /* le mot géant et les halos ne font jamais défiler la page */
+  }
+
+  .accueil > section {
+    padding-inline: var(--bord-accueil);
+  }
+
+  .accueil > section + section {
+    margin-top: clamp(5rem, 12vw, 9rem);
+  }
+
+  .accueil h2 {
+    max-width: 22ch;
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    font-weight: 550;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+  }
+
+  /* —— Scène —— */
+
+  .scene {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: center;
+    gap: clamp(3rem, 8vw, 5rem);
+    min-height: min(52rem, calc(100svh - 3.75rem));
+    padding-block: clamp(3.5rem, 10vw, 7rem) clamp(2.5rem, 6vw, 4rem);
+    overflow: clip;
+  }
+
+  /* Halo principal : une lueur ambrée derrière le titre, rien de plus. */
+  .scene::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 8%;
+    left: calc(var(--bord-accueil) - 12rem);
+    width: min(52rem, 110vw);
+    aspect-ratio: 1.4;
+    background: radial-gradient(closest-side, var(--halo), transparent);
+    pointer-events: none;
+  }
+
+  .scene::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -10rem;
+    bottom: -6rem;
+    width: min(40rem, 90vw);
+    aspect-ratio: 1;
+    background: radial-gradient(closest-side, var(--halo-ambre), transparent);
+    pointer-events: none;
+  }
+
+  /* Mot géant : décor (aria-hidden), à peine plus clair que le fond. */
+  .scene-fond {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 0;
+    display: grid;
+    margin: 0;
+    font-size: clamp(6rem, 24vw, 21rem);
+    font-weight: 800;
+    line-height: 0.8;
+    letter-spacing: -0.055em;
+    color: light-dark(rgb(11 15 16 / 0.035), rgb(238 242 243 / 0.045));
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .scene-fond span:last-child {
+    justify-self: end;
+    margin-right: -0.05em;
+  }
+
+  .scene-contenu {
+    max-width: 52rem;
+  }
+
+  .scene h1 {
+    margin: 0 0 1.5rem;
+    font-size: clamp(3.25rem, 11vw, 6rem);
+    font-weight: 650;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  .scene .chapeau {
+    max-width: 40rem;
+    margin: 0 0 2rem;
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    line-height: 1.55;
+  }
+
+  .scene-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .scene-actions .bouton {
+    min-height: 2.875rem;
+    padding-inline: 1.35rem;
+    font-size: 1rem;
+  }
+
+  .points-forts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+    color: var(--texte-doux);
+  }
+
+  .points-forts li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .points-forts li::before {
+    content: "";
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--accent);
+    border-radius: 50%;
+  }
+
+  /* Chiffres clés : quatre valeurs en chasse fixe, séparées par des filets. */
+  .chiffres {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ligne-forte);
+  }
+
+  .chiffre {
+    display: grid;
+    align-content: start;
+    gap: 0.4rem;
+    padding: 1.25rem 1.25rem 0 0;
+  }
+
+  .chiffre + .chiffre {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--ligne);
+  }
+
+  .chiffre-valeur {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--texte);
+  }
+
+  .chiffre-libelle {
+    max-width: 16rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--texte-doux);
+  }
+
+  @media (width < 48rem) {
+    .chiffres {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .chiffre:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
+    }
+
+    .chiffre:nth-child(n + 3) {
+      margin-top: 1.25rem;
+      border-top: 1px solid var(--ligne);
+    }
+  }
+
+  /* —— Vitrine : un chapitre par outil phare —— */
+
+  .vitrine > h2 {
+    margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  }
+
+  .chapitre {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--ligne);
+  }
+
+  .chapitre-texte {
+    position: relative;
+  }
+
+  /* Marque de chapitre : grand sigle en creux, décor derrière le titre. */
+  .chapitre-sigle {
+    margin: 0 0 -0.35em;
+    font-family: var(--police-mono);
+    font-size: clamp(3.5rem, 9vw, 6rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 38%, transparent);
+    user-select: none;
+  }
+
+  .chapitre h3 {
+    position: relative;
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 550;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .chapitre-texte > p:not(.chapitre-sigle) {
+    max-width: 34rem;
+    margin: 0 0 1.25rem;
+    color: var(--texte-doux);
+  }
+
+  .chapitre-visuel {
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    background: var(--surface);
+    border: 1px solid var(--ligne-forte);
+    border-radius: var(--rayon-xl);
+  }
+
+  /* Halo discret derrière chaque visuel. */
+  .chapitre-visuel::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -18% -12%;
+    background: radial-gradient(closest-side, var(--halo-ambre), transparent);
+    pointer-events: none;
+  }
+
+  .chapitre-visuel figcaption {
+    margin-top: 1rem;
+    font-size: 0.8125rem;
+    color: var(--texte-discret);
+  }
+
+  /* VLSM : barre d'occupation du /24 puis le plan, aux couleurs du calculateur (styles/pages/vlsm.css). */
+  .vitrine-barre {
+    display: flex;
+    gap: 3px;
+    height: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding: 2px;
+    background: var(--fond-2);
+    border: 1px solid var(--ligne);
+    border-radius: var(--rayon-pilule);
+  }
+
+  .vitrine-barre .segment {
+    flex: 0 0 calc(var(--part) - 3px);
+    min-width: 4px;
+    border: 0;
+    border-radius: var(--rayon-pilule);
+    transform-origin: left center;
+  }
+
+  .vitrine-tableau {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .vitrine-tableau th,
+  .vitrine-tableau td {
+    padding: 0.6rem 0.5rem;
+    text-align: left;
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .vitrine-tableau tr > :first-child {
+    padding-left: 0;
+  }
+
+  .vitrine-tableau tr > :last-child {
+    padding-right: 0;
+  }
+
+  .vitrine-tableau thead th {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--texte-discret);
+  }
+
+  .vitrine-tableau tbody th {
+    font-weight: 450;
+  }
+
+  .vitrine-tableau .nombre {
+    text-align: right;
+  }
+
+  .vitrine-tableau td.mono {
+    white-space: nowrap;
+  }
+
+  .vitrine-tableau .pastille-seg {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.55rem;
+    border-radius: 2px;
+  }
+
+  /* IPv6 : la forme compressée en grand, la forme complète dessous, coupée seulement entre groupes. */
+  .vitrine-ipv6 {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .vitrine-ipv6 dt {
+    font-size: 0.75rem;
+    color: var(--texte-discret);
+  }
+
+  .vitrine-ipv6 dd {
+    margin: 0.2rem 0 0;
+    overflow-wrap: anywhere;
+  }
+
+  .vitrine-ipv6 .mise-en-avant dd {
+    font-size: clamp(1.25rem, 3.2vw, 1.875rem);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--texte);
+  }
+
+  .vitrine-ipv6 > div:not(.mise-en-avant) {
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--ligne);
+  }
+
+  /* Fiches de révision. */
+  .fiches-accueil {
+    display: grid;
+    gap: 0;
+    list-style: none;
+  }
+
+  .fiche-lien {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 0.85rem;
+    padding: 0.95rem 0;
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .fiche-lien:first-child {
+    padding-top: 0;
+  }
+
+  .fiche-lien:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .fiche-icone {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--accent);
+    background: var(--accent-doux);
+    border-radius: var(--rayon-s);
+  }
+
+  .fiche-texte {
+    display: grid;
+    gap: 0.15rem;
+  }
+
+  .fiche-texte a {
+    font-weight: 550;
+    color: var(--texte);
+    text-decoration: none;
+  }
+
+  .fiche-texte a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .fiche-nature {
+    font-size: 0.75rem;
+    color: var(--accent);
+  }
+
+  .fiche-description {
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: var(--texte-doux);
+  }
+
+  .fiche-fleche {
+    margin-top: 0.35rem;
+    color: var(--texte-discret);
+    transition:
+      transform var(--t-survol) var(--ease-out),
+      color var(--t-survol) ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .fiche-lien:hover .fiche-fleche {
+      color: var(--accent);
+      transform: translateX(3px);
+    }
+
+    .fiche-lien:hover .fiche-texte a {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+  }
+
+  .fiche-lien:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 4px;
+    border-radius: var(--rayon-s);
+  }
+
+  .fiche-texte a:focus-visible {
+    outline: none;
+  }
+
+  @media (width < 52rem) {
+    .chapitre {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* —— Aperçu en direct —— */
+
+  .apercu-direct {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+
+  .apercu-texte p {
+    max-width: 34rem;
+    color: var(--texte-doux);
+  }
+
+  .apercu-formulaire {
+    position: relative;
+    isolation: isolate;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    background: var(--surface);
+    border: 1px solid var(--ligne-forte);
+    border-radius: var(--rayon-xl);
+  }
+
+  .apercu-formulaire::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: -25% -15%;
+    background: radial-gradient(closest-side, var(--halo), transparent);
+    pointer-events: none;
+  }
+
+  .apercu-formulaire label {
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .apercu-formulaire input {
+    max-width: none;
+    font-size: 1.125rem;
+  }
+
+  .apercu-resultat {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    margin: 0.25rem 0 1.25rem;
+    border-top: 1px solid var(--ligne);
+  }
+
+  .apercu-resultat > div {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .apercu-resultat > div:nth-child(even) {
+    padding-left: 1rem;
+    border-left: 1px solid var(--ligne);
+  }
+
+  .apercu-resultat dt {
+    font-size: 0.75rem;
+    color: var(--texte-discret);
+  }
+
+  .apercu-resultat dd {
+    margin: 0.15rem 0 0;
+    font-size: clamp(1rem, 2vw, 1.1875rem);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .apercu-resultat > div:first-child dd {
+    color: var(--accent);
+  }
+
+  @media (width < 52rem) {
+    .apercu-direct {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (width < 24rem) {
+    .apercu-resultat {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .apercu-resultat > div:nth-child(even) {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  /* —— Grille comparative —— */
+
+  .comparatif > p {
+    max-width: 40rem;
+    margin: 0 0 1.75rem;
+    color: var(--texte-doux);
+  }
+
+  .tableau-comparatif tbody th[scope="row"] a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 500;
+    color: var(--texte);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .tableau-comparatif tbody th[scope="row"] .icone {
+    color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tableau-comparatif tbody th[scope="row"] a:hover span {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+  }
+
+  .tableau-comparatif td {
+    min-width: 12rem;
+    color: var(--texte-doux);
+  }
+
+  .tableau-comparatif .comparatif-famille th {
+    padding-top: 1.25rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--texte-discret);
+    background: var(--fond-2);
+  }
+
+  .tableau-comparatif td.hors-ligne,
+  .tableau-comparatif td.en-ligne {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .tableau-comparatif td.hors-ligne {
+    color: var(--succes);
+  }
+
+  @media (width < 40rem) {
+    .tableau-comparatif tr.comparatif-famille {
+      padding: 0;
+    }
+
+    .tableau-comparatif .comparatif-famille th {
+      display: block;
+      padding: 0.6rem 1rem;
+    }
+
+    .tableau-comparatif tbody th[scope="row"] {
+      display: block;
+      padding-bottom: 0.35rem;
+    }
+
+    .tableau-comparatif td {
+      min-width: 0;
+    }
+  }
+
+  /* Sections éditoriales reprises de l'ancienne page (usages, fonctionnement, FAQ). */
+  .accueil > .guide {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  /* —— Mouvement —— */
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* Entrée de la scène : le titre et ses actions montent légèrement, en cascade courte. */
+    .scene-contenu > * {
+      animation: monter 640ms var(--ease-out) both;
+    }
+
+    .scene-contenu > :nth-child(2) {
+      animation-delay: 60ms;
+    }
+
+    .scene-contenu > :nth-child(3) {
+      animation-delay: 110ms;
+    }
+
+    .scene-contenu > :nth-child(4) {
+      animation-delay: 150ms;
+    }
+
+    .chiffres {
+      animation: monter 640ms 180ms var(--ease-out) both;
+    }
+
+    @keyframes monter {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+    }
+
+    /* Animations liées au défilement : le mot géant s'écarte, les chapitres se révèlent. */
+    @supports (animation-timeline: scroll()) {
+      .scene-fond span:first-child {
+        animation: ecarter-gauche linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+
+      .scene-fond span:last-child {
+        animation: ecarter-droite linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 100vh;
+      }
+
+      @keyframes ecarter-gauche {
+        to {
+          transform: translateX(-12%);
+        }
+      }
+
+      @keyframes ecarter-droite {
+        to {
+          transform: translateX(10%);
+        }
+      }
+
+      .chapitre-texte,
+      .chapitre-visuel,
+      .apercu-formulaire,
+      .comparatif .tableau-defilant {
+        animation: reveler linear both;
+        animation-timeline: view();
+        animation-range: entry 5% cover 32%;
+      }
+
+      .chapitre-visuel {
+        animation-range: entry 10% cover 38%;
+      }
+
+      .vitrine-barre .segment {
+        animation: remplir linear both;
+        animation-timeline: view();
+        animation-range: entry 20% cover 45%;
+      }
+
+      @keyframes reveler {
+        from {
+          opacity: 0;
+          transform: translateY(32px);
+        }
+      }
+
+      @keyframes remplir {
+        from {
+          transform: scaleX(0.15);
+        }
+      }
+    }
+  }
+}

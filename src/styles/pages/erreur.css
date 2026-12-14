@@ -1,0 +1,48 @@
+/* Page 404 et liste des outils par famille. */
+
+@layer pages {
+  .liste-outils {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 1.5rem 2rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .liste-famille {
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--texte-discret);
+    border-bottom: 1px solid var(--ligne);
+  }
+
+  .liste-outils ul {
+    display: grid;
+    gap: 0.15rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .liste-outils a {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0;
+    color: var(--texte);
+    text-decoration: none;
+  }
+
+  .liste-outils .icone {
+    color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .liste-outils a:hover span {
+      text-decoration: underline;
+      text-decoration-color: var(--accent);
+    }
+  }
+}

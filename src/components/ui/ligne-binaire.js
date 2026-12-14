@@ -5,7 +5,7 @@
  */
 
 import { textes } from '../../i18n/composants.js';
-import { creer } from '../../pages/commun.js';
+import { creer } from './dom.js';
 
 /**
  * @typedef {object} OptionsLigne

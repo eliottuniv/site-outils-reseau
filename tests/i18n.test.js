@@ -6,7 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { appliquerGabarit, selecteurLangue } from '../build/gabarit.js';
+import { appliquerGabarit } from '../build/gabarit.js';
 import { FICHIERS_IMAGE, lireMeta, referencement, texteBrut } from '../build/seo.js';
 import { equivalent, langueDe, outils, ROUTES } from '../src/catalogue/index.js';
 import { parseReseaux } from '../src/core/appartenance.js';
@@ -37,6 +37,7 @@ import {
 import { formaterTTL, lireSaisie, messageErreurDNS, traduireStatut } from '../src/core/services/dns.js';
 import { calculerVLSM, parseBesoins, versCSV } from '../src/core/vlsm.js';
 import { definirLangue, langue } from '../src/i18n/index.js';
+import { selecteurLangue } from '../src/layouts/entete.js';
 import { cheminPage, lirePage } from './pages.js';
 
 const racine = resolve(import.meta.dirname, '..');
@@ -131,7 +132,7 @@ describe('sélecteur de langue', () => {
     }
   });
   it('mémorise le choix sans jamais rediriger automatiquement', () => {
-    const script = lire('src/pages/commun.js');
+    const script = lire('src/components/ui/langues.js');
     expect(script).toContain("localStorage.setItem('langue'");
     expect(script).not.toMatch(/location\.(replace|assign)|location\.href\s*=|navigator\.languages?/);
   });

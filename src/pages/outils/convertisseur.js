@@ -1,4 +1,5 @@
 import { ajouterExemples } from '../../components/ui/exemples.js';
+import '../commun.js';
 import { afficherLignes, element, gestionSaisie } from '../../components/ui/resultats.js';
 import { convertirAdresse, convertirMasque, parseNombre, versToutesBases } from '../../core/conversion.js';
 import { ErreurSaisie } from '../../core/ipv4/index.js';

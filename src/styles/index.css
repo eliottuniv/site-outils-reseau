@@ -1,0 +1,38 @@
+/* Feuille de style du site. Ordre des couches : une couche plus basse l'emporte toujours sur une plus haute,
+   quelle que soit la spécificité. « preferences » (mouvement réduit, [hidden]) passe en dernier : aucune
+   règle n'a besoin de !important. Les animations ne touchent que transform et opacity. */
+
+@layer reset, jetons, base, composants, mises-en-page, pages, preferences;
+
+@import "./polices.css";
+@import "./jetons.css";
+@import "./base.css";
+
+@import "./composants/boutons.css";
+@import "./composants/champs.css";
+@import "./composants/resultats.css";
+@import "./composants/copier.css";
+@import "./composants/binaire.css";
+@import "./composants/exemples.css";
+@import "./composants/cartes.css";
+
+@import "./mises-en-page/entete.css";
+@import "./mises-en-page/pied.css";
+@import "./mises-en-page/outil.css";
+@import "./mises-en-page/fiche.css";
+@import "./mises-en-page/info.css";
+
+@import "./pages/accueil.css";
+@import "./pages/erreur.css";
+@import "./pages/vlsm.css";
+@import "./pages/appartenance.css";
+@import "./pages/agregation.css";
+@import "./pages/mon-ip.css";
+@import "./pages/mot-de-passe.css";
+@import "./pages/dns.css";
+@import "./pages/schema.css";
+@import "./pages/entrainement.css";
+@import "./pages/fiche-ports.css";
+@import "./pages/fiche-adresses.css";
+
+@import "./preferences.css";

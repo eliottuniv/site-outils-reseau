@@ -13,7 +13,8 @@ import {
 import { formatIPv4 } from '../../core/ipv4/index.js';
 import { textes } from '../../i18n/appartenance.js';
 import { compte, nombre } from '../../i18n/index.js';
-import { creer } from '../commun.js';
+import '../commun.js';
+import { creer } from '../../components/ui/dom.js';
 import { partagerParURL } from '../partage-url.js';
 
 /** @typedef {import('../../core/appartenance.js').Reseau} Reseau */
