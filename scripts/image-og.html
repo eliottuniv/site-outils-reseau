@@ -2,6 +2,8 @@
 <!--
   Modèle de l'image Open Graph (1200 × 630), rendu en PNG par scripts/image-og.js dans chaque langue :
   image-og.html (français) et image-og.html?lang=en (anglais). Les textes de l'autre langue sont masqués.
+  Charte v2, comme la scène de l'accueil : noir profond, halos ambrés, mot géant, accent orange, polices du site.
+  Le plan VLSM est celui du guide (172.16.0.0/22), recalculé par src/core/vlsm.js.
 -->
 <html lang="fr">
   <head>
@@ -11,6 +13,18 @@
       if (new URLSearchParams(location.search).get('lang') === 'en') document.documentElement.lang = 'en';
     </script>
     <style>
+      @font-face {
+        font-family: "Mona Sans";
+        font-weight: 200 900;
+        src: url("../public/fonts/mona-sans-latin.woff2") format("woff2");
+      }
+
+      @font-face {
+        font-family: "JetBrains Mono";
+        font-weight: 100 800;
+        src: url("../public/fonts/jetbrains-mono-latin.woff2") format("woff2");
+      }
+
       * {
         box-sizing: border-box;
         margin: 0;
@@ -25,188 +39,198 @@
 
       body {
         position: relative;
+        isolation: isolate;
         display: grid;
-        grid-template-columns: 1fr 460px;
+        grid-template-columns: 1fr 448px;
         align-items: center;
-        gap: 48px;
-        padding: 56px 64px;
-        font-family: "Inter", system-ui, "Segoe UI Variable Display", "Segoe UI", Roboto, sans-serif;
-        color: #e6ebf3;
-        background: #0a0e16;
+        gap: 56px;
+        padding: 60px 64px;
+        font-family: "Mona Sans", system-ui, "Segoe UI", sans-serif;
+        color: #eef2f3;
+        background: #050507;
         -webkit-font-smoothing: antialiased;
       }
 
-      /* Grille technique estompée et halo d'accent, comme sur le site. */
-      body::before,
+      /* Halos ambrés de la scène d'accueil. */
       body::after {
         content: "";
         position: absolute;
         inset: 0;
-        z-index: -1;
-      }
-
-      body {
-        isolation: isolate;
-      }
-
-      body::before {
-        background-image:
-          linear-gradient(rgb(148 163 184 / 0.08) 1px, transparent 1px),
-          linear-gradient(90deg, rgb(148 163 184 / 0.08) 1px, transparent 1px);
-        background-size: 40px 40px;
-        background-position: -1px -1px;
-        mask-image: radial-gradient(ellipse 85% 90% at 30% 20%, #000 30%, transparent 100%);
-      }
-
-      body::after {
+        z-index: -2;
         background:
-          radial-gradient(620px 420px at 12% -10%, rgb(120 169 255 / 0.28), transparent 70%),
-          radial-gradient(520px 380px at 100% 110%, rgb(79 209 197 / 0.16), transparent 70%);
+          radial-gradient(640px 460px at 4% -6%, rgb(255 122 51 / 0.22), transparent 70%),
+          radial-gradient(560px 420px at 102% 108%, rgb(255 176 64 / 0.14), transparent 70%);
+      }
+
+      /* Mot géant, à peine plus clair que le fond. */
+      .fond {
+        position: absolute;
+        z-index: -1;
+        left: -12px;
+        bottom: -58px;
+        font-size: 330px;
+        font-weight: 800;
+        line-height: 0.8;
+        letter-spacing: -0.055em;
+        color: rgb(238 242 243 / 0.05);
+        white-space: nowrap;
       }
 
       .mono {
-        font-family: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+        font-family: "JetBrains Mono", Consolas, monospace;
+        font-variant-numeric: tabular-nums;
         font-variant-ligatures: none;
-        font-feature-settings: "zero" 1;
       }
 
       .marque {
         display: flex;
         align-items: center;
-        gap: 18px;
-        margin-bottom: 26px;
+        gap: 16px;
+        margin-bottom: 30px;
       }
 
       .marque svg {
-        width: 64px;
-        height: 64px;
-        border-radius: 14px;
-        box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12), 0 10px 30px rgb(31 95 191 / 0.5);
+        width: 56px;
+        height: 56px;
+        padding: 10px;
+        color: #ff7a33;
+        background: #181e20;
+        border: 1px solid rgb(255 255 255 / 0.14);
+        border-radius: 10px;
       }
 
       .domaine {
-        font-size: 30px;
-        font-weight: 700;
-        letter-spacing: -0.01em;
-        color: #4fd1c5;
+        font-size: 25px;
+        font-weight: 500;
+        color: #a3adb0;
       }
 
       h1 {
-        font-size: 82px;
-        font-weight: 800;
-        line-height: 1;
-        letter-spacing: -0.035em;
+        font-size: 92px;
+        font-weight: 650;
+        line-height: 0.92;
+        letter-spacing: -0.04em;
       }
 
       .chapeau {
-        margin-top: 22px;
-        font-size: 31px;
+        max-width: 560px;
+        margin-top: 26px;
+        font-size: 28px;
         line-height: 1.3;
-        color: #c3cddc;
+        color: #a3adb0;
       }
 
-      /* Promesses, lisibles même réduites au tiers dans un fil mobile. */
+      /* Promesses, pastilles orange comme sous le titre de l'accueil. */
       .atouts {
         display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
+        gap: 28px;
         margin-top: 34px;
         padding: 0;
         list-style: none;
+        font-size: 23px;
+        font-weight: 550;
+        color: #d9dfe1;
       }
 
       .atouts li {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 14px 8px 10px;
-        font-size: 21px;
-        font-weight: 650;
-        color: #e9fbf8;
-        background: rgb(79 209 197 / 0.12);
-        border: 1.5px solid rgb(79 209 197 / 0.45);
-        border-radius: 999px;
+        gap: 10px;
       }
 
-      .atouts svg {
-        width: 22px;
-        height: 22px;
-        flex: none;
+      .atouts li::before {
+        content: "";
+        width: 9px;
+        height: 9px;
+        background: #ff7a33;
+        border-radius: 50%;
       }
 
-      /* Carte de démonstration : le plan VLSM du guide (172.16.0.0/22). */
+      /* Carte : le plan VLSM, une seule élévation, filets fins. */
       .carte {
-        padding: 28px 30px 26px;
-        background: rgb(17 23 34 / 0.94);
-        border: 1px solid #2a3850;
-        border-radius: 22px;
-        box-shadow: 0 30px 60px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(120 169 255 / 0.08), 0 0 60px rgb(120 169 255 / 0.14);
+        padding: 28px 30px 20px;
+        background: #121718;
+        border: 1px solid rgb(255 255 255 / 0.1);
+        border-radius: 14px;
+        box-shadow: 0 28px 70px rgb(0 0 0 / 0.55);
       }
 
       .carte-titre {
-        font-size: 17px;
-        font-weight: 700;
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-        color: #78a9ff;
+        font-size: 20px;
+        font-weight: 600;
+        color: #eef2f3;
       }
 
       .saisie {
-        margin-top: 12px;
-        padding: 12px 18px;
-        font-size: 32px;
-        font-weight: 600;
-        background: #0a0e16;
-        border: 2px solid #78a9ff;
-        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 14px;
+        padding: 12px 16px;
+        font-size: 30px;
+        font-weight: 500;
+        background: #0a0d0e;
+        border: 1px solid #ff7a33;
+        border-radius: 10px;
+        box-shadow: 0 0 0 3px rgb(255 122 51 / 0.18);
+      }
+
+      .saisie svg {
+        width: 26px;
+        height: 26px;
+        color: #5cd69b;
       }
 
       /* Occupation du /22 : largeurs proportionnelles (512, 128, 64, 32 et 288 adresses libres sur 1 024). */
       .barre {
         display: flex;
         gap: 3px;
-        height: 22px;
-        margin: 20px 0 18px;
+        height: 18px;
+        margin: 22px 0 8px;
       }
 
       .barre span {
-        border-radius: 5px;
+        border-radius: 3px;
       }
 
       .lignes {
-        display: grid;
-        grid-template-columns: 16px 1fr auto;
-        align-items: center;
-        row-gap: 11px;
-        column-gap: 14px;
         margin: 0;
         padding: 0;
         list-style: none;
-        font-size: 23px;
+        font-size: 22px;
       }
 
       .lignes li {
-        display: contents;
+        display: grid;
+        grid-template-columns: 14px 1fr auto;
+        align-items: center;
+        gap: 14px;
+        padding: 11px 0;
+        border-top: 1px solid rgb(255 255 255 / 0.08);
+      }
+
+      .lignes li:first-child {
+        border-top: none;
       }
 
       .pastille {
-        width: 16px;
-        height: 16px;
-        border-radius: 5px;
+        width: 14px;
+        height: 14px;
+        border-radius: 4px;
       }
 
       .nom {
-        color: #c3cddc;
+        color: #a3adb0;
       }
 
       .cidr {
-        font-weight: 600;
+        font-weight: 500;
         text-align: right;
       }
 
       .libre .nom,
       .libre .cidr {
-        color: #7f8ea6;
+        color: #7f898c;
       }
 
       html[lang="fr"] [lang="en"],
@@ -214,44 +238,55 @@
         display: none;
       }
 
+      /* Couleurs des segments du plan VLSM (thème sombre, src/styles/pages/vlsm.css). */
       .c1 { background: #78a9ff; }
       .c2 { background: #4fd1c5; }
-      .c3 { background: #ffb870; }
-      .c4 { background: #c9a7ff; }
-      .c5 { background: repeating-linear-gradient(135deg, #2a3850 0 6px, #1b2536 6px 12px); }
+      .c3 { background: #b39bff; }
+      .c4 { background: #fbbf4f; }
+      .c5 {
+        background: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.14) 0 4px, transparent 4px 9px);
+        box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
+      }
     </style>
   </head>
   <body>
+    <p class="fond" aria-hidden="true">LABO</p>
     <main>
       <div class="marque">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="6" fill="#1f5fbf" />
-          <g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M16 9v6M9 22v-4h14v4M16 15v3" /></g>
-          <g fill="#fff"><circle cx="16" cy="7.5" r="3" /><circle cx="9" cy="24.5" r="3" /><circle cx="23" cy="24.5" r="3" /></g>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="5" r="2.5" />
+          <circle cx="5" cy="19" r="2.5" />
+          <circle cx="19" cy="19" r="2.5" />
+          <path d="M12 7.5V12m0 0-5.2 5M12 12l5.2 5" />
         </svg>
-        <span class="domaine" lang="fr">labo-reseau.fr</span>
-        <span class="domaine" lang="en">labo-reseau.fr/en/</span>
+        <span class="domaine mono" lang="fr">labo-reseau.fr</span>
+        <span class="domaine mono" lang="en">labo-reseau.fr/en/</span>
       </div>
       <h1 lang="fr">Outils réseau</h1>
       <h1 lang="en">Network Tools</h1>
       <p class="chapeau" lang="fr">Sous-réseaux IPv4, VLSM, IPv6, CIDR et DNS : calculs instantanés, cours et exercices corrigés.</p>
       <p class="chapeau" lang="en">IPv4 subnets, VLSM, IPv6, CIDR and DNS: instant calculations, lessons and worked exercises.</p>
       <ul class="atouts" lang="fr">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Gratuit</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Sans inscription</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Hors ligne</li>
+        <li>Gratuit</li>
+        <li>Sans inscription</li>
+        <li>Hors ligne</li>
       </ul>
       <ul class="atouts" lang="en">
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Free</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>No sign-up</li>
-        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#4fd1c5" /><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#0a0e16" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg>Offline PWA</li>
+        <li>Free</li>
+        <li>No sign-up</li>
+        <li>Offline PWA</li>
       </ul>
     </main>
 
     <div class="carte" aria-hidden="true">
       <p class="carte-titre" lang="fr">Découpage VLSM</p>
       <p class="carte-titre" lang="en">VLSM subnetting</p>
-      <div class="saisie mono">172.16.0.0/22</div>
+      <div class="saisie mono">
+        172.16.0.0/22
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+          stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+      </div>
       <div class="barre">
         <span class="c1" style="flex: 512"></span>
         <span class="c2" style="flex: 128"></span>

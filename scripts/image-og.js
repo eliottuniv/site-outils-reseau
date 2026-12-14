@@ -53,6 +53,9 @@ async function capturer(sortie, requete) {
       '--no-first-run',
       '--hide-scrollbars',
       '--force-device-scale-factor=1',
+      // Polices du site lues dans public/fonts/ depuis le modèle local, chargées avant la capture.
+      '--allow-file-access-from-files',
+      '--virtual-time-budget=5000',
       `--window-size=${LARGEUR},${HAUTEUR}`,
       `--screenshot=${sortie}`,
       pathToFileURL(modele).href + requete,
