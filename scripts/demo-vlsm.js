@@ -26,13 +26,13 @@ const HAUTEUR = 680;
 /** Zoom appliqué à la page : le formulaire et le tableau tiennent ensemble dans la capture. */
 const ZOOM = 0.8;
 /**
- * Textes secondaires masqués pendant la démonstration (aides, exemples, option /31, export) : le
+ * Textes secondaires masqués pendant la démonstration (aides, exemples, option /31, export, copie) : le
  * formulaire et le résultat tiennent alors ensemble à l'écran, et le calcul se voit en direct.
  */
 const CSS_DEMO = `
   main > .chapeau, .partage, .exemples, #formulaire .aide, #formulaire .case, #formulaire .erreur,
   .occupation-figure figcaption, #resultat > h3, #libre, #resultat > h2, #exports, .guide, .voir-aussi, #pied,
-  .tableau-vlsm :is(th, td):is(:nth-child(6), :nth-child(7)) { display: none !important; }
+  .tableau-vlsm .action, .tableau-vlsm thead th:last-child { display: none !important; }
   #besoins { height: 7.4em; }
   #resultat { margin-top: 1.25rem; }
   input, textarea { caret-color: transparent; }
