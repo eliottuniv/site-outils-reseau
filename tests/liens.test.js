@@ -56,6 +56,53 @@ function clesLues(page) {
 /** Identifiants d'une page. @param {string} html */
 const identifiants = (html) => new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
 
+/**
+ * Paramètres d'URL lus par chaque page, figés avant la refonte : les liens déjà partagés (`?ip=…`,
+ * `?reseau=…&besoins=…`) doivent restaurer les mêmes saisies après elle.
+ */
+const PARAMETRES_PARTAGES = {
+  'outils/agregation.html': ['reseaux'],
+  'outils/appartenance.html': ['ip', 'reseaux'],
+  'outils/convertisseur.html': ['ip', 'masque'],
+  'outils/dns-lookup.html': ['nom', 'resolveur', 'type'],
+  'outils/entrainement.html': ['defi', 'niveau'],
+  'outils/generateur-mot-de-passe.html': [
+    'ambigus',
+    'chiffres',
+    'longueur',
+    'majuscules',
+    'minuscules',
+    'mode',
+    'mots',
+    'symboles',
+  ],
+  'outils/ipv6.html': ['ip', 'mac', 'prefixe'],
+  'outils/schema-reseau.html': [
+    'equipement',
+    'interfaces',
+    'methode',
+    'passerelle',
+    'reseaux',
+    'theme',
+    'titre',
+    'wan',
+  ],
+  'outils/sous-reseau.html': ['ip'],
+  'outils/vlsm.html': ['besoins', 'reseau', 'slash31'],
+  'guides/ports-tcp-udp-essentiels.html': ['categorie', 'q', 'transport'],
+};
+
+describe('liens partagés', () => {
+  it('chaque page lit toujours les mêmes paramètres, dans ses deux langues', () => {
+    for (const [page, cles] of Object.entries(PARAMETRES_PARTAGES)) {
+      for (const langue of /** @type {const} */ (['fr', 'en'])) {
+        const chemin = langue === 'fr' ? page : equivalent(page, 'en');
+        expect([...clesLues(chemin ?? '')].sort(), `${chemin}`).toEqual(cles);
+      }
+    }
+  });
+});
+
 describe('liens du site', () => {
   it('ne visent que des pages et des fichiers qui existent', () => {
     for (const [chemin, html] of rendu) {
