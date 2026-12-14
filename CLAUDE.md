@@ -117,6 +117,11 @@ Lors d'une tâche de veille communautaire ou de diffusion pour `labo-reseau.fr` 
 - **Interdiction absolue :** ne jamais cliquer sur un bouton d'envoi, de publication ou de validation (`Publier`, `Comment`, `Reply`, `Submit`, `Envoyer`), ne jamais poster en masse et ne jamais tenter de contourner un CAPTCHA ou une limite de fréquence.
 - **Validation obligatoire :** dès qu'un brouillon est prêt et pré-rempli à l'écran, s'arrêter immédiatement et déclencher la notification mobile (`ntfy.sh` / Remote Control) avec le lien de la page pour que je relise et clique moi-même sur « Publier ».
 - **Qualité éditoriale :** privilégier les skills `/community-marketing` et `/free-tools` ; ne mentionner `labo-reseau.fr` que lorsqu'il apporte une réponse directe à la question, sans ton publicitaire.
+- **Reddit, liens fournis à la main :** Claude n'accède pas à Reddit (Claude in Chrome refuse `reddit.com` et la recherche
+  web ne renvoie aucun fil Reddit, constaté le 2026-12-14). Je fournis l'URL et le texte de chaque question ; Claude
+  calcule le corrigé avec `src/core/`, écrit les brouillons dans un fichier local hors du dépôt, puis envoie la
+  notification avec les liens (`curl.exe -d "…" "https://ntfy.sh/$NTFY_TOPIC"`). Ne pas contourner le blocage (old.reddit,
+  API JSON, miroirs, archives).
 
 ## Définition de « fini »
 
