@@ -12,7 +12,7 @@ import {
   typePage,
   urlPage,
 } from '../build/seo.js';
-import { baliseTete, COULEURS_THEME } from '../src/layouts/tete.js';
+import { baliseTete, COULEURS_THEME, EDITEUR_ADSENSE } from '../src/layouts/tete.js';
 import { lirePage } from './pages.js';
 
 const SITE = 'https://exemple.github.io/site/';
@@ -360,5 +360,13 @@ describe('pages du site', () => {
     // La balise viewport sert de repère d'insertion : chaque page doit l'avoir.
     for (const chemin of [...chemins, '404.html'])
       expect(lirePage(chemin), chemin).toMatch(/<meta name="viewport"[^>]*>/);
+  });
+  it('reçoivent la balise Google AdSense, dont l’éditeur est celui déclaré dans ads.txt', () => {
+    expect(baliseTete()).toContain(
+      '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6278205812695717" crossorigin="anonymous"></script>',
+    );
+    expect(readFileSync(resolve(import.meta.dirname, '../public/ads.txt'), 'utf8').trim()).toBe(
+      `google.com, ${EDITEUR_ADSENSE.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0`,
+    );
   });
 });

@@ -5,7 +5,7 @@
  *   node scripts/contrat-seo.js --figer   enregistre l'état de dist/ comme nouvelle référence
  *
  * Il couvre la liste des fichiers publiés, et pour chaque page : langue, titre, description, robots,
- * canonique, hreflang, Open Graph et Twitter, JSON-LD, titre h1 et balise Umami ; pour les pages
+ * canonique, hreflang, Open Graph et Twitter, JSON-LD, titre h1, balises Umami et AdSense ; pour les pages
  * d'information (mentions légales, confidentialité, à propos, contact), le texte intégral de <main> ;
  * enfin sitemap.xml, robots.txt, CNAME, ads.txt et le fichier de vérification Google, à l'identique.
  * La vérification est lancée par `npm run build`, en local comme dans GitHub Actions.
@@ -92,6 +92,7 @@ function lirePage(html, chemin) {
     ),
     h1: h1 ? texteBrut(h1) : null,
     audience: tete.match(/<script[^>]*cloud\.umami\.is[^>]*><\/script>/)?.[0] ?? null,
+    publicite: tete.match(/<script[^>]*pagead2\.googlesyndication\.com[^>]*><\/script>/)?.[0] ?? null,
     ...(PAGES_TEXTE.has(chemin) && main ? { texte: texteBrut(main) } : {}),
   };
 }

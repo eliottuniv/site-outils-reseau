@@ -265,6 +265,22 @@ describe('appliquerGabarit', () => {
   });
 });
 
+describe('publicité (Google AdSense)', () => {
+  it('place la balise AdSense une seule fois dans le <head> de chaque page, 404 comprise', () => {
+    const chemins = [
+      'index.html',
+      '404.html',
+      ...OUTILS.map((o) => o.chemin),
+      ...GUIDES.map((g) => g.chemin),
+      ...PAGES_INFO.map((p) => p.chemin),
+    ];
+    for (const chemin of chemins) {
+      const tete = appliquerGabarit(lirePage(chemin), `/${chemin}`, OPTIONS).split('</head>')[0];
+      expect(tete.match(/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js/g), chemin).toHaveLength(1);
+    }
+  });
+});
+
 describe('mesure d’audience (Umami)', () => {
   it('écrit le script Umami limité au domaine public, sans paramètres d’URL, respectant « Ne pas suivre »', () => {
     const script = scriptAudience('exemple.fr');
