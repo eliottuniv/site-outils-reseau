@@ -21,7 +21,8 @@ d'adressage, entraînement et guides, tous calculés dans le navigateur. Chaque 
 | `npx vitest run tests/x.test.js`        | un seul fichier de tests                                                                             |
 | `npm run image-og`, `npm run demo:vlsm` | image de partage, GIF de démo (Chrome ou Edge headless, variable `CHROME`)                           |
 
-Environnement : Windows, Node 26, pas de Python (scripts d'appoint en `node -`). Pour les contrôles visuels,
+Environnement : Windows, Node 26 ; Python 3.12 sert seulement à la voix off TikTok, le site n'en dépend pas (scripts
+d'appoint en `node -`). Pour les contrôles visuels,
 Edge headless (`msedge.exe` sous `C:/Program Files (x86)/Microsoft/EdgeCore/<version>/`) piloté par le protocole
 DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lancés.
 
@@ -164,6 +165,34 @@ s'appliquent : Claude n'ouvre jamais Reddit, il rédige un post et me l'envoie, 
    s'affiche jamais. Attendu : `HTTP 200`.
 6. Ajouter au journal une ligne datée (subreddit et langue, sujet, liens). Aucune publication, aucun envoi ailleurs
    que vers ntfy ; si une étape est refusée faute de permission, s'arrêter sans contourner.
+
+## Génération TikTok (.mp4 vers mobile)
+
+Sur demande, une vidéo verticale de 15 à 25 s (1080 × 1920, 30 i/s, `.mp4`) est produite dans `../tiktok-labo-reseau`,
+projet Remotion séparé de ce dépôt (son `README.md` détaille les fichiers). Outils : ffmpeg (winget `Gyan.FFmpeg` ; si le
+shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Python 3.12 et `edge-tts`.
+
+1. Script court : un scénario `videos/<id>.mjs` sur le modèle de `videos/piege-27.mjs`. Chiffres importés de
+   `src/core/` du site, jamais écrits à la main ; narration lue par `fr-FR-HenriNeural` (français) ou
+   `en-US-AndrewNeural` (anglais, liens `/en/`), « slash 27 » à l'oral pour « /27 » à l'écran ; accroche de 2 s (texte
+   entre astérisques en orange) ; scène `blocs` (capacité d'un préfixe) ou `lignes` (plan VLSM, IPv6, CIDR) ; repères
+   calés sur des mots de la voix off ; page du site à capturer, avec un lien pré-rempli qui ne passe que des clés lues
+   par la page ; appel à l'action vers labo-reseau.fr. Jamais « sans pub ».
+2. Audio puis rendu : `node scripts/generer.mjs videos/<id>.mjs` enchaîne la voix off edge-tts et le minutage des mots
+   (`scripts/voix.py`), la capture mobile de la page (`scripts/capture.mjs`, Edge headless), les props, puis
+   `npx remotion render` vers `out/video-hq.mp4`. Il refuse une voix off plus longue que la vidéo. ntfy.sh sans compte
+   refuse une pièce jointe de plus de 2 Mio (HTTP 413) : `out/video.mp4` est ce rendu, réencodé en deux passes s'il
+   dépasse.
+3. Contrôle : extraire quelques images (`ffmpeg -ss <s> -i out/video.mp4 -frames:v 1 <image>.png`) et vérifier que
+   rien ne sort des zones sûres TikTok (`src/theme.ts`) ni ne se chevauche.
+4. Envoi sur le téléphone de `out/video.mp4` (2 Mio au plus ; ntfy.sh ne garde la pièce jointe que quelques heures) :
+
+   ```bash
+   /c/Windows/System32/curl.exe -s -o /dev/null -w "HTTP %{http_code}\n" -T out/video.mp4 -H "Filename: tiktok-labo-reseau.mp4" "https://ntfy.sh/$NTFY_TOPIC"
+   ```
+
+5. Aucune publication sur TikTok : je regarde la vidéo et la publie moi-même, avec le label « contenu généré par
+   l'IA » si la voix de synthèse l'exige.
 
 ## Définition de « fini »
 
