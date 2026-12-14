@@ -5,11 +5,11 @@
 @layer pages {
   /* Fond noir profond en thème sombre (#050507), gris très clair en thème clair. */
   :root:has(main.accueil) {
-    --fond: light-dark(#f4f5f4, #050507);
-    --fond-2: light-dark(#eceeed, #09090c);
-    --verre: light-dark(rgb(244 245 244 / 0.76), rgb(5 5 7 / 0.72));
-    --halo: light-dark(rgb(194 65 12 / 0.1), rgb(255 122 51 / 0.2));
-    --halo-ambre: light-dark(rgb(180 110 0 / 0.08), rgb(255 176 64 / 0.13));
+    --fond: light-dark(#f3f4f6, #050507);
+    --fond-2: light-dark(#eceef1, #09090c);
+    --verre: light-dark(rgb(243 244 246 / 0.8), rgb(5 5 7 / 0.72));
+    --halo: light-dark(rgb(185 61 10 / 0.08), rgb(255 122 51 / 0.2));
+    --halo-ambre: light-dark(rgb(180 110 0 / 0.06), rgb(255 176 64 / 0.13));
     --bord-accueil: max(var(--marge), calc((100% - var(--largeur)) / 2 + var(--marge)));
   }
 
@@ -89,7 +89,7 @@
     font-weight: 800;
     line-height: 0.8;
     letter-spacing: -0.055em;
-    color: light-dark(rgb(11 15 16 / 0.035), rgb(238 242 243 / 0.045));
+    color: light-dark(rgb(24 24 27 / 0.04), rgb(238 242 243 / 0.045));
     white-space: nowrap;
     pointer-events: none;
     user-select: none;

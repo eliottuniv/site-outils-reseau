@@ -210,6 +210,81 @@ export function calculerPrefixeIPv6(adresse, prefixe) {
   };
 }
 
+/** Nombre de sous-réseaux au plus qu'énumère listerSousReseauxIPv6 : 2^16, un /48 entier découpé en /64. */
+export const MAX_SOUS_RESEAUX_LISTES = 65_536;
+
+/**
+ * Lit la longueur des sous-réseaux d'un découpage : `64` ou `/64`.
+ * @param {string} texte
+ * @returns {number}
+ * @throws {ErreurSaisie} si le texte n'est pas une longueur de préfixe de 0 à 128
+ */
+export function parseLongueurPrefixe(texte) {
+  const propre = texte.trim();
+  const chiffres = propre.replace(/^\/\s*/, '');
+  if (chiffres === '') throw new ErreurSaisie(textes().indiquezLongueurSousReseaux);
+  if (!/^(0|[1-9]\d{0,2})$/.test(chiffres)) throw new ErreurSaisie(textes().longueurPrefixeInvalide(propre));
+  const longueur = Number(chiffres);
+  verifierPrefixe(longueur);
+  return longueur;
+}
+
+/**
+ * @typedef {object} DecoupageIPv6
+ * @property {bigint} reseau adresse réseau du préfixe découpé
+ * @property {number} prefixe longueur du préfixe découpé
+ * @property {number} longueur longueur commune des sous-réseaux
+ * @property {boolean} normalise vrai si l'adresse saisie n'était pas l'adresse réseau de son préfixe
+ * @property {bigint} nombre nombre de sous-réseaux, 2^(longueur − prefixe)
+ * @property {bigint} taille nombre d'adresses de chaque sous-réseau, 2^(128 − longueur)
+ */
+
+/**
+ * Découpe un préfixe IPv6 en sous-réseaux de même longueur : un /48 de site en 256 /56 ou en 65 536 /64.
+ * Le découpage part de l'adresse réseau du préfixe, même si `adresse` en désigne une autre.
+ * @param {bigint} adresse
+ * @param {number} prefixe longueur du préfixe à découper
+ * @param {number} longueur longueur des sous-réseaux, plus grande que `prefixe`
+ * @returns {DecoupageIPv6}
+ * @throws {ErreurSaisie} si une longueur est hors de 0 à 128, ou si `longueur` ne dépasse pas `prefixe`
+ */
+export function decouperPrefixeIPv6(adresse, prefixe, longueur) {
+  verifierPrefixe(prefixe);
+  verifierPrefixe(longueur);
+  if (longueur <= prefixe) throw new ErreurSaisie(textes().sousReseauxPlusLongs(longueur, prefixe));
+  const reseau = adresse & masqueIPv6(prefixe);
+  return {
+    reseau,
+    prefixe,
+    longueur,
+    normalise: reseau !== adresse,
+    nombre: 1n << BigInt(longueur - prefixe),
+    taille: 1n << BigInt(128 - longueur),
+  };
+}
+
+/**
+ * Sous-réseau de rang `rang` d'un découpage (0 pour le premier, `nombre − 1` pour le dernier).
+ * @param {DecoupageIPv6} decoupage
+ * @param {bigint} rang
+ * @returns {{ reseau: bigint, derniere: bigint }}
+ */
+export function sousReseauIPv6(decoupage, rang) {
+  const reseau = decoupage.reseau + rang * decoupage.taille;
+  return { reseau, derniere: reseau + decoupage.taille - 1n };
+}
+
+/**
+ * Les premiers sous-réseaux d'un découpage, dans l'ordre : tous, ou `limite` s'il y en a davantage.
+ * @param {DecoupageIPv6} decoupage
+ * @param {number} [limite]
+ * @returns {{ reseau: bigint, derniere: bigint }[]}
+ */
+export function listerSousReseauxIPv6(decoupage, limite = MAX_SOUS_RESEAUX_LISTES) {
+  const nombre = decoupage.nombre < BigInt(limite) ? Number(decoupage.nombre) : limite;
+  return Array.from({ length: nombre }, (_, rang) => sousReseauIPv6(decoupage, BigInt(rang)));
+}
+
 /**
  * Plages spéciales, de la plus spécifique à la plus large (la première qui correspond l'emporte), avec leur
  * nom en français et en anglais.

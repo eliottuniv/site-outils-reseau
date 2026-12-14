@@ -1,43 +1,45 @@
 /* Jetons de design. Thème sombre par défaut pour tous ; data-theme="clair" sur <html> (choix mémorisé)
    passe au thème clair. Chaque couleur est déclarée une fois avec light-dark() : color-scheme choisit.
-   Contrastes mesurés : textes ≥ 4,7:1 sur --fond et --surface dans les deux thèmes, bordures de champ ≥ 3:1. */
+   Contrastes mesurés : textes ≥ 4,5:1 sur toutes les surfaces dans les deux thèmes, bordures de champ ≥ 3:1.
+   Thème clair reposant : fond gris-ardoise très doux, surfaces à peine plus claires (jamais de blanc pur),
+   filets nets, texte anthracite (#18181b) plutôt que noir. */
 
 @layer jetons {
   :root {
     color-scheme: dark;
 
     /* Surfaces : encre presque noire, filets fins, trois élévations par la teinte seulement. */
-    --fond: light-dark(#f4f5f4, #0a0d0e);
-    --fond-2: light-dark(#eceeed, #0e1213);
-    --surface: light-dark(#ffffff, #121718);
-    --surface-2: light-dark(#f3f5f4, #181e20);
-    --surface-3: light-dark(#e9eceb, #1f2628);
-    --ligne: light-dark(rgb(10 13 14 / 0.09), rgb(255 255 255 / 0.08));
-    --ligne-forte: light-dark(rgb(10 13 14 / 0.16), rgb(255 255 255 / 0.14));
-    --bordure-champ: light-dark(#7c8689, #687275);
-    --ambiance: light-dark(rgb(60 110 115 / 0.1), rgb(60 110 115 / 0.26));
-    --verre: light-dark(rgb(244 245 244 / 0.76), rgb(10 13 14 / 0.72));
+    --fond: light-dark(#f3f4f6, #0a0d0e);
+    --fond-2: light-dark(#eceef1, #0e1213);
+    --surface: light-dark(#f9fafb, #121718);
+    --surface-2: light-dark(#f0f2f4, #181e20);
+    --surface-3: light-dark(#e6e8ec, #1f2628);
+    --ligne: light-dark(rgb(24 24 27 / 0.11), rgb(255 255 255 / 0.08));
+    --ligne-forte: light-dark(rgb(24 24 27 / 0.2), rgb(255 255 255 / 0.14));
+    --bordure-champ: light-dark(#7d828c, #687275);
+    --ambiance: light-dark(rgb(60 90 120 / 0.07), rgb(60 110 115 / 0.26));
+    --verre: light-dark(rgb(243 244 246 / 0.8), rgb(10 13 14 / 0.72));
 
     /* Texte */
-    --texte: light-dark(#0b0f10, #eef2f3);
-    --texte-doux: light-dark(#485255, #a3adb0);
-    --texte-discret: light-dark(#5e686b, #7f898c);
-    --selection: light-dark(rgb(194 65 12 / 0.18), rgb(255 122 51 / 0.3));
+    --texte: light-dark(#18181b, #eef2f3);
+    --texte-doux: light-dark(#52525b, #a3adb0);
+    --texte-discret: light-dark(#5f6069, #7f898c);
+    --selection: light-dark(rgb(185 61 10 / 0.16), rgb(255 122 51 / 0.3));
 
-    /* Un seul signal : l'orange. Le bouton principal est une pilule blanche (encre en clair). */
-    --accent: light-dark(#c2410c, #ff7a33);
-    --accent-doux: light-dark(rgb(194 65 12 / 0.1), rgb(255 122 51 / 0.14));
-    --accent-texte: light-dark(#ffffff, #0a0d0e);
-    --cta-fond: light-dark(#0b0f10, #f2f5f5);
-    --cta-texte: light-dark(#f4f5f4, #0a0d0e);
-    --focus: light-dark(#c2410c, #ff9a5c);
+    /* Un seul signal : l'orange. Le bouton principal est une pilule claire (anthracite en thème clair). */
+    --accent: light-dark(#b93d0a, #ff7a33);
+    --accent-doux: light-dark(rgb(185 61 10 / 0.09), rgb(255 122 51 / 0.14));
+    --accent-texte: light-dark(#f9fafb, #0a0d0e);
+    --cta-fond: light-dark(#18181b, #f2f5f5);
+    --cta-texte: light-dark(#f9fafb, #0a0d0e);
+    --focus: light-dark(#b93d0a, #ff9a5c);
 
     /* Données : partie réseau (sarcelle), partie hôte (ambre), états. */
-    --reseau: light-dark(#0b7a78, #6fd3cf);
-    --reseau-fond: light-dark(rgb(11 122 120 / 0.1), rgb(111 211 207 / 0.12));
-    --hote: light-dark(#8a6100, #e9c46a);
-    --hote-fond: light-dark(rgb(138 97 0 / 0.1), rgb(233 196 106 / 0.12));
-    --succes: light-dark(#13794c, #5cd69b);
+    --reseau: light-dark(#0a7270, #6fd3cf);
+    --reseau-fond: light-dark(rgb(10 114 112 / 0.09), rgb(111 211 207 / 0.12));
+    --hote: light-dark(#7f5900, #e9c46a);
+    --hote-fond: light-dark(rgb(127 89 0 / 0.09), rgb(233 196 106 / 0.12));
+    --succes: light-dark(#12704a, #5cd69b);
     --erreur: light-dark(#b42318, #ff8b7b);
     --erreur-fond: light-dark(rgb(180 35 24 / 0.07), rgb(255 139 123 / 0.09));
 

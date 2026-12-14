@@ -1,0 +1,32 @@
+/* Calculateur IPv6 : tableau du découpage d'un préfixe, jusqu'à 256 lignes, défilant dans son cadre. */
+
+@layer pages {
+  #resultat-decoupage .tableau-defilant {
+    max-height: min(34rem, 75vh);
+    overflow: auto;
+  }
+
+  /* En-tête visible pendant le défilement du tableau. */
+  .tableau-decoupage thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  .tableau-decoupage tbody th {
+    width: 1%;
+    color: var(--texte-discret);
+  }
+
+  /* Fiches des écrans étroits : le numéro se lit comme les autres valeurs, aligné à gauche. */
+  @media (width < 40rem) {
+    .tableau-decoupage.tableau-fiches tbody th.nombre {
+      width: auto;
+      text-align: left;
+    }
+  }
+
+  #suite-decoupage {
+    margin-top: 0.75rem;
+  }
+}

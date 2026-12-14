@@ -1,22 +1,28 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { ErreurSaisie } from '../src/core/ipv4/index.js';
 import {
   adresseEUI64,
   calculerPrefixeIPv6,
+  decouperPrefixeIPv6,
   formatCompresse,
   formatEtendu,
   formatIdentifiant,
   formatMac,
   identifiantVersMac,
+  listerSousReseauxIPv6,
   MAX_IPV6,
+  MAX_SOUS_RESEAUX_LISTES,
   macVersIdentifiant,
   masqueIPv6,
   nomInverse,
   parseIPv6,
   parseIPv6AvecPrefixe,
+  parseLongueurPrefixe,
   parseMac,
+  sousReseauIPv6,
   typeIPv6,
 } from '../src/core/ipv6/index.js';
+import { definirLangue } from '../src/i18n/index.js';
 
 /** Forme canonique (RFC 5952) d'une saisie. */
 const canonique = (/** @type {string} */ texte) => formatCompresse(parseIPv6(texte));
@@ -303,5 +309,99 @@ describe('cas limites (relecture Gemini)', () => {
 
   it.each([-1, 32.5, Number.NaN])('adresseEUI64 rejette le préfixe %d', (prefixe) => {
     expect(() => adresseEUI64(parseIPv6('2001:db8::'), prefixe, parseMac('00:1a:2b:3c:4d:5e'))).toThrow(ErreurSaisie);
+  });
+});
+
+describe('découpage d’un préfixe IPv6', () => {
+  afterEach(() => definirLangue('fr'));
+
+  /** Découpage d'une saisie « adresse/préfixe » en sous-réseaux de longueur donnée. */
+  const decouper = (/** @type {string} */ saisie, /** @type {number} */ longueur) => {
+    const { adresse, prefixe } = parseIPv6AvecPrefixe(saisie);
+    return decouperPrefixeIPv6(adresse, prefixe, longueur);
+  };
+  /** Sous-réseau en notation CIDR compressée. */
+  const cidr = (/** @type {{ reseau: bigint }} */ s, /** @type {number} */ longueur) =>
+    `${formatCompresse(s.reseau)}/${longueur}`;
+
+  it.each([
+    ['64', 64],
+    ['/56', 56],
+    [' / 48 ', 48],
+    ['0', 0],
+    ['128', 128],
+  ])('lit la longueur « %s »', (texte, attendu) => {
+    expect(parseLongueurPrefixe(texte)).toBe(attendu);
+  });
+
+  it.each(['', '  ', '/', '64.5', '-1', '064', 'abc', '/129', '200'])('refuse la longueur « %s »', (texte) => {
+    expect(() => parseLongueurPrefixe(texte)).toThrow(ErreurSaisie);
+  });
+
+  it('découpe un /48 de site en 256 sous-réseaux /56 de 2^72 adresses', () => {
+    const d = decouper('2001:db8:abcd::/48', 56);
+    expect(d.nombre).toBe(256n);
+    expect(d.taille).toBe(1n << 72n);
+    expect(d.normalise).toBe(false);
+    expect(cidr(sousReseauIPv6(d, 0n), 56)).toBe('2001:db8:abcd::/56');
+    expect(cidr(sousReseauIPv6(d, 1n), 56)).toBe('2001:db8:abcd:100::/56');
+    expect(cidr(sousReseauIPv6(d, 255n), 56)).toBe('2001:db8:abcd:ff00::/56');
+    expect(formatCompresse(sousReseauIPv6(d, 255n).derniere)).toBe('2001:db8:abcd:ffff:ffff:ffff:ffff:ffff');
+  });
+
+  it('découpe un /48 en 65 536 sous-réseaux /64, du premier au dernier', () => {
+    const d = decouper('2001:db8:abcd::/48', 64);
+    expect(d.nombre).toBe(65_536n);
+    expect(cidr(sousReseauIPv6(d, 0n), 64)).toBe('2001:db8:abcd::/64');
+    expect(cidr(sousReseauIPv6(d, 18n), 64)).toBe('2001:db8:abcd:12::/64');
+    expect(cidr(sousReseauIPv6(d, 65_535n), 64)).toBe('2001:db8:abcd:ffff::/64');
+    expect(formatCompresse(sousReseauIPv6(d, 0n).derniere)).toBe('2001:db8:abcd:0:ffff:ffff:ffff:ffff');
+  });
+
+  it('enchaîne les sous-réseaux sans trou ni chevauchement', () => {
+    const d = decouper('fd12:3456:789a::/48', 52);
+    const liste = listerSousReseauxIPv6(d);
+    expect(liste).toHaveLength(16);
+    for (let i = 1; i < liste.length; i++) expect(liste[i].reseau).toBe(liste[i - 1].derniere + 1n);
+    expect(liste[0].reseau).toBe(d.reseau);
+    expect(liste.at(-1)?.derniere).toBe(calculerPrefixeIPv6(d.reseau, 48).derniere);
+  });
+
+  it('part de l’adresse réseau quand la saisie désigne une autre adresse du préfixe', () => {
+    const d = decouper('2001:db8:abcd:12::1/48', 56);
+    expect(d.normalise).toBe(true);
+    expect(formatCompresse(d.reseau)).toBe('2001:db8:abcd::');
+  });
+
+  it('limite la liste sans limiter le nombre de sous-réseaux', () => {
+    const d = decouper('2001:db8::/32', 64);
+    expect(d.nombre).toBe(1n << 32n);
+    expect(listerSousReseauxIPv6(d)).toHaveLength(MAX_SOUS_RESEAUX_LISTES);
+    const premiers = listerSousReseauxIPv6(d, 3);
+    expect(premiers.map((s) => cidr(s, 64))).toEqual(['2001:db8::/64', '2001:db8:0:1::/64', '2001:db8:0:2::/64']);
+    expect(cidr(sousReseauIPv6(d, d.nombre - 1n), 64)).toBe('2001:db8:ffff:ffff::/64');
+  });
+
+  it('gère les extrêmes : /0 en /1 et /127 en /128', () => {
+    const tout = decouperPrefixeIPv6(0n, 0, 1);
+    expect(listerSousReseauxIPv6(tout).map((s) => cidr(s, 1))).toEqual(['::/1', '8000::/1']);
+    expect(sousReseauIPv6(tout, 1n).derniere).toBe(MAX_IPV6);
+    const liaison = decouper('2001:db8::/127', 128);
+    expect(listerSousReseauxIPv6(liaison).map((s) => cidr(s, 128))).toEqual(['2001:db8::/128', '2001:db8::1/128']);
+  });
+
+  it.each([
+    [48, 48],
+    [64, 56],
+    [64, 129],
+  ])('refuse de découper un /%d en /%d', (prefixe, longueur) => {
+    expect(() => decouperPrefixeIPv6(parseIPv6('2001:db8::'), prefixe, longueur)).toThrow(ErreurSaisie);
+  });
+
+  it('explique l’erreur dans la langue de la page', () => {
+    expect(() => decouper('2001:db8::/64', 56)).toThrow(/ne découpent pas un \/64/);
+    definirLangue('en');
+    expect(() => decouper('2001:db8::/64', 56)).toThrow(/cannot split a \/64/);
+    expect(() => parseLongueurPrefixe('')).toThrow(/length of the subnets/);
   });
 });

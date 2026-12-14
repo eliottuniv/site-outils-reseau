@@ -34,6 +34,43 @@
         </div>
       </section>
 
+      <section aria-labelledby="titre-decoupage" class="bloc">
+        <h2 id="titre-decoupage">Découper un préfixe</h2>
+        <p class="aide">Un préfixe attribué se partage en sous-réseaux de même taille : un /48 de site donne 256 /56 ou 65 536 /64, un /56 de client 256 /64. Chaque bit ajouté au préfixe double le nombre de sous-réseaux.</p>
+        <form class="saisie" id="formulaire-decoupage" novalidate>
+          <label for="prefixe-decoupe">Préfixe à découper</label>
+          <p class="aide" id="aide-prefixe-decoupe">Par exemple <code>2001:db8:abcd::/48</code>.</p>
+          <input id="prefixe-decoupe" name="prefixe-decoupe" type="text" value="2001:db8:abcd::/48" autocomplete="off"
+            spellcheck="false" autocapitalize="off" aria-describedby="aide-prefixe-decoupe" />
+
+          <label for="longueur-decoupe" class="espace">Longueur des sous-réseaux</label>
+          <p class="aide" id="aide-longueur-decoupe">Un nombre plus grand que le préfixe, par exemple <code>56</code> ou <code>64</code>.</p>
+          <input id="longueur-decoupe" name="longueur-decoupe" type="text" inputmode="numeric" value="56"
+            autocomplete="off" spellcheck="false" aria-describedby="aide-longueur-decoupe" />
+          <p class="erreur" id="erreur-decoupage" aria-live="polite"></p>
+        </form>
+        <div id="resultat-decoupage">
+          <p class="note" id="note-decoupage" hidden></p>
+          <p id="resume-decoupage"></p>
+          <div class="boutons" id="exports-decoupage"></div>
+          <div class="tableau-defilant">
+            <table class="resultats tableau-fiches tableau-decoupage">
+              <caption class="visuellement-cache">Sous-réseaux obtenus, dans l’ordre des adresses</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="nombre">N°</th>
+                  <th scope="col">Sous-réseau</th>
+                  <th scope="col">Dernière adresse</th>
+                  <th scope="col"><span class="visuellement-cache">Copier</span></th>
+                </tr>
+              </thead>
+              <tbody id="lignes-decoupage"></tbody>
+            </table>
+          </div>
+          <p class="aide" id="suite-decoupage" hidden></p>
+        </div>
+      </section>
+
       <section aria-labelledby="titre-eui64" class="bloc">
         <h2 id="titre-eui64">Adresse MAC → EUI-64</h2>
         <p class="aide">

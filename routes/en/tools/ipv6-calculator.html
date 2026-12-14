@@ -34,6 +34,43 @@
         </div>
       </section>
 
+      <section aria-labelledby="titre-decoupage" class="bloc">
+        <h2 id="titre-decoupage">Split a prefix</h2>
+        <p class="aide">An assigned prefix is shared out as subnets of the same size: a site /48 gives 256 /56s or 65,536 /64s, a customer /56 gives 256 /64s. Each bit added to the prefix doubles the number of subnets.</p>
+        <form class="saisie" id="formulaire-decoupage" novalidate>
+          <label for="prefixe-decoupe">Prefix to split</label>
+          <p class="aide" id="aide-prefixe-decoupe">For example <code>2001:db8:abcd::/48</code>.</p>
+          <input id="prefixe-decoupe" name="prefixe-decoupe" type="text" value="2001:db8:abcd::/48" autocomplete="off"
+            spellcheck="false" autocapitalize="off" aria-describedby="aide-prefixe-decoupe" />
+
+          <label for="longueur-decoupe" class="espace">Subnet length</label>
+          <p class="aide" id="aide-longueur-decoupe">A number greater than the prefix, for example <code>56</code> or <code>64</code>.</p>
+          <input id="longueur-decoupe" name="longueur-decoupe" type="text" inputmode="numeric" value="56"
+            autocomplete="off" spellcheck="false" aria-describedby="aide-longueur-decoupe" />
+          <p class="erreur" id="erreur-decoupage" aria-live="polite"></p>
+        </form>
+        <div id="resultat-decoupage">
+          <p class="note" id="note-decoupage" hidden></p>
+          <p id="resume-decoupage"></p>
+          <div class="boutons" id="exports-decoupage"></div>
+          <div class="tableau-defilant">
+            <table class="resultats tableau-fiches tableau-decoupage">
+              <caption class="visuellement-cache">Resulting subnets, in address order</caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="nombre">No.</th>
+                  <th scope="col">Subnet</th>
+                  <th scope="col">Last address</th>
+                  <th scope="col"><span class="visuellement-cache">Copy</span></th>
+                </tr>
+              </thead>
+              <tbody id="lignes-decoupage"></tbody>
+            </table>
+          </div>
+          <p class="aide" id="suite-decoupage" hidden></p>
+        </div>
+      </section>
+
       <section aria-labelledby="titre-eui64" class="bloc">
         <h2 id="titre-eui64">MAC address → EUI-64</h2>
         <p class="aide">

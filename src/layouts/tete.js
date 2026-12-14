@@ -4,7 +4,7 @@
  */
 
 /** Couleur de la barre du navigateur, par thème (valeur de --fond). */
-export const COULEURS_THEME = { sombre: '#0a0d0e', clair: '#f4f5f4' };
+export const COULEURS_THEME = { sombre: '#0a0d0e', clair: '#f3f4f6' };
 
 /**
  * Applique le thème mémorisé avant l'affichage : sans choix, la page reste dans le thème sombre.

@@ -1,19 +1,31 @@
 import { ajouterExemples } from '../../components/ui/exemples.js';
 import '../commun.js';
-import { afficherLignes, element, gestionSaisie, gestionSaisieMultiple } from '../../components/ui/resultats.js';
+import { creer } from '../../components/ui/dom.js';
+import {
+  afficherLignes,
+  boutonCopier,
+  element,
+  gestionSaisie,
+  gestionSaisieMultiple,
+} from '../../components/ui/resultats.js';
 import {
   adresseEUI64,
   calculerPrefixeIPv6,
+  decouperPrefixeIPv6,
   formatCompresse,
   formatEtendu,
   formatIdentifiant,
   formatMac,
   identifiantVersMac,
+  listerSousReseauxIPv6,
+  MAX_SOUS_RESEAUX_LISTES,
   macVersIdentifiant,
   nomInverse,
   parseIPv6,
   parseIPv6AvecPrefixe,
+  parseLongueurPrefixe,
   parseMac,
+  sousReseauIPv6,
   typeIPv6,
 } from '../../core/ipv6/index.js';
 import { nombre } from '../../i18n/index.js';
@@ -31,6 +43,8 @@ const { synchroniser } = partagerParURL([
   ['ip', element('adresse', HTMLInputElement)],
   ['mac', element('mac', HTMLInputElement)],
   ['prefixe', element('prefixe-eui64', HTMLInputElement)],
+  ['decoupe', element('prefixe-decoupe', HTMLInputElement)],
+  ['longueur', element('longueur-decoupe', HTMLInputElement)],
 ]);
 
 const executerAdresse = gestionSaisie(
@@ -94,6 +108,147 @@ ajouterExemples(
 );
 element('formulaire-adresse', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
 executerAdresse(calculerAdresse);
+
+// --- Découpage d'un préfixe ------------------------------------------------------------------
+
+/** Sous-réseaux affichés dans le tableau ; la liste copiée en contient jusqu'à MAX_SOUS_RESEAUX_LISTES. */
+const SOUS_RESEAUX_AFFICHES = 256;
+
+/** @typedef {import('../../core/ipv6/index.js').DecoupageIPv6} DecoupageIPv6 */
+
+const champDecoupe = element('prefixe-decoupe', HTMLInputElement);
+const champLongueur = element('longueur-decoupe', HTMLInputElement);
+const corpsDecoupage = element('lignes-decoupage', HTMLTableSectionElement);
+const noteDecoupage = element('note-decoupage', HTMLParagraphElement);
+const resumeDecoupage = element('resume-decoupage', HTMLParagraphElement);
+const suiteDecoupage = element('suite-decoupage', HTMLParagraphElement);
+const formulaireDecoupage = gestionSaisieMultiple(
+  [champDecoupe, champLongueur],
+  element('erreur-decoupage', HTMLParagraphElement),
+  element('resultat-decoupage', HTMLDivElement),
+);
+
+/** @type {DecoupageIPv6 | null} */
+let dernierDecoupage = null;
+
+/** Sous-réseau en notation CIDR compressée. */
+const cidrDe = (/** @type {DecoupageIPv6} */ d, /** @type {bigint} */ reseau) =>
+  `${formatCompresse(reseau)}/${d.longueur}`;
+
+/**
+ * Adresse qui peut passer à la ligne après chaque « : » (fiches des écrans étroits), jamais au milieu d'un groupe.
+ * @param {string} texte
+ */
+function adresseSecable(texte) {
+  const fragment = document.createDocumentFragment();
+  const groupes = texte.split(':');
+  groupes.forEach((groupe, i) => {
+    if (i === groupes.length - 1) fragment.append(groupe);
+    else fragment.append(`${groupe}:`, creer('wbr'));
+  });
+  return fragment;
+}
+
+/**
+ * Ligne du tableau : numéro, sous-réseau, dernière adresse, copie du sous-réseau.
+ * @param {DecoupageIPv6} d
+ * @param {{ reseau: bigint, derniere: bigint }} sousReseau
+ * @param {number} rang 0 pour le premier
+ */
+function ligneDecoupage(d, sousReseau, rang) {
+  const t = textes();
+  const cidr = cidrDe(d, sousReseau.reseau);
+  const numero = nombre(rang + 1);
+  const reseau = creer('td', { class: 'mono', 'data-libelle': t.colSousReseau });
+  reseau.append(adresseSecable(cidr));
+  const derniere = creer('td', { class: 'mono', 'data-libelle': t.derniereAdresse });
+  derniere.append(adresseSecable(formatCompresse(sousReseau.derniere)));
+  const action = creer('td', { class: 'action' });
+  action.append(boutonCopier(cidr, t.sousReseauNumero(numero)));
+  const ligne = creer('tr');
+  ligne.append(
+    creer('th', { scope: 'row', class: 'nombre', 'data-libelle': t.colNumero }, numero),
+    reseau,
+    derniere,
+    action,
+  );
+  return ligne;
+}
+
+function calculerDecoupage() {
+  const { adresse, prefixe } = formulaireDecoupage.lire(champDecoupe, () => parseIPv6AvecPrefixe(champDecoupe.value));
+  const longueur = formulaireDecoupage.lire(champLongueur, () => parseLongueurPrefixe(champLongueur.value));
+  const d = formulaireDecoupage.lire(champLongueur, () => decouperPrefixeIPv6(adresse, prefixe, longueur));
+  dernierDecoupage = d;
+  const t = textes();
+  const reseau = `${formatCompresse(d.reseau)}/${prefixe}`;
+
+  noteDecoupage.textContent = d.normalise ? t.decoupageNormalise(formatCompresse(adresse), prefixe, reseau) : '';
+  noteDecoupage.hidden = !d.normalise;
+  resumeDecoupage.textContent = t.resumeDecoupage(
+    puissance(d.nombre, longueur - prefixe),
+    longueur,
+    reseau,
+    puissance(d.taille, 128 - longueur),
+  );
+
+  const affiches = listerSousReseauxIPv6(d, SOUS_RESEAUX_AFFICHES);
+  corpsDecoupage.replaceChildren(...affiches.map((s, rang) => ligneDecoupage(d, s, rang)));
+
+  const suite = [];
+  if (d.nombre > BigInt(affiches.length)) {
+    suite.push(t.premiersAffiches(nombre(affiches.length), cidrDe(d, sousReseauIPv6(d, d.nombre - 1n).reseau)));
+  }
+  if (d.nombre > BigInt(MAX_SOUS_RESEAUX_LISTES)) suite.push(t.copieLimitee(nombre(MAX_SOUS_RESEAUX_LISTES)));
+  suiteDecoupage.textContent = suite.join(' ');
+  suiteDecoupage.hidden = suite.length === 0;
+}
+
+/** Liste copiée : un sous-réseau par ligne, lue au moment du clic sur le dernier découpage valide. */
+function listeDecoupage() {
+  const d = dernierDecoupage;
+  return d
+    ? listerSousReseauxIPv6(d)
+        .map((s) => cidrDe(d, s.reseau))
+        .join('\n')
+    : '';
+}
+
+element('exports-decoupage', HTMLDivElement).replaceChildren(
+  boutonCopier(listeDecoupage, textes().planDecoupage, textes().copierListe),
+);
+const recalculerDecoupage = () => formulaireDecoupage.executer(calculerDecoupage);
+champDecoupe.addEventListener('input', recalculerDecoupage);
+champLongueur.addEventListener('input', recalculerDecoupage);
+ajouterExemples(
+  element('formulaire-decoupage', HTMLFormElement),
+  [
+    {
+      libelle: textes().site48En56,
+      valeurs: [
+        [champDecoupe, '2001:db8:abcd::/48'],
+        [champLongueur, '56'],
+      ],
+    },
+    {
+      libelle: textes().site48En64,
+      valeurs: [
+        [champDecoupe, '2001:db8:abcd::/48'],
+        [champLongueur, '64'],
+      ],
+    },
+    {
+      libelle: textes().operateur32En48,
+      valeurs: [
+        [champDecoupe, '2001:db8::/32'],
+        [champLongueur, '48'],
+      ],
+    },
+  ],
+  synchroniser,
+);
+element('formulaire-decoupage', HTMLFormElement).addEventListener('submit', (e) => e.preventDefault());
+recalculerDecoupage();
 
 // --- MAC → EUI-64 ------------------------------------------------------------------------------
 

@@ -55,6 +55,30 @@ const fr = {
   adressePrefixe: 'Adresse dans le préfixe',
   notationCisco: 'Notation Cisco',
   prefixe2: 'Sans préfixe',
+  indiquezLongueurSousReseaux: 'Indiquez la longueur des sous-réseaux, par exemple 56 ou 64.',
+  longueurPrefixeInvalide: (/** @type {Valeur} */ texte) =>
+    `« ${texte} » n’est pas une longueur de préfixe (un nombre de 1 à 128, par exemple 64).`,
+  sousReseauxPlusLongs: (/** @type {Valeur} */ longueur, /** @type {Valeur} */ prefixe) =>
+    `Des sous-réseaux /${longueur} ne découpent pas un /${prefixe} : choisissez une longueur supérieure à ${prefixe}.`,
+  resumeDecoupage: (
+    /** @type {Valeur} */ nombre,
+    /** @type {Valeur} */ longueur,
+    /** @type {Valeur} */ reseau,
+    /** @type {Valeur} */ taille,
+  ) => `${nombre} sous-réseaux /${longueur} dans ${reseau}, de ${taille} adresses chacun.`,
+  decoupageNormalise: (/** @type {Valeur} */ adresse, /** @type {Valeur} */ prefixe, /** @type {Valeur} */ reseau) =>
+    `${adresse} n’est pas l’adresse réseau de son /${prefixe} : le découpage part de ${reseau}.`,
+  premiersAffiches: (/** @type {Valeur} */ affiches, /** @type {Valeur} */ dernier) =>
+    `Les ${affiches} premiers sont affichés ; le dernier est ${dernier}.`,
+  copieLimitee: (/** @type {Valeur} */ copies) => `La copie de la liste contient les ${copies} premiers.`,
+  colNumero: 'N°',
+  colSousReseau: 'Sous-réseau',
+  sousReseauNumero: (/** @type {Valeur} */ numero) => `Sous-réseau n° ${numero}`,
+  planDecoupage: 'Plan de découpage',
+  copierListe: 'Copier la liste',
+  site48En56: 'Site /48 en /56',
+  site48En64: 'Site /48 en /64',
+  operateur32En48: 'Opérateur /32 en /48',
   plages: /** @type {Record<string, string>} */ ({
     '::/128': 'Non spécifiée',
     '::1/128': 'Bouclage (loopback)',
@@ -120,6 +144,24 @@ const en = {
   adressePrefixe: 'Address in the prefix',
   notationCisco: 'Cisco notation',
   prefixe2: 'Without prefix',
+  indiquezLongueurSousReseaux: 'Enter the length of the subnets, for example 56 or 64.',
+  longueurPrefixeInvalide: (texte) => `“${texte}” is not a prefix length (a number from 1 to 128, for example 64).`,
+  sousReseauxPlusLongs: (longueur, prefixe) =>
+    `/${longueur} subnets cannot split a /${prefixe}: choose a length greater than ${prefixe}.`,
+  resumeDecoupage: (nombre, longueur, reseau, taille) =>
+    `${nombre} /${longueur} subnets in ${reseau}, ${taille} addresses each.`,
+  decoupageNormalise: (adresse, prefixe, reseau) =>
+    `${adresse} is not the network address of its /${prefixe}: the split starts from ${reseau}.`,
+  premiersAffiches: (affiches, dernier) => `The first ${affiches} are shown; the last one is ${dernier}.`,
+  copieLimitee: (copies) => `The copied list holds the first ${copies}.`,
+  colNumero: 'No.',
+  colSousReseau: 'Subnet',
+  sousReseauNumero: (numero) => `Subnet no. ${numero}`,
+  planDecoupage: 'Subnet plan',
+  copierListe: 'Copy the list',
+  site48En56: 'Site /48 into /56',
+  site48En64: 'Site /48 into /64',
+  operateur32En48: 'ISP /32 into /48',
   plages: {
     '::/128': 'Unspecified',
     '::1/128': 'Loopback',

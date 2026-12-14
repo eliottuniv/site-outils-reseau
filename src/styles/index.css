@@ -25,6 +25,7 @@
 @import "./pages/accueil.css";
 @import "./pages/erreur.css";
 @import "./pages/vlsm.css";
+@import "./pages/ipv6.css";
 @import "./pages/appartenance.css";
 @import "./pages/agregation.css";
 @import "./pages/mon-ip.css";

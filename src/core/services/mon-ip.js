@@ -9,6 +9,7 @@
 
 import { langue } from '../../i18n/index.js';
 import { textes } from '../../i18n/mon-ip.js';
+import { textes as textesServices } from '../../i18n/services.js';
 import { formatIPv4, parseIPv4 } from '../ipv4/index.js';
 import { formatCompresse, parseIPv6 } from '../ipv6/index.js';
 import { DELAI_REQUETE, ErreurReseau, recupererJSON } from './http.js';
@@ -88,7 +89,7 @@ export async function detecterAdresses(options = {}) {
     recupererJSON(URL_IPV4, options).then(adresseDepuisReponse),
     recupererJSON(URL_IPV64, options).then(adresseDepuisReponse),
   ]);
-  if (options.signal?.aborted) throw new DOMException('Requête annulée.', 'AbortError');
+  if (options.signal?.aborted) throw new DOMException(textesServices().requeteAnnulee, 'AbortError');
   for (const resultat of [v4, v64]) {
     if (resultat.status === 'rejected' && !(resultat.reason instanceof ErreurReseau)) throw resultat.reason;
   }
@@ -97,7 +98,11 @@ export async function detecterAdresses(options = {}) {
   const ipv4 = a4 ?? (a64?.version === 4 ? a64.texte : null);
   const ipv6 = a64?.version === 6 ? a64.texte : null;
   const echec = v4.status === 'rejected' ? v4.reason : v64.status === 'rejected' ? v64.reason : null;
-  return { ipv4, ipv6, erreur: ipv4 || ipv6 ? null : (echec ?? new ErreurReseau('reponse', 'Aucune adresse.')) };
+  return {
+    ipv4,
+    ipv6,
+    erreur: ipv4 || ipv6 ? null : (echec ?? new ErreurReseau('reponse', textes().aucuneAdresseRenvoyee)),
+  };
 }
 
 /**

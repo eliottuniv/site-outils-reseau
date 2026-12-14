@@ -72,7 +72,7 @@ const PARAMETRES_PARTAGES = {
     'mots',
     'symboles',
   ],
-  'outils/ipv6.html': ['ip', 'mac', 'prefixe'],
+  'outils/ipv6.html': ['decoupe', 'ip', 'longueur', 'mac', 'prefixe'],
   'outils/schema-reseau.html': [
     'equipement',
     'interfaces',
