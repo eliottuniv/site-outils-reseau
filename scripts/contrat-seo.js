@@ -13,7 +13,7 @@
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
-import { texteBrut } from './seo.js';
+import { texteBrut } from '../build/seo.js';
 
 const racine = resolve(import.meta.dirname, '..');
 const dist = join(racine, 'dist');
@@ -101,7 +101,7 @@ function etat() {
   const tous = fichiers(dist);
   const pages = tous.filter((f) => f.endsWith('.html') && !f.startsWith('google'));
   return {
-    publies: tous.filter((f) => /\.(html|xml|txt)$/.test(f) || PUBLICS.includes(f)),
+    publies: tous.filter((f) => /\.(html|xml)$/.test(f) || /^[^/]+\.txt$/.test(f) || PUBLICS.includes(f)),
     pages: Object.fromEntries(pages.map((p) => [p, lirePage(readFileSync(join(dist, p), 'utf8'), p)])),
     bruts: Object.fromEntries(FICHIERS_BRUTS.map((f) => [f, readFileSync(join(dist, f), 'utf8')])),
   };

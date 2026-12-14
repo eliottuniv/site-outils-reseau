@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Free VLSM calculator: split an IPv4 network into variable-length subnets sorted by size, with masks, host ranges, free space and CSV or Markdown export." />
+    <title>VLSM Subnet Calculator · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/pages/outils/vlsm.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>VLSM subnet calculator</h1>
+      <p class="chapeau">
+        Split an IPv4 network into subnets of variable length. Requirements are allocated from the largest to the
+        smallest, which keeps every block aligned without needless waste.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="reseau">Network to split</label>
+        <p class="aide" id="aide-reseau">For example <code>192.168.1.0/24</code> or <code>10.0.0.0 255.255.0.0</code>.</p>
+        <input id="reseau" name="reseau" type="text" value="192.168.1.0/24" autocomplete="off"
+          spellcheck="false" autocapitalize="off" aria-describedby="aide-reseau" />
+
+        <label for="besoins" class="espace">Host requirements</label>
+        <p class="aide" id="aide-besoins">
+          One subnet per line: a name (optional) then the number of hosts, for example <code>Servers 20</code>
+          or <code>Servers: 20</code>.
+        </p>
+        <textarea id="besoins" name="besoins" rows="7" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-besoins">User LAN 100
+Guest Wi-Fi 50
+Servers 20
+Router link 2</textarea>
+
+        <div class="case">
+          <input id="option31" name="option31" type="checkbox" aria-describedby="aide-option31" />
+          <label for="option31">Use /31 subnets for links of 1 or 2 hosts</label>
+        </div>
+        <p class="aide" id="aide-option31">
+          RFC 3021: a /31 has no network address and no broadcast address. Without this option, the smallest block is a /30.
+        </p>
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-labelledby="titre-resultat">
+        <h2 id="titre-resultat">Result</h2>
+        <p class="note" id="note" hidden></p>
+        <p id="resume"></p>
+        <figure class="occupation-figure">
+          <div class="occupation" id="occupation" role="img"></div>
+          <figcaption>
+            <span class="pastille-seg seg-0" aria-hidden="true"></span> allocated subnets, left to right in table order
+            <span class="pastille-seg libre" aria-hidden="true"></span> free space
+          </figcaption>
+        </figure>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-vlsm">
+            <caption class="visuellement-cache">Allocated subnets, from the largest to the smallest</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Hosts needed</th>
+                <th scope="col">Usable hosts</th>
+                <th scope="col">Network</th>
+                <th scope="col">Subnet mask</th>
+                <th scope="col">First host</th>
+                <th scope="col">Last host</th>
+                <th scope="col">Broadcast</th>
+              </tr>
+            </thead>
+            <tbody id="lignes"></tbody>
+          </table>
+        </div>
+
+        <h3>Free space</h3>
+        <ul class="liste-blocs mono" id="libre"></ul>
+
+        <h2>Export</h2>
+        <div class="boutons" id="exports"></div>
+        <p class="suite-schema" id="zone-schema">
+          <a class="lien-action" id="lien-schema" href="/en/tools/network-diagram.html">Draw the diagram of this plan</a>
+          <span class="aide">VLANs, gateways and Cisco configuration, downloadable as an image.</span>
+        </p>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">How VLSM subnetting works</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>The principle</h3>
+            <p>
+              VLSM (<em>Variable Length Subnet Mask</em>) splits a network into subnets of different sizes, each one
+              sized to its need: a /25 for 100 hosts, a /30 for a link between two routers.
+            </p>
+            <p>
+              With a single mask for all of them (FLSM), every subnet would be as large as the biggest one: the link
+              between 2 routers would then waste about a hundred addresses.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>The method</h3>
+            <p>For each requirement of <em>h</em> hosts, find the smallest block that fits:</p>
+            <pre class="formule">size   = smallest power of 2 ≥ h + 2
+prefix = 32 − log2(size)</pre>
+            <p>
+              Then sort the requirements from the largest to the smallest and place the blocks one after another,
+              starting at the beginning of the network.
+            </p>
+          </article>
+        </div>
+
+        <h3>Worked example: 192.168.1.0/24</h3>
+        <p>Four requirements: 100, 50 and 20 hosts, plus a link between 2 routers.</p>
+        <ol class="etapes">
+          <li>
+            <strong>100 hosts.</strong> 102 addresses needed, so a block of 128 (/25):
+            <code>192.168.1.0/25</code>, hosts .1 to .126.
+          </li>
+          <li>
+            <strong>50 hosts.</strong> A block of 64 (/26), placed right after: <code>192.168.1.128/26</code>, hosts
+            .129 to .190.
+          </li>
+          <li>
+            <strong>20 hosts.</strong> A block of 32 (/27): <code>192.168.1.192/27</code>, hosts .193 to .222.
+          </li>
+          <li>
+            <strong>2 hosts.</strong> A block of 4 (/30): <code>192.168.1.224/30</code>, hosts .225 and .226.
+          </li>
+          <li>
+            <strong>What is left.</strong> 228 of the 256 addresses are allocated; the free space breaks down into
+            <code>192.168.1.228/30</code>, <code>192.168.1.232/29</code> and <code>192.168.1.240/28</code>.
+          </li>
+        </ol>
+
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Why sort the requirements from the largest to the smallest?</summary>
+            <div class="faq-reponse">
+              <p>
+                A block of size 2^k must start on a multiple of 2^k. By placing the largest blocks first, each next
+                block naturally lands on an aligned boundary: no gap appears. In the reverse order, a /30 placed
+                first would force the next /25 to jump all the way to .128.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Should the default gateway be counted in the number of hosts?</summary>
+            <div class="faq-reponse">
+              <p>
+                Yes: the router interface uses one address of the subnet, just like printers, Wi-Fi access points and
+                monitoring devices. Also plan for future needs rather than current ones: growing a subnet later
+                often means renumbering.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>When should I use a /31 instead of a /30?</summary>
+            <div class="faq-reponse">
+              <p>
+                On a point-to-point link between two routers, RFC 3021 allows a /31: 2 addresses, both usable, with
+                no network or broadcast address. That saves half the addresses compared with a /30, as long as both
+                devices support it. In this tool, tick the “Use /31 subnets” option to enable it.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

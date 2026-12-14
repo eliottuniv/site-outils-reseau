@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Confidentialité d’Outils réseau : calculs dans le navigateur, requêtes DNS tierces, audience Umami sans cookies, cookies AdSense, consentement et droits RGPD." />
+    <title>Politique de confidentialité et cookies · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/pages/commun.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info">
+      <p class="surtitre">Informations légales</p>
+      <h1>Politique de confidentialité</h1>
+      <p class="chapeau">
+        Comment le site « Outils réseau » traite vos données, quels cookies peuvent être déposés et comment exercer
+        vos droits, conformément au règlement général sur la protection des données (RGPD) et à la loi
+        Informatique et Libertés.
+      </p>
+      <p class="maj">Dernière mise à jour : 13 décembre 2026.</p>
+
+      <section aria-labelledby="titre-responsable">
+        <h2 id="titre-responsable">1. Responsable du traitement</h2>
+        <p>
+          Le responsable du traitement est l’éditeur du site, eliottuniv,
+          joignable à l’adresse <a href="mailto:contact.laboweb@gmail.com">contact.laboweb@gmail.com</a>. Voir aussi les
+          <a href="./mentions-legales.html">mentions légales</a>.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-local">
+        <h2 id="titre-local">2. Des calculs faits dans votre navigateur</h2>
+        <p>
+          La quasi-totalité des outils s’exécute localement, en JavaScript, dans votre navigateur : calculs de
+          sous-réseaux IPv4 et IPv6, découpage VLSM, appartenance et chevauchement, agrégation de routes,
+          conversions, génération et test de mots de passe. Les valeurs que vous saisissez ne sont envoyées à aucun
+          serveur de l’éditeur ; le site n’en possède d’ailleurs aucun et ne crée pas de compte utilisateur.
+        </p>
+        <p>
+          Les mots de passe générés ou testés ne quittent jamais votre appareil et ne sont jamais écrits dans
+          l’adresse de la page.
+        </p>
+        <p>
+          Si vous écrivez à l’éditeur (page <a href="./contact.html">Contact</a>), votre adresse e-mail et votre
+          message servent uniquement à vous répondre et ne sont conservés que le temps de l’échange.
+        </p>
+        <p>
+          Le bouton « Copier le lien » place les champs d’un calcul dans l’adresse de la page, pour le partager.
+          Ce lien ne circule que si vous le transmettez vous-même.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-tiers">
+        <h2 id="titre-tiers">3. Les exceptions : services tiers interrogés depuis votre navigateur</h2>
+        <p>Deux outils ont besoin d’un service extérieur, que votre navigateur contacte directement :</p>
+        <ul>
+          <li>
+            <strong>Recherche DNS</strong> : le nom de domaine ou l’adresse IP recherché est envoyé, par
+            DNS-over-HTTPS, au résolveur public choisi, celui de
+            <a href="https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/" rel="noopener">Cloudflare</a>
+            ou celui de <a href="https://developers.google.com/speed/public-dns/privacy" rel="noopener">Google</a>.
+          </li>
+          <li>
+            <strong>Mon adresse IP publique</strong> : la page interroge
+            <a href="https://www.ipify.org/" rel="noopener">ipify</a> et
+            <a href="https://ipwhois.io/" rel="noopener">ipwho.is</a>, qui renvoient votre adresse et les
+            informations réseau associées.
+          </li>
+        </ul>
+        <p>
+          Comme tout site contacté, ces services reçoivent votre adresse IP et les données techniques de la requête,
+          et les traitent selon leur propre politique de confidentialité. L’éditeur ne reçoit ni ne conserve ces
+          requêtes ni leurs réponses. Les autres outils fonctionnent sans aucun appel réseau, hormis la mesure
+          d’audience décrite ci-dessous.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-hebergement">
+        <h2 id="titre-hebergement">4. Hébergement</h2>
+        <p>
+          Le site est servi par GitHub Pages (GitHub, Inc.). Pour fournir et sécuriser le service, GitHub enregistre
+          l’adresse IP des visiteurs dans ses journaux techniques, comme le décrit sa
+          <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement" rel="noopener">déclaration de confidentialité</a>.
+          L’éditeur n’a pas accès à ces journaux.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-audience">
+        <h2 id="titre-audience">5. Mesure d’audience anonyme (Umami Cloud)</h2>
+        <p>
+          Pour savoir quelles pages sont consultées et améliorer le site, l’éditeur utilise
+          <a href="https://umami.is/privacy" rel="noopener">Umami Cloud</a>, un outil de mesure d’audience
+          respectueux de la vie privée, hébergé dans l’Union européenne et conforme au RGPD. À chaque page
+          visitée, votre navigateur charge son script depuis <code>cloud.umami.is</code> et lui transmet une
+          visite anonyme.
+        </p>
+        <ul>
+          <li>
+            <strong>Sans cookies</strong> : aucun cookie n’est déposé et rien n’est écrit dans votre navigateur ;
+            aucun identifiant ne vous suit d’un site à l’autre ni d’une visite à l’autre.
+          </li>
+          <li>
+            <strong>Données mesurées</strong> : page consultée, site d’origine (référent), type de navigateur, de
+            système et d’appareil, langue et localisation approximative (pays, région). Votre adresse IP sert
+            seulement à déduire cette localisation et n’est pas conservée.
+          </li>
+          <li>
+            <strong>Aucune valeur saisie</strong> : l’adresse transmise s’arrête avant le « ? ». Les valeurs placées
+            dans un lien de partage (adresses, réseaux, domaines) ne sont donc jamais envoyées à Umami.
+          </li>
+          <li>
+            L’éditeur ne consulte que des statistiques agrégées : il ne peut pas identifier un visiteur.
+          </li>
+        </ul>
+        <p>
+          Cette mesure repose sur l’intérêt légitime de l’éditeur à connaître la fréquentation de son site. Comme
+          elle ne dépose rien sur votre appareil et reste anonyme, elle ne demande pas votre
+          consentement. Vous pouvez néanmoins vous y opposer : le site respecte l’option « Ne pas suivre » (Do Not
+          Track) de votre navigateur, et un bloqueur de contenu empêche aussi le chargement du script.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-stockage">
+        <h2 id="titre-stockage">6. Stockage local sans consentement nécessaire</h2>
+        <p>Le site enregistre dans votre navigateur, sans les transmettre :</p>
+        <ul>
+          <li>votre choix de thème clair ou sombre (clé <code>theme</code> du stockage local), si vous utilisez le bouton de thème ;</li>
+          <li>votre choix de langue (clé <code>langue</code> du stockage local), si vous utilisez le sélecteur FR | EN ; il ne provoque jamais de redirection automatique ;</li>
+          <li>une copie des pages du site (service worker), pour qu’il fonctionne hors ligne.</li>
+        </ul>
+        <p>
+          Ces éléments servent uniquement au fonctionnement demandé par l’utilisateur : ils ne nécessitent pas de
+          consentement. Vous pouvez les effacer à tout moment depuis les réglages de votre navigateur (données de
+          site).
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-publicite">
+        <h2 id="titre-publicite">7. Publicité et cookies (Google AdSense)</h2>
+        <p>
+          Le site peut afficher des annonces fournies par Google AdSense, qui finance son fonctionnement gratuit.
+          À la date de mise à jour de cette page, aucune annonce n’est encore diffusée : les dispositions
+          ci-dessous s’appliquent dès leur mise en place.
+        </p>
+        <ul>
+          <li>
+            Des fournisseurs tiers, dont Google, utilisent des cookies pour diffuser des annonces en fonction des
+            visites antérieures de l’utilisateur sur ce site ou sur d’autres sites Web.
+          </li>
+          <li>
+            Grâce aux cookies publicitaires, Google et ses partenaires adaptent les annonces diffusées auprès de
+            l’utilisateur en fonction de sa navigation sur ce site et/ou sur d’autres sites Web : ils permettent
+            l’affichage d’annonces personnalisées.
+          </li>
+          <li>
+            Vous pouvez désactiver la publicité personnalisée dans les
+            <a href="https://adssettings.google.com" rel="noopener">paramètres des annonces Google</a>
+            (adssettings.google.com). Vous pouvez également désactiver les cookies utilisés par d’autres
+            fournisseurs tiers pour la publicité personnalisée sur
+            <a href="https://www.aboutads.info" rel="noopener">www.aboutads.info</a>.
+          </li>
+          <li>
+            Pour en savoir plus sur l’utilisation des données par Google :
+            <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">comment Google utilise les informations des sites qui utilisent ses services</a>.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="titre-consentement">
+        <h2 id="titre-consentement">8. Recueil de votre consentement</h2>
+        <p>
+          Pour les visiteurs de l’Espace économique européen (et du Royaume-Uni et de la Suisse), un bandeau de
+          recueil du consentement conforme au RGPD, géré par une plateforme de gestion du consentement (CMP)
+          certifiée par Google et compatible avec le cadre TCF de l’IAB, s’affiche avant tout dépôt de cookie
+          publicitaire. Vous pouvez y accepter, refuser ou paramétrer les finalités, aussi facilement les unes
+          que les autres.
+        </p>
+        <p>
+          Sans consentement, aucun cookie publicitaire n’est déposé ; des annonces non personnalisées peuvent
+          toutefois être affichées. Vous pouvez modifier ou retirer votre choix à tout moment depuis le lien de
+          gestion des cookies proposé par le bandeau. Le consentement est conservé au plus 13 mois, puis
+          redemandé.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-transferts">
+        <h2 id="titre-transferts">9. Transferts hors de l’Union européenne</h2>
+        <p>
+          GitHub, Google et Cloudflare sont établis aux États-Unis. Les données qu’ils traitent peuvent y être
+          transférées, dans le cadre du Data Privacy Framework UE–États-Unis ou de clauses contractuelles types
+          adoptées par la Commission européenne. Les statistiques d’audience d’Umami Cloud restent hébergées dans
+          l’Union européenne.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-droits">
+        <h2 id="titre-droits">10. Vos droits</h2>
+        <p>Conformément au RGPD (articles 15 à 21), vous disposez des droits suivants sur vos données :</p>
+        <ul>
+          <li>droit d’accès ;</li>
+          <li>droit de rectification ;</li>
+          <li>droit d’opposition ;</li>
+          <li>droit à l’effacement (suppression) ;</li>
+          <li>droit à la limitation du traitement et à la portabilité ;</li>
+          <li>droit de retirer votre consentement à tout moment, sans remettre en cause les traitements passés.</li>
+        </ul>
+        <p>
+          Pour les exercer, écrivez à <a href="mailto:contact.laboweb@gmail.com">contact.laboweb@gmail.com</a>. Une réponse
+          vous sera apportée dans un délai d’un mois. L’éditeur ne détenant lui-même aucune donnée vous concernant,
+          hormis les messages que vous lui envoyez (les statistiques d’audience sont anonymes), les demandes relatives aux cookies publicitaires ou aux journaux techniques peuvent aussi être adressées
+          directement à Google ou à GitHub.
+        </p>
+        <p>
+          Si vous estimez que vos droits ne sont pas respectés, vous pouvez introduire une réclamation auprès de la
+          <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.
+        </p>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

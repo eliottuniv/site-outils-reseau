@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { convertirAdresse, convertirMasque, convertirNombre, parseNombre } from '../src/lib/conversion.js';
-import { ErreurSaisie } from '../src/lib/ipv4.js';
+import { convertirAdresse, convertirMasque, convertirNombre, parseNombre } from '../src/core/conversion.js';
+import { ErreurSaisie } from '../src/core/ipv4/index.js';
 
 describe('convertirNombre', () => {
   it.each([

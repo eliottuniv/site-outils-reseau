@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ErreurSaisie, formatIPv4, parseAdresseEtMasque } from '../src/lib/ipv4.js';
+import { ErreurSaisie, formatIPv4, parseAdresseEtMasque } from '../src/core/ipv4/index.js';
 import {
   calculerVLSM,
   decouperEnBlocs,
@@ -8,7 +8,7 @@ import {
   prefixePourHotes,
   versCSV,
   versMarkdown,
-} from '../src/lib/vlsm.js';
+} from '../src/core/vlsm.js';
 
 /**
  * Lance un découpage depuis des saisies texte et formate le résultat pour des assertions lisibles.

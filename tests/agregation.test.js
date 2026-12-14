@@ -9,11 +9,11 @@ import {
   resumeExact,
   superReseau,
   union,
-} from '../src/lib/agregation.js';
-import { cidr, MAX_RESEAUX, parseReseaux } from '../src/lib/appartenance.js';
-import { ErreurSaisie, formatIPv4, parseIPv4 } from '../src/lib/ipv4.js';
+} from '../src/core/agregation.js';
+import { cidr, MAX_RESEAUX, parseReseaux } from '../src/core/appartenance.js';
+import { ErreurSaisie, formatIPv4, parseIPv4 } from '../src/core/ipv4/index.js';
 
-/** @typedef {import('../src/lib/appartenance.js').Reseau} Reseau */
+/** @typedef {import('../src/core/appartenance.js').Reseau} Reseau */
 
 const ip = parseIPv4;
 

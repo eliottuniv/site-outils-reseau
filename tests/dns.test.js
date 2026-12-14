@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { ErreurSaisie } from '../src/core/ipv4/index.js';
 import {
   ACCEPT_DOH,
   autreResolveur,
@@ -28,11 +29,10 @@ import {
   traduireStatut,
   typesAInterroger,
   urlRequete,
-} from '../src/lib/dns.js';
-import { ErreurSaisie } from '../src/lib/ipv4.js';
-import { ErreurReseau } from '../src/lib/reseau.js';
+} from '../src/core/services/dns.js';
+import { ErreurReseau } from '../src/core/services/http.js';
 
-/** @typedef {import('../src/lib/reseau.js').Fetch} Fetch */
+/** @typedef {import('../src/core/services/http.js').Fetch} Fetch */
 
 /** Espace fine insécable des nombres formatés en français. */
 const ESP = ' ';
@@ -739,7 +739,7 @@ describe('fusionner et formatZone', () => {
       valeur,
       ...(priorite === undefined ? {} : { priorite }),
     });
-    const types = /** @type {import('../src/lib/dns.js').TypeDNS[]} */ (['A', 'MX']);
+    const types = /** @type {import('../src/core/services/dns.js').TypeDNS[]} */ (['A', 'MX']);
     const r = fusionner(
       [
         {
@@ -789,7 +789,7 @@ describe('fusionner et formatZone', () => {
   });
 
   it('écrit les noms cibles en absolu (point final), comme dans un vrai fichier de zone', () => {
-    const lus = /** @type {import('../src/lib/dns.js').Enregistrement[]} */ (
+    const lus = /** @type {import('../src/core/services/dns.js').Enregistrement[]} */ (
       [
         { name: 'www.github.com', type: 5, TTL: 60, data: 'github.com.' },
         { name: 'github.com', type: 2, TTL: 60, data: 'dns1.p08.nsone.net.' },

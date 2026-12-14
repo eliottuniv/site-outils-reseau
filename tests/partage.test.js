@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ErreurSaisie } from '../src/lib/ipv4.js';
-import { COCHE, ecrireEtat, LONGUEUR_MAX, lireEtat } from '../src/lib/partage.js';
+import { ErreurSaisie } from '../src/core/ipv4/index.js';
+import { COCHE, ecrireEtat, LONGUEUR_MAX, lireEtat } from '../src/core/partage.js';
 
 describe('lireEtat', () => {
   it('lit les clés attendues, avec ou sans « ? »', () => {

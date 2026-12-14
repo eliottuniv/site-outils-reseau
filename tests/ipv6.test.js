@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ErreurSaisie } from '../src/lib/ipv4.js';
+import { ErreurSaisie } from '../src/core/ipv4/index.js';
 import {
   adresseEUI64,
   calculerPrefixeIPv6,
@@ -16,7 +16,7 @@ import {
   parseIPv6AvecPrefixe,
   parseMac,
   typeIPv6,
-} from '../src/lib/ipv6.js';
+} from '../src/core/ipv6/index.js';
 
 /** Forme canonique (RFC 5952) d'une saisie. */
 const canonique = (/** @type {string} */ texte) => formatCompresse(parseIPv6(texte));

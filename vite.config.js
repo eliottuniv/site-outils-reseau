@@ -1,10 +1,14 @@
 import { resolve } from 'node:path';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
-import { audience, gabarit } from './scripts/gabarit.js';
-import { manifesteAnglais } from './scripts/manifeste.js';
-import { referencement } from './scripts/seo.js';
-import { equivalent, ROUTES } from './src/lib/catalogue.js';
+import { audience, gabarit } from './build/gabarit.js';
+import { manifesteAnglais } from './build/manifeste.js';
+import { referencement } from './build/seo.js';
+import { equivalent, ROUTES } from './src/catalogue/index.js';
+
+/** Racine du projet ; les pages publiées sont dans routes/, aux mêmes chemins que leurs URL. */
+const projet = import.meta.dirname;
+const routes = resolve(projet, 'routes');
 
 /** Adresse publique du site : URL canoniques, Open Graph, sitemap.xml et robots.txt. */
 const SITE = 'https://labo-reseau.fr/';
@@ -42,7 +46,7 @@ const pagesGuides = {
 };
 
 /**
- * Version anglaise de chaque page, sous /en/ (table ROUTES de src/lib/catalogue.js) : en-index, en-vlsm…
+ * Version anglaise de chaque page, sous /en/ (table ROUTES de src/catalogue/index.js) : en-index, en-vlsm…
  * @type {Record<string, string>}
  */
 const pagesAnglaises = Object.fromEntries(
@@ -101,7 +105,7 @@ const manifesteCommun = {
   icons: icones,
 };
 
-/** Manifeste des pages anglaises (scripts/manifeste.js) : même application, textes et accueil anglais. */
+/** Manifeste des pages anglaises (build/manifeste.js) : même application, textes et accueil anglais. */
 const manifesteEN = {
   name: 'Network Tools',
   short_name: 'Network Tools',
@@ -118,6 +122,12 @@ const manifesteEN = {
 export default defineConfig({
   // Le site est publié sur https://labo-reseau.fr/ (domaine personnalisé, fichier public/CNAME) : base = '/'
   base: new URL(SITE).pathname,
+  // routes/ est la racine servie : son arborescence est celle des URL publiques.
+  root: routes,
+  publicDir: resolve(projet, 'public'),
+  // Les pages chargent leurs scripts par /src/… : ils sont lus dans src/ à la racine du projet.
+  resolve: { alias: [{ find: /^\/src\//, replacement: `${resolve(projet, 'src').replaceAll('\\', '/')}/` }] },
+  server: { fs: { allow: [projet] } },
   plugins: [
     // Le gabarit (en-tête, fil d'Ariane, pied de page) d'abord : le référencement lit le fil d'Ariane écrit.
     gabarit({ domaine: new URL(SITE).hostname }),
@@ -125,7 +135,7 @@ export default defineConfig({
     // Mesure d'audience Umami (sans cookies), dernier élément de <head> de chaque page.
     audience({ domaine: new URL(SITE).hostname }),
     VitePWA({
-      // Le service worker est enregistré par src/ui/shared/layout.js, commun à toutes les pages.
+      // Le service worker est enregistré par src/pages/commun.js, commun à toutes les pages.
       injectRegister: false,
       // Nouvelle version activée dès qu'elle est téléchargée (skipWaiting + clientsClaim) :
       // le site n'a pas d'état à préserver, la page suivante charge la nouvelle version.
@@ -163,16 +173,16 @@ export default defineConfig({
     manifesteAnglais({ manifeste: manifesteEN }),
   ],
   build: {
+    outDir: resolve(projet, 'dist'),
+    emptyOutDir: true,
     rolldownOptions: {
       input: Object.fromEntries(
-        Object.entries({ ...toutesLesPages, ...pageErreur }).map(([nom, chemin]) => [
-          nom,
-          resolve(import.meta.dirname, chemin),
-        ]),
+        Object.entries({ ...toutesLesPages, ...pageErreur }).map(([nom, chemin]) => [nom, resolve(routes, chemin)]),
       ),
     },
   },
   test: {
+    root: projet,
     include: ['tests/**/*.test.js'],
   },
 });

@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { formatIPv4, parseIPv4 } from '../src/lib/ipv4.js';
+import { tableauCSV, tableauMarkdown } from '../src/core/exports/tableaux.js';
+import { formatIPv4, parseIPv4 } from '../src/core/ipv4/index.js';
 import {
   ajuster,
   configurationIOS,
@@ -19,11 +18,11 @@ import {
   planCSV,
   planMarkdown,
   serialiserSVG,
-} from '../src/lib/schema-reseau.js';
-import { tableauCSV, tableauMarkdown } from '../src/lib/tableaux.js';
-import { calculerVLSM, parseBesoins, versCSV, versMarkdown } from '../src/lib/vlsm.js';
+} from '../src/core/schema/index.js';
+import { calculerVLSM, parseBesoins, versCSV, versMarkdown } from '../src/core/vlsm.js';
+import { lirePage } from './pages.js';
 
-/** @typedef {import('../src/lib/schema-reseau.js').ParametresPlan} ParametresPlan */
+/** @typedef {import('../src/core/schema/index.js').ParametresPlan} ParametresPlan */
 
 const cidr = (/** @type {{ reseau: number, prefixe: number }} */ l) => `${formatIPv4(l.reseau)}/${l.prefixe}`;
 
@@ -265,7 +264,7 @@ describe('modèles', () => {
     }
   });
   it('le premier est la saisie par défaut de la page', () => {
-    const html = readFileSync(resolve(import.meta.dirname, '../outils/schema-reseau.html'), 'utf8');
+    const html = lirePage('outils/schema-reseau.html');
     const [defaut] = modeles();
     const textarea = /<textarea id="reseaux"[^>]*>([\s\S]*?)<\/textarea>/.exec(html)?.[1];
     expect(textarea).toBe(defaut.reseaux);

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Testez si une adresse IPv4 appartient à un réseau CIDR, trouvez la correspondance la plus longue et détectez les réseaux qui se chevauchent dans une liste." />
+    <title>Vérifier si une IP appartient à un réseau CIDR · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/pages/outils/appartenance.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Appartenance et chevauchement</h1>
+      <p class="chapeau">
+        Collez une liste de réseaux : l’outil repère ceux qui se chevauchent et indique lesquels contiennent une
+        adresse donnée, avec la correspondance la plus longue, comme le ferait une table de routage.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="reseaux">Réseaux</label>
+        <p class="aide" id="aide-reseaux">
+          Un réseau par ligne, précédé d’un nom facultatif : <code>LAN 10.0.0.0/16</code>,
+          <code>VPN : 10.8.0.0 255.255.255.0</code>. Une adresse seule vaut un /32 ; les lignes commençant par
+          <code>#</code> sont ignorées.
+        </p>
+        <textarea id="reseaux" name="reseaux" rows="7" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-reseaux">LAN siège 10.0.0.0/16
+Serveurs 10.0.20.0/24
+VPN 10.8.0.0/24
+Invités 192.168.10.0/24
+Labo 10.0.20.128/25</textarea>
+
+        <label for="adresse" class="espace">Adresse à tester (facultatif)</label>
+        <p class="aide" id="aide-adresse">Une adresse IPv4 seule, par exemple <code>10.0.20.130</code>.</p>
+        <input id="adresse" name="adresse" type="text" value="10.0.20.130" autocomplete="off"
+          spellcheck="false" autocapitalize="off" aria-describedby="aide-adresse" />
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-label="Résultat">
+        <p class="note" id="note" hidden></p>
+
+        <h2 id="titre-appartenance">Appartenance</h2>
+        <p id="verdict" class="verdict"></p>
+        <div class="tableau-defilant" id="zone-contenants">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache" id="legende-contenants"></caption>
+            <thead>
+              <tr>
+                <th scope="col">Ligne</th>
+                <th scope="col">Nom</th>
+                <th scope="col">Réseau</th>
+                <th scope="col">Plage</th>
+                <th scope="col">Rôle de l’adresse</th>
+              </tr>
+            </thead>
+            <tbody id="contenants"></tbody>
+          </table>
+        </div>
+
+        <h2>Chevauchements</h2>
+        <p id="resume-chevauchements" class="verdict"></p>
+        <div class="tableau-defilant" id="zone-chevauchements">
+          <table class="resultats tableau-liste">
+            <caption class="visuellement-cache">Paires de réseaux qui se chevauchent</caption>
+            <thead>
+              <tr>
+                <th scope="col">Réseau englobant</th>
+                <th scope="col">Relation</th>
+                <th scope="col">Réseau inclus</th>
+              </tr>
+            </thead>
+            <tbody id="chevauchements"></tbody>
+          </table>
+        </div>
+        <div class="boutons" id="exports"></div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Comprendre l’appartenance et les chevauchements</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Le principe</h3>
+            <p>
+              Une adresse appartient au réseau <code>R/n</code> si ses <em>n</em> premiers bits sont identiques à
+              ceux de <em>R</em>. Deux réseaux se chevauchent s’ils ont au moins une adresse en commun.
+            </p>
+            <p>
+              Avec des blocs CIDR, un chevauchement partiel est impossible : soit les deux blocs sont disjoints,
+              soit le plus petit est entièrement inclus dans le plus grand.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>La méthode</h3>
+            <pre class="formule">IP ∈ R/n  ⇔  (IP ET masque/n) = R
+A/a ⊇ B/b  ⇔  a ≤ b et (B ET masque/a) = A</pre>
+            <p>
+              Si plusieurs réseaux contiennent l’adresse, un routeur retient celui dont le préfixe est le plus
+              long, donc le plus précis : c’est la correspondance la plus longue (<em>longest prefix match</em>).
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple concret : l’adresse 10.0.20.130</h3>
+        <p>
+          La liste contient <code>10.0.0.0/16</code>, <code>10.0.20.0/24</code>, <code>10.0.20.128/25</code>,
+          <code>10.8.0.0/24</code> et <code>192.168.10.0/24</code>.
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Appartenance.</strong> 10.0.20.130 commence par 10.0 : il est dans le /16. Ses trois premiers
+            octets sont 10.0.20 : il est dans le /24. Son dernier octet, 130, est entre 128 et 255 : il est dans le
+            /25.
+          </li>
+          <li>
+            <strong>Correspondance la plus longue.</strong> Des trois réseaux, le <code>/25</code> est le plus
+            précis : c’est lui qu’un routeur utiliserait.
+          </li>
+          <li>
+            <strong>Chevauchements.</strong> Le /16 contient le /24 et le /25, et le /24 contient le /25 : trois
+            paires. <code>10.8.0.0/24</code> et <code>192.168.10.0/24</code> ne chevauchent rien.
+          </li>
+        </ol>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Pourquoi un chevauchement de réseaux pose-t-il problème ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Deux sites reliés par un VPN avec le même plan d’adressage ne peuvent pas se joindre sans NAT ; un
+                cloud refuse d’interconnecter deux réseaux virtuels qui se chevauchent ; une route trop large peut
+                capter le trafic d’un autre site. Un chevauchement peut aussi être voulu, comme une route plus
+                précise à l’intérieur d’un résumé.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Qu’est-ce que la correspondance la plus longue ?</summary>
+            <div class="faq-reponse">
+              <p>
+                C’est la règle de choix d’une table de routage : parmi les routes qui contiennent la destination,
+                celle au préfixe le plus long l’emporte. La route par défaut <code>0.0.0.0/0</code> contient toutes
+                les adresses, mais elle n’est utilisée qu’en dernier recours.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Une adresse saisie sans masque est-elle acceptée ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Oui, dans la liste elle vaut un <code>/32</code> : un bloc d’une seule adresse. Une adresse qui n’est
+                pas l’adresse réseau de son bloc, comme <code>10.0.20.5/24</code>, est ramenée à
+                <code>10.0.20.0/24</code> et l’outil le signale.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

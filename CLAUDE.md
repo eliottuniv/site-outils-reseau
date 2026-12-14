@@ -27,41 +27,44 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 
 ## Architecture
 
-- `index.html`, `outils/*.html`, `guides/*.html`, pages d'information : HTML source avec des emplacements vides
+- `routes/` (racine de Vite, chemins = URL) : `index.html`, `outils/*.html`, `guides/*.html`, pages d'information,
+  HTML source avec des emplacements vides
   (`<header id="entete">`, `<footer id="pied">`, listes `#cartes`, `#vedettes`, `#guides`) remplis au build.
-- `src/lib/` : calculs purs, sans DOM, tous testés (`ipv4`, `ipv6`, `vlsm`, `schema-reseau`, `entrainement`, `ports`…).
-- `src/lib/catalogue.js` : fiches bilingues des outils (`principal` = lien direct dans la barre, `vedette` = carte
+- `src/core/` : calculs purs, sans DOM, tous testés (`ipv4/`, `ipv6/`, `vlsm`, `schema/`, `entrainement/`, `ports`…) ;
+  `services/` (DNS, mon IP, `http.js`), `exports/`, `donnees/`. `src/i18n/` : `tr`, `nombre`, `compte`.
+- `src/catalogue/index.js` : fiches bilingues des outils (`principal` = lien direct dans la barre, `vedette` = carte
   « Nouveau » de l'accueil, `lies` = « Voir aussi »), des guides et des pages d'information, et table `ROUTES`
   (page française ↔ page anglaise, `equivalent`). Il pilote navigation, cartes, pied, fil d'Ariane et hreflang.
-- `en/` : version anglaise (`en/tools/`, `en/guides/`, `about`, `contact`, `legal-notice`, `privacy-policy`), mêmes
-  identifiants et même script que la page française ; `scripts/manifeste.js` produit `en/manifest.webmanifest`.
-- `src/ui/` : un module par page. `src/ui/shared/` : `layout.js` (menus, thème, `creer`, `annoncer`),
-  `url-state.js` (`partagerParURL`), `resultats.js` (saisie, copie, téléchargement), `binaire.js`,
-  `icones.js`, `exemples.js`.
-- `scripts/gabarit.js` et `scripts/seo.js` sont des plugins Vite : en-tête, menus, cartes, « Voir aussi », pied,
+- `routes/en/` : version anglaise (`en/tools/`, `en/guides/`, `about`, `contact`, `legal-notice`, `privacy-policy`), mêmes
+  identifiants et même script que la page française ; `build/manifeste.js` produit `en/manifest.webmanifest`.
+- `src/pages/` : un module par page (`outils/`, `fiches/`, `accueil.js`), `commun.js` (menus, thème, `creer`,
+  `annoncer`), `partage-url.js` (`partagerParURL`). `src/components/ui/` : `resultats.js` (saisie, copie,
+  téléchargement), `ligne-binaire.js`, `icones.js`, `exemples.js`.
+- `build/gabarit.js` et `build/seo.js` sont des plugins Vite : en-tête, menus, cartes, « Voir aussi », pied,
   canonique, Open Graph, JSON-LD, sitemap. Le HTML servi contient tous les liens sans attendre JavaScript.
 - `src/styles/main.css` : un seul fichier, jetons `light-dark()` (`--fond`, `--surface`, `--texte-doux`, `--accent`…).
 
 ## Ajouter une page
 
-- Outil : `outils/x.html`, `src/lib/x.js` et ses tests, `src/ui/x.js` (appelle `partagerParURL` avant son premier
+- Outil : `routes/outils/x.html`, `src/core/x.js` et ses tests, `src/pages/outils/x.js` (appelle `partagerParURL` avant son premier
   calcul), entrées `pages` et `raccourcis` de `vite.config.js`, fiche `fr`/`en` dans `FICHES_OUTILS` (trois `lies`),
-  page anglaise `en/tools/x.html`.
-- Guide : `guides/x.html` (`<main id="contenu" class="page-info page-guide">`, `<p class="maj"><time datetime>`,
+  page anglaise `routes/en/tools/x.html`.
+- Guide : `routes/guides/x.html` (`<main id="contenu" class="page-info page-guide">`, `<p class="maj"><time datetime>`,
   FAQ en `details.faq-question`), entrée `pagesGuides` de `vite.config.js`, fiche dans `FICHES_GUIDES` (outils cités,
-  `badge`), traduction `en/guides/x.html` (liens vers `/en/tools/…`, chiffres recalculés au format anglais).
+  `badge`), traduction `routes/en/guides/x.html` (liens vers `/en/tools/…`, chiffres recalculés au format anglais).
 - Ensuite : chemin et nombre de questions de FAQ dans `tests/seo.test.js`, nombre de routes dans `tests/i18n.test.js`,
   accueil, `a-propos.html`, leurs versions anglaises et `README.md`.
 
 ## Règles de code
 
 - Noms en français, JSDoc typé (vérifié par `tsc`), fonctions courtes, aucun code mort.
-- Logique dans `src/lib/` (testée sous Node, sans DOM) ; lecture des formulaires et affichage dans `src/ui/`.
+- Logique dans `src/core/` (testée sous Node, sans DOM) ; lecture des formulaires et affichage dans `src/pages/`,
+  éléments réutilisables dans `src/components/ui/`.
 - **Jamais `innerHTML`** sur une saisie ou une donnée d'URL : `creer()` + `textContent`, `replaceChildren`.
   Le gabarit échappe tout ce qu'il écrit (`echapper`). Le SVG du schéma est construit puis sérialisé échappé.
 - Paramètres d'URL : lus par `partagerParURL` ou par `URLSearchParams` avec validation. `tests/liens.test.js`
   vérifie qu'un lien interne ne passe que des clés lues par la page visée, et que chaque cible et ancre existe.
-- Textes écrits par JavaScript : `tr('français', 'English')` de `src/lib/i18n.js`, appelé à l'affichage, jamais au
+- Textes écrits par JavaScript : `tr('français', 'English')` de `src/i18n/index.js`, appelé à l'affichage, jamais au
   chargement d'un module (la langue vient de `<html lang>`) ; `nombre()` et `compte()` pour les nombres et pluriels.
   `tests/i18n.test.js` vérifie parité des routes, hreflang, JSON-LD et l'absence de français dans `/en/`.
 - Tests hors ligne : `fetch` simulé, aucun appel réseau réel. L'aléatoire testable est à graine (entraînement).
@@ -77,7 +80,7 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 - Libellés sur tous les champs, erreurs et résultats annoncés (`aria-live`, `annoncer`), focus déplacé avec
   `preventScroll`, animations seulement sous `prefers-reduced-motion: no-preference`.
 - L'en-tête est collant : `scroll-padding-top` le compense pour les ancres ; un défilement scripté doit s'arrêter
-  sous lui (voir `ramener` dans `src/ui/entrainement.js`).
+  sous lui (voir `ramener` dans `src/pages/outils/entrainement.js`).
 
 ## SEO
 
@@ -85,7 +88,7 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 - Le JSON-LD reprend le texte visible : `FAQPage` = les `details.faq-question` de la page ; guides = `Article` daté.
 - Chaque page est reliée depuis la navigation (outils `principal`, menus « Tous les outils » et « Guides »), les
   cartes de l'accueil, les « Voir aussi » et le pied de page. Le sitemap est produit au build.
-- Chiffres des corrigés et exemples : recalculés avec `src/lib/`, jamais recopiés à la main.
+- Chiffres des corrigés et exemples : recalculés avec `src/core/`, jamais recopiés à la main.
 
 ## Définition de « fini »
 

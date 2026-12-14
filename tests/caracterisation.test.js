@@ -7,7 +7,7 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { listeBlocs, pourcentage, resumeExact, superReseau } from '../src/lib/agregation.js';
+import { listeBlocs, pourcentage, resumeExact, superReseau } from '../src/core/agregation.js';
 import {
   appartenance,
   chevauchements,
@@ -15,17 +15,8 @@ import {
   parseAdresseSeule,
   parseReseaux,
   rapportChevauchements,
-} from '../src/lib/appartenance.js';
-import { convertirAdresse, convertirMasque, convertirNombre } from '../src/lib/conversion.js';
-import {
-  formaterTTL,
-  formatZone,
-  fusionner,
-  lireReponse,
-  lireSaisie,
-  messageErreurDNS,
-  traduireStatut,
-} from '../src/lib/dns.js';
+} from '../src/core/appartenance.js';
+import { convertirAdresse, convertirMasque, convertirNombre } from '../src/core/conversion.js';
 import {
   appreciation,
   creerSerie,
@@ -33,8 +24,7 @@ import {
   NIVEAUX,
   texteBilan,
   verifierReponse,
-} from '../src/lib/entrainement.js';
-import { definirLangue } from '../src/lib/i18n.js';
+} from '../src/core/entrainement/index.js';
 import {
   calculerSousReseau,
   classeAdresse,
@@ -42,7 +32,7 @@ import {
   parseAdresseEtMasque,
   parseIPv4,
   typeAdresse,
-} from '../src/lib/ipv4.js';
+} from '../src/core/ipv4/index.js';
 import {
   adresseEUI64,
   calculerPrefixeIPv6,
@@ -52,19 +42,10 @@ import {
   parseIPv6AvecPrefixe,
   parseMac,
   typeIPv6,
-} from '../src/lib/ipv6.js';
-import {
-  formaterASN,
-  formaterFuseau,
-  formaterLocalisation,
-  formaterOperateur,
-  messageErreur,
-  typeConnexion,
-} from '../src/lib/mon-ip.js';
-import { analyserMotDePasse, formaterDuree, niveauForce } from '../src/lib/mot-de-passe.js';
-import { ecrireEtat, lireEtat } from '../src/lib/partage.js';
-import { compteLignes } from '../src/lib/ports.js';
-import { ErreurReseau } from '../src/lib/reseau.js';
+} from '../src/core/ipv6/index.js';
+import { analyserMotDePasse, formaterDuree, niveauForce } from '../src/core/mot-de-passe.js';
+import { ecrireEtat, lireEtat } from '../src/core/partage.js';
+import { compteLignes } from '../src/core/ports.js';
 import {
   configurationIOS,
   construirePlan,
@@ -77,10 +58,29 @@ import {
   planMarkdown,
   sousTitre,
   verifierWAN,
-} from '../src/lib/schema-reseau.js';
-import { calculerVLSM, parseBesoins, versCSV, versMarkdown } from '../src/lib/vlsm.js';
+} from '../src/core/schema/index.js';
+import {
+  formaterTTL,
+  formatZone,
+  fusionner,
+  lireReponse,
+  lireSaisie,
+  messageErreurDNS,
+  traduireStatut,
+} from '../src/core/services/dns.js';
+import { ErreurReseau } from '../src/core/services/http.js';
+import {
+  formaterASN,
+  formaterFuseau,
+  formaterLocalisation,
+  formaterOperateur,
+  messageErreur,
+  typeConnexion,
+} from '../src/core/services/mon-ip.js';
+import { calculerVLSM, parseBesoins, versCSV, versMarkdown } from '../src/core/vlsm.js';
+import { definirLangue } from '../src/i18n/index.js';
 
-/** @typedef {import('../src/lib/i18n.js').Langue} Langue */
+/** @typedef {import('../src/i18n/index.js').Langue} Langue */
 
 /**
  * Résultat d'un appel, ou le message de l'erreur levée.
@@ -152,7 +152,7 @@ const LISTES_RESEAUX = [
   '10.0.0.0/33',
 ];
 
-/** Informations de connexion vides, complétées par chaque cas. @type {import('../src/lib/mon-ip.js').InfosConnexion} */
+/** Informations de connexion vides, complétées par chaque cas. @type {import('../src/core/services/mon-ip.js').InfosConnexion} */
 const SANS_INFOS = {
   ip: null,
   version: null,
@@ -278,7 +278,7 @@ function scenarios() {
         '2001:db8::1',
         'é.fr',
         '-a.fr',
-        'a'.repeat(64) + '.fr',
+        `${'a'.repeat(64)}.fr`,
         '',
       ].map((s) => [s, essai(() => lireSaisie(s))]),
       statuts: [0, 1, 2, 3, 4, 5, 9, 99].map((c) => [c, traduireStatut(c)]),
@@ -349,7 +349,7 @@ function scenarios() {
       ].map((m) => [m, analyserMotDePasse(m)]),
     },
     entrainement: Object.keys(NIVEAUX).map((niveau) => {
-      const serie = creerSerie(/** @type {import('../src/lib/entrainement.js').Niveau} */ (niveau), 'abc234');
+      const serie = creerSerie(/** @type {import('../src/core/entrainement/index.js').Niveau} */ (niveau), 'abc234');
       return {
         niveau,
         serie,

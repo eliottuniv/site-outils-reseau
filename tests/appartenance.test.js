@@ -11,8 +11,8 @@ import {
   parseReseaux,
   rapportChevauchements,
   roleAdresse,
-} from '../src/lib/appartenance.js';
-import { ErreurSaisie, formatIPv4, parseIPv4 } from '../src/lib/ipv4.js';
+} from '../src/core/appartenance.js';
+import { ErreurSaisie, formatIPv4, parseIPv4 } from '../src/core/ipv4/index.js';
 
 /** Liste lue puis résumée en « nom cidr » pour des assertions lisibles. */
 const lire = (/** @type {string} */ texte) => parseReseaux(texte).map((r) => `${r.nom} ${cidr(r)}`.trim());

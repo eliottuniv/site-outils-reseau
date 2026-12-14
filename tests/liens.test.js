@@ -6,8 +6,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { appliquerGabarit } from '../scripts/gabarit.js';
-import { equivalent, langueDe, ROUTES } from '../src/lib/catalogue.js';
+import { appliquerGabarit } from '../build/gabarit.js';
+import { equivalent, langueDe, ROUTES } from '../src/catalogue/index.js';
+import { lirePage } from './pages.js';
 
 const racine = resolve(import.meta.dirname, '..');
 const OPTIONS = { base: '/', annee: 2026, domaine: 'labo-reseau.fr' };
@@ -15,12 +16,7 @@ const OPTIONS = { base: '/', annee: 2026, domaine: 'labo-reseau.fr' };
 const PAGES = ['404.html', ...ROUTES.flatMap((r) => [r.fr, r.en])];
 
 /** Page rendue par le gabarit, à partir de sa source. */
-const rendu = new Map(
-  PAGES.map((chemin) => [
-    chemin,
-    appliquerGabarit(readFileSync(resolve(racine, chemin), 'utf8'), `/${chemin}`, OPTIONS),
-  ]),
-);
+const rendu = new Map(PAGES.map((chemin) => [chemin, appliquerGabarit(lirePage(chemin), `/${chemin}`, OPTIONS)]));
 
 /** Page visée par un chemin d'URL : « / » et « /en/ » sont les accueils. @param {string} chemin */
 const pageDe = (chemin) => (chemin.endsWith('/') ? `${chemin.slice(1)}index.html` : chemin.slice(1));
@@ -44,7 +40,7 @@ function balises(html) {
  * @param {string} page
  */
 function clesLues(page) {
-  const script = /<script type="module" src="\/(src\/ui\/[a-z0-9-]+\.js)"/.exec(rendu.get(page) ?? '')?.[1];
+  const script = /<script type="module" src="\/(src\/pages\/[a-z0-9/-]+\.js)"/.exec(rendu.get(page) ?? '')?.[1];
   if (!script) return new Set();
   const source = readFileSync(resolve(racine, script), 'utf8');
   return new Set([

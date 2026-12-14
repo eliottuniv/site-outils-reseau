@@ -17,12 +17,12 @@ import {
   URL_IPV4,
   URL_IPV64,
   urlInfos,
-} from '../src/lib/mon-ip.js';
+} from '../src/core/services/mon-ip.js';
 
 const URL_INFOS_FR = urlInfos();
 
-/** @typedef {import('../src/lib/mon-ip.js').Fetch} Fetch */
-/** @typedef {import('../src/lib/mon-ip.js').InfosConnexion} InfosConnexion */
+/** @typedef {import('../src/core/services/mon-ip.js').Fetch} Fetch */
+/** @typedef {import('../src/core/services/mon-ip.js').InfosConnexion} InfosConnexion */
 
 /** Réponse JSON simulée. */
 const json = (/** @type {unknown} */ corps, statut = 200) =>

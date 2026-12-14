@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { ErreurSaisie } from '../src/lib/ipv4.js';
+import { MOTS_ACCENTUES } from '../src/core/donnees/mots-accentues.js';
+import { MOTS } from '../src/core/donnees/mots-francais.js';
+import { ErreurSaisie } from '../src/core/ipv4/index.js';
 import {
   AMBIGUS,
   analyserMotDePasse,
@@ -24,12 +26,10 @@ import {
   SEPARATEUR,
   sansAccent,
   tempsDeCassage,
-} from '../src/lib/mot-de-passe.js';
-import { MOTS_ACCENTUES } from '../src/lib/mots-accentues.js';
-import { MOTS } from '../src/lib/mots-francais.js';
+} from '../src/core/mot-de-passe.js';
 
-/** @typedef {import('../src/lib/mot-de-passe.js').Options} Options */
-/** @typedef {import('../src/lib/mot-de-passe.js').Source} Source */
+/** @typedef {import('../src/core/mot-de-passe.js').Options} Options */
+/** @typedef {import('../src/core/mot-de-passe.js').Source} Source */
 
 /**
  * Source pseudo-aléatoire reproductible (xorshift32) : mêmes tirages à chaque exécution.

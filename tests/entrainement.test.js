@@ -9,7 +9,7 @@ import {
   NIVEAUX,
   texteBilan,
   verifierReponse,
-} from '../src/lib/entrainement.js';
+} from '../src/core/entrainement/index.js';
 import {
   calculerSousReseau,
   classeAdresse,
@@ -17,11 +17,11 @@ import {
   parseAdresseEtMasque,
   parseIPv4,
   typeAdresse,
-} from '../src/lib/ipv4.js';
-import { parseIPv6, typeIPv6 } from '../src/lib/ipv6.js';
+} from '../src/core/ipv4/index.js';
+import { parseIPv6, typeIPv6 } from '../src/core/ipv6/index.js';
 
-/** @typedef {import('../src/lib/entrainement.js').Question} Question */
-/** @typedef {import('../src/lib/entrainement.js').Niveau} Niveau */
+/** @typedef {import('../src/core/entrainement/index.js').Question} Question */
+/** @typedef {import('../src/core/entrainement/index.js').Niveau} Niveau */
 
 const NIVEAUX_LISTE = /** @type {Niveau[]} */ (Object.keys(NIVEAUX));
 

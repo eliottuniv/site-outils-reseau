@@ -11,7 +11,7 @@ import {
   parseMasque,
   prefixeVersMasque,
   typeAdresse,
-} from '../src/lib/ipv4.js';
+} from '../src/core/ipv4/index.js';
 
 /** Calcule et formate un sous-réseau pour des assertions lisibles. */
 function sousReseau(/** @type {string} */ saisie) {

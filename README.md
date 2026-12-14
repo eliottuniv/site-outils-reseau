@@ -19,7 +19,7 @@ Site statique d'outils réseau, en français et en anglais (`/en/`) : tous les c
 **Fonctions communes**
 
 - **Partage par URL** : les saisies sont reflétées dans l'URL (`outils/sous-reseau.html?ip=10.0.0.0/8`) et un bouton « Copier le lien » donne un lien qui restaure exactement le même résultat. Seules les valeurs modifiées sont écrites ; un état de plus de 6 000 caractères encodés n'est pas partagé (refus explicite plutôt qu'un lien tronqué).
-- **Deux langues** : chaque page existe en français et en anglais (`/en/tools/…`, `/en/guides/…`, `/en/about.html`…), reliées une à une par la table `ROUTES` de `src/lib/catalogue.js`. Le sélecteur FR | EN de l'en-tête mène à la page équivalente (jamais à l'accueil) et mémorise le choix dans `localStorage` (clé `langue`) sans aucune redirection automatique. Balises `hreflang` (fr, en, x-default) et `og:locale`, JSON-LD en anglais, sitemap avec les deux versions de chaque page, manifeste PWA anglais (`/en/manifest.webmanifest`). Séparateur CSV : `;` en français, `,` en anglais.
+- **Deux langues** : chaque page existe en français et en anglais (`/en/tools/…`, `/en/guides/…`, `/en/about.html`…), reliées une à une par la table `ROUTES` de `src/catalogue/index.js`. Le sélecteur FR | EN de l'en-tête mène à la page équivalente (jamais à l'accueil) et mémorise le choix dans `localStorage` (clé `langue`) sans aucune redirection automatique. Balises `hreflang` (fr, en, x-default) et `og:locale`, JSON-LD en anglais, sitemap avec les deux versions de chaque page, manifeste PWA anglais (`/en/manifest.webmanifest`). Séparateur CSV : `;` en français, `,` en anglais.
 - **Hors ligne (PWA)** : après une première visite, tout le site est en cache (`vite-plugin-pwa`, Workbox) et fonctionne sans réseau, liens partagés compris ; il s'installe comme une application. Les nouvelles versions s'activent en arrière-plan et servent à la page suivante.
 
 ## Développement
@@ -43,23 +43,26 @@ Une démonstration animée du calculateur VLSM (GIF d’environ 9 s, pour les pu
 ## Organisation
 
 ```
-index.html, outils/*.html   une page par outil
-en/                         version anglaise : index, tools/*, guides/*, pages d'information
-src/lib/                    calculs purs, sans DOM, couverts par tests/ ; i18n.js : tr(fr, en), nombre…
-src/ui/                     lecture des formulaires et affichage
-src/ui/shared/              en-tête, navigation, thème, service worker, icônes SVG, résultats,
-                            bouton « Copier », partage par URL (url-state.js), lignes binaires
-guides/*.html               cours, mémos et exercices corrigés (VLSM, CIDR, ports, adresses spéciales)
-src/styles/main.css         styles : jetons light-dark(), thèmes, animations (prefers-reduced-motion)
+routes/                     pages publiées, aux chemins de leurs URL (racine de Vite)
+routes/outils/, guides/     outils et fiches de révision en français
+routes/en/                  version anglaise : index, tools/*, guides/*, pages d'information
+src/core/                   calculs purs, sans DOM, couverts par tests/ (ipv4/, ipv6/, vlsm, schema/…)
+src/core/services/          appels réseau (DNS, mon IP) ; src/core/exports/ : CSV, Markdown
+src/i18n/                   tr(fr, en), nombre(), compte() ; langue lue sur <html lang>
+src/catalogue/              fiches bilingues des outils, des fiches et des pages, table ROUTES
+src/components/ui/          composants : résultats, bouton « Copier », exemples, icônes, lignes binaires
+src/pages/                  un module par page (outils/, fiches/), commun.js : en-tête, thème, langue
+src/styles/                 styles : jetons, thèmes, animations (prefers-reduced-motion)
+build/                      plugins Vite : gabarit, référencement, audience, manifeste anglais
+scripts/                    image de partage, GIF de démo, contrat SEO
 ```
+Pour ajouter un outil : une page dans `routes/outils/` (avec `<header id="entete"></header>`, `<main id="contenu">` et `<footer id="pied"></footer>` vides), un module dans `src/core/` (avec ses tests), un module dans `src/pages/outils/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `FICHES_OUTILS` (`src/catalogue/index.js`, fiche `fr` et fiche `en` avec le chemin anglais, trois outils `lies` pour « Voir aussi »), et la page anglaise sous `routes/en/tools/` (mêmes identifiants, même script).
 
-Pour ajouter un outil : une page dans `outils/` (avec `<header id="entete"></header>`, `<main id="contenu">` et `<footer id="pied"></footer>` vides), un module dans `src/lib/` (avec ses tests), un module dans `src/ui/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `FICHES_OUTILS` (`src/lib/catalogue.js`, fiche `fr` et fiche `en` avec le chemin anglais, trois outils `lies` pour « Voir aussi »), et la page anglaise sous `en/tools/` (mêmes identifiants, même script).
+Textes affichés par JavaScript : toujours `tr('français', 'English')` (`src/i18n/index.js`), appelé au moment de l'affichage et jamais au chargement d'un module ; la langue est lue sur `<html lang>`. Les nombres passent par `nombre()`, les pluriels par `compte()`. Les tests passent en anglais avec `definirLangue('en')`.
 
-Textes affichés par JavaScript : toujours `tr('français', 'English')` (`src/lib/i18n.js`), appelé au moment de l'affichage et jamais au chargement d'un module ; la langue est lue sur `<html lang>`. Les nombres passent par `nombre()`, les pluriels par `compte()`. Les tests passent en anglais avec `definirLangue('en')`.
+Pour ajouter un guide (cours et exercices corrigés) : une page dans `routes/guides/` (mêmes emplacements vides, `<main id="contenu" class="page-info page-guide">`, une date `<p class="maj">… <time datetime="AAAA-MM-JJ">` et une FAQ), une entrée dans `pagesGuides` (`vite.config.js`) et dans `FICHES_GUIDES` (`src/catalogue/index.js`, avec les `outils` qu’il met en pratique), et sa traduction sous `routes/en/guides/`. Le guide apparaît alors sur l’accueil et dans le pied de page ; ses outils le citent sous « Voir aussi », et `build/seo.js` le décrit comme un `Article` (avec `FAQPage` et `BreadcrumbList`).
 
-Pour ajouter un guide (cours et exercices corrigés) : une page dans `guides/` (mêmes emplacements vides, `<main id="contenu" class="page-info page-guide">`, une date `<p class="maj">… <time datetime="AAAA-MM-JJ">` et une FAQ), une entrée dans `pagesGuides` (`vite.config.js`) et dans `FICHES_GUIDES` (`src/lib/catalogue.js`, avec les `outils` qu’il met en pratique), et sa traduction sous `en/guides/`. Le guide apparaît alors sur l’accueil et dans le pied de page ; ses outils le citent sous « Voir aussi », et `scripts/seo.js` le décrit comme un `Article` (avec `FAQPage` et `BreadcrumbList`).
-
-Au build (et en développement), `scripts/gabarit.js` écrit dans chaque page l’en-tête, la navigation, le fil d’Ariane, l’encadré « Voir aussi », les cartes de l’accueil et le pied de page à partir du catalogue : le HTML servi contient tous les liens sans attendre JavaScript. `src/ui/shared/layout.js` n’y branche que le menu mobile, le bouton de thème et la mémorisation de la langue. `scripts/seo.js` ajoute ensuite canonique, Open Graph et JSON-LD (dont `BreadcrumbList`), puis le plugin `audience` (`scripts/gabarit.js`) place le script Umami Cloud (mesure d’audience sans cookies, comptée seulement sur le domaine public, sans les paramètres d’URL) juste avant `</head>` ; `404.html` est servie par GitHub Pages pour toute adresse inconnue (non indexée, hors du sitemap).
+Au build (et en développement), `build/gabarit.js` écrit dans chaque page l’en-tête, la navigation, le fil d’Ariane, l’encadré « Voir aussi », les cartes de l’accueil et le pied de page à partir du catalogue : le HTML servi contient tous les liens sans attendre JavaScript. `src/pages/commun.js` n’y branche que le menu mobile, le bouton de thème et la mémorisation de la langue. `build/seo.js` ajoute ensuite canonique, Open Graph et JSON-LD (dont `BreadcrumbList`), puis le plugin `audience` (`build/gabarit.js`) place le script Umami Cloud (mesure d’audience sans cookies, comptée seulement sur le domaine public, sans les paramètres d’URL) juste avant `</head>` ; `routes/404.html` est servie par GitHub Pages pour toute adresse inconnue (non indexée, hors du sitemap).
 
 ## Déploiement
 

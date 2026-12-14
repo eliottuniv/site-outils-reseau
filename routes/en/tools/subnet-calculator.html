@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Calculate the network address, broadcast address, usable host range, subnet mask, wildcard mask and binary form of an IPv4 address in CIDR notation." />
+    <title>IPv4 Subnet Calculator (CIDR) · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/pages/outils/sous-reseau.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>IPv4 subnet calculator</h1>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <label for="saisie">IPv4 address and mask</label>
+        <p class="aide" id="aide-saisie">
+          For example <code>192.168.1.10/24</code> or <code>192.168.1.10 255.255.255.0</code>.
+        </p>
+        <input id="saisie" name="saisie" type="text" value="192.168.1.10/24" autocomplete="off"
+          spellcheck="false" autocapitalize="off" aria-describedby="aide-saisie" />
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+      </form>
+
+      <section id="resultat" aria-labelledby="titre-resultat">
+        <h2 id="titre-resultat">Result</h2>
+        <div class="tableau-defilant">
+          <table class="resultats">
+            <caption class="visuellement-cache">Subnet details</caption>
+            <tbody id="lignes"></tbody>
+          </table>
+        </div>
+        <p class="note" id="note" hidden></p>
+
+        <h2>Binary representation</h2>
+        <figure class="binaire">
+          <div id="binaire"></div>
+          <figcaption>
+            <span class="pastille reseau" aria-hidden="true"></span> network part
+            <span class="pastille hote" aria-hidden="true"></span> host part
+          </figcaption>
+        </figure>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">How subnet calculation works</h2>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>The principle</h3>
+            <p>
+              An IPv4 address is a 32-bit number, written as four decimal octets. The CIDR prefix
+              <code>/n</code> says that the first <em>n</em> bits identify the network; the remaining
+              <em>32 − n</em> bits number the machines (the host part).
+            </p>
+            <p>
+              All the addresses that share the same network part form a subnet. The first one, whose host part
+              is all 0s, is the network address; the last one, whose host part is all 1s, is the broadcast
+              address.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>The method</h3>
+            <p>The subnet mask has <em>n</em> bits set to 1 followed by <em>32 − n</em> bits set to 0. From it:</p>
+            <pre class="formule">network   = address AND mask
+wildcard  = NOT mask
+broadcast = network OR wildcard
+addresses = 2^(32 − n)
+hosts     = 2^(32 − n) − 2</pre>
+            <p>Work octet by octet: only the octet where the mask is neither 255 nor 0 needs binary.</p>
+          </article>
+        </div>
+
+        <h3>Worked example: 192.168.10.77/26</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Mask.</strong> 26 bits set to 1: three full octets (24 bits) and 2 bits in the last one, that
+            is <code>11000000</code> = 192. The subnet mask is <code>255.255.255.192</code>.
+          </li>
+          <li>
+            <strong>Network address.</strong> In the last octet, 77 = <code>01001101</code>.
+            <code>01001101</code> AND <code>11000000</code> = <code>01000000</code> = 64: the network is
+            <code>192.168.10.64/26</code>.
+          </li>
+          <li>
+            <strong>Broadcast.</strong> The wildcard mask is <code>0.0.0.63</code>; 64 + 63 = 127, hence
+            <code>192.168.10.127</code>.
+          </li>
+          <li>
+            <strong>Hosts.</strong> 2^6 = 64 addresses, 62 of them usable, from <code>192.168.10.65</code> to
+            <code>192.168.10.126</code>.
+          </li>
+        </ol>
+
+        <h3>Frequently asked questions</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Why subtract 2 addresses from the number of hosts?</summary>
+            <div class="faq-reponse">
+              <p>
+                The first address of the block identifies the network itself and the last one is used for
+                broadcast: neither can be assigned to a machine. A /24 therefore has 256 addresses and 254 usable
+                hosts. Two exceptions: a /31 gives 2 hosts on a point-to-point link (RFC 3021) and a /32
+                identifies a single host.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is the difference between the subnet mask and the wildcard mask?</summary>
+            <div class="faq-reponse">
+              <p>
+                The wildcard mask is the complement of the subnet mask: each octet is 255 minus the mask octet, so
+                <code>0.0.0.63</code> for <code>255.255.255.192</code>. Bits set to 0 must match, bits set to 1
+                are free. It is used in access control lists (ACLs) and in the OSPF <code>network</code> command
+                on Cisco routers.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is a private IPv4 address?</summary>
+            <div class="faq-reponse">
+              <p>
+                RFC 1918 reserves three ranges for internal networks: <code>10.0.0.0/8</code>,
+                <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code>. They are not routed on the Internet: a
+                home router or a firewall translates them (NAT) to a public address. The
+                <code>100.64.0.0/10</code> range (RFC 6598) plays the same role inside carrier networks (CGNAT).
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

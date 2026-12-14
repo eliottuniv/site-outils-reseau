@@ -6,13 +6,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { appliquerGabarit, selecteurLangue } from '../scripts/gabarit.js';
-import { FICHIERS_IMAGE, lireMeta, referencement, texteBrut } from '../scripts/seo.js';
-import { parseReseaux } from '../src/lib/appartenance.js';
-import { equivalent, langueDe, outils, ROUTES } from '../src/lib/catalogue.js';
-import { formaterTTL, lireSaisie, messageErreurDNS, traduireStatut } from '../src/lib/dns.js';
-import { appreciation, creerSerie, NIVEAUX, texteBilan, verifierReponse } from '../src/lib/entrainement.js';
-import { definirLangue, langue } from '../src/lib/i18n.js';
+import { appliquerGabarit, selecteurLangue } from '../build/gabarit.js';
+import { FICHIERS_IMAGE, lireMeta, referencement, texteBrut } from '../build/seo.js';
+import { equivalent, langueDe, outils, ROUTES } from '../src/catalogue/index.js';
+import { parseReseaux } from '../src/core/appartenance.js';
+import { MOTS_ANGLAIS } from '../src/core/donnees/mots-anglais.js';
+import { appreciation, creerSerie, NIVEAUX, texteBilan, verifierReponse } from '../src/core/entrainement/index.js';
 import {
   calculerSousReseau,
   ErreurSaisie,
@@ -20,11 +19,10 @@ import {
   parseIPv4,
   parseMasque,
   typeAdresse,
-} from '../src/lib/ipv4.js';
-import { parseIPv6, typeIPv6 } from '../src/lib/ipv6.js';
-import { analyserMotDePasse, formaterDuree, genererPhrase, motsPhrase, niveauForce } from '../src/lib/mot-de-passe.js';
-import { MOTS_ANGLAIS } from '../src/lib/mots-anglais.js';
-import { compteLignes } from '../src/lib/ports.js';
+} from '../src/core/ipv4/index.js';
+import { parseIPv6, typeIPv6 } from '../src/core/ipv6/index.js';
+import { analyserMotDePasse, formaterDuree, genererPhrase, motsPhrase, niveauForce } from '../src/core/mot-de-passe.js';
+import { compteLignes } from '../src/core/ports.js';
 import {
   configurationIOS,
   construirePlan,
@@ -35,8 +33,11 @@ import {
   parseSousReseaux,
   planCSV,
   planMarkdown,
-} from '../src/lib/schema-reseau.js';
-import { calculerVLSM, parseBesoins, versCSV } from '../src/lib/vlsm.js';
+} from '../src/core/schema/index.js';
+import { formaterTTL, lireSaisie, messageErreurDNS, traduireStatut } from '../src/core/services/dns.js';
+import { calculerVLSM, parseBesoins, versCSV } from '../src/core/vlsm.js';
+import { definirLangue, langue } from '../src/i18n/index.js';
+import { cheminPage, lirePage } from './pages.js';
 
 const racine = resolve(import.meta.dirname, '..');
 const lire = (/** @type {string} */ chemin) => readFileSync(resolve(racine, chemin), 'utf8');
@@ -60,7 +61,7 @@ function servie(chemin) {
   const { handler } = /** @type {{ handler: (html: string, ctx: { path: string }) => string }} */ (
     plugin.transformIndexHtml
   );
-  return handler(appliquerGabarit(lire(chemin), `/${chemin}`, OPTIONS), { path: `/${chemin}` });
+  return handler(appliquerGabarit(lirePage(chemin), `/${chemin}`, OPTIONS), { path: `/${chemin}` });
 }
 
 /** @param {string} html */
@@ -78,8 +79,8 @@ describe('table des routes', () => {
     expect(ROUTES).toHaveLength(20);
     expect(new Set([...FRANCAIS, ...ANGLAIS]).size).toBe(40);
     for (const { fr, en } of ROUTES) {
-      expect(existsSync(resolve(racine, fr)), fr).toBe(true);
-      expect(existsSync(resolve(racine, en)), en).toBe(true);
+      expect(existsSync(cheminPage(fr)), fr).toBe(true);
+      expect(existsSync(cheminPage(en)), en).toBe(true);
       expect(en).toMatch(
         /^en\/(index|about|contact|legal-notice|privacy-policy|tools\/[a-z0-9-]+|guides\/[a-z0-9-]+)\.html$/,
       );
@@ -92,7 +93,7 @@ describe('table des routes', () => {
   });
   it('donne à chaque version la langue de son chemin, la même structure et le même script', () => {
     for (const { fr, en } of ROUTES) {
-      const [htmlFr, htmlEn] = [lire(fr), lire(en)];
+      const [htmlFr, htmlEn] = [lirePage(fr), lirePage(en)];
       expect(htmlFr, fr).toContain('<html lang="fr">');
       expect(htmlEn, en).toContain('<html lang="en">');
       expect(identifiants(htmlEn), en).toEqual(identifiants(htmlFr));
@@ -122,7 +123,7 @@ describe('sélecteur de langue', () => {
         [fr, en],
         [en, fr],
       ]) {
-        const html = appliquerGabarit(lire(chemin), `/${chemin}`, OPTIONS);
+        const html = appliquerGabarit(lirePage(chemin), `/${chemin}`, OPTIONS);
         const nav = /<nav[^>]*id="navigation"[\s\S]*?<\/nav>/.exec(html)?.[0] ?? '';
         expect(nav, chemin).toContain('<ul class="nav-langues"');
         expect(nav, chemin).toContain(`href="/${autre.replace(/(^|\/)index\.html$/, '$1')}"`);
@@ -130,14 +131,14 @@ describe('sélecteur de langue', () => {
     }
   });
   it('mémorise le choix sans jamais rediriger automatiquement', () => {
-    const script = lire('src/ui/shared/layout.js');
+    const script = lire('src/pages/commun.js');
     expect(script).toContain("localStorage.setItem('langue'");
     expect(script).not.toMatch(/location\.(replace|assign)|location\.href\s*=|navigator\.languages?/);
   });
 });
 
 describe('référencement multilingue', () => {
-  const metas = [...FRANCAIS, ...ANGLAIS].map((chemin) => ({ chemin, ...lireMeta(lire(chemin)) }));
+  const metas = [...FRANCAIS, ...ANGLAIS].map((chemin) => ({ chemin, ...lireMeta(lirePage(chemin)) }));
 
   it('a des titres et descriptions uniques dans les deux langues, de longueur raisonnable', () => {
     expect(new Set(metas.map((m) => m.titre)).size).toBe(40);
@@ -184,7 +185,7 @@ describe('référencement multilingue', () => {
         expect(ariane?.itemListElement[0], en).toMatchObject({ name: 'Home', item: `${SITE}en/` });
       }
       const faq = donnees.find((d) => d['@type'] === 'FAQPage');
-      const visibles = en === 'en/index.html' ? [] : lireMeta(lire(en)).faq;
+      const visibles = en === 'en/index.html' ? [] : lireMeta(lirePage(en)).faq;
       expect(faq?.mainEntity.map((/** @type {any} */ q) => q.name) ?? [], en).toEqual(visibles.map((q) => q.question));
       expect(indicesFrancais(JSON.stringify(donnees)), en).toEqual([]);
     }
@@ -263,7 +264,7 @@ describe('pages anglaises', () => {
   });
   it('ne lient que des pages anglaises, sauf pour changer de langue', () => {
     for (const en of ANGLAIS) {
-      const html = appliquerGabarit(lire(en), `/${en}`, OPTIONS);
+      const html = appliquerGabarit(lirePage(en), `/${en}`, OPTIONS);
       for (const [balise, cible] of html.matchAll(/<(?:a|form)\b[^>]*?(?:href|action)="(\/[^"#?]*)[^"]*"[^>]*>/g)) {
         if (!(cible === '/' || cible.endsWith('.html') || cible.endsWith('/'))) continue;
         if (/hreflang="fr"/.test(balise)) continue;
@@ -273,7 +274,7 @@ describe('pages anglaises', () => {
   });
   it('ont des pages françaises qui ne lient que des pages françaises, sauf pour changer de langue', () => {
     for (const fr of [...FRANCAIS, '404.html']) {
-      const html = appliquerGabarit(lire(fr), `/${fr}`, OPTIONS);
+      const html = appliquerGabarit(lirePage(fr), `/${fr}`, OPTIONS);
       for (const [balise, cible] of html.matchAll(/<(?:a|form)\b[^>]*?(?:href|action)="(\/[^"#?]*)[^"]*"[^>]*>/g)) {
         if (/hreflang="en"/.test(balise)) continue;
         expect(langueDe(cible), `${fr} → ${cible}`).toBe('fr');
@@ -281,7 +282,7 @@ describe('pages anglaises', () => {
     }
   });
   it('recalculent les nombres des guides avec la bibliothèque, au format anglais', () => {
-    const cidr = lire('en/guides/cidr-notation-explained.html');
+    const cidr = lirePage('en/guides/cidr-notation-explained.html');
     for (let p = 8; p <= 32; p++) {
       const r = calculerSousReseau(0, p);
       const n = (/** @type {number} */ x) => x.toLocaleString('en-US');

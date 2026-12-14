@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="RFC 1918, CGNAT 100.64.0.0/10, APIPA, loopback, multicast, TEST-NET, ULA fc00::/7, lien local fe80::/10 : toutes les plages spéciales, avec un test direct." />
+    <title>Adresses IP privées et réservées en IPv4 et IPv6 · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/pages/commun.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info page-guide">
+      <p class="surtitre">Mémo et plages de référence</p>
+      <h1>Adresses IP privées et réservées</h1>
+      <p class="chapeau">
+        Une adresse en <code>10.</code>, en <code>169.254.</code> ou en <code>fe80::</code> n’est pas une adresse
+        comme les autres : elle appartient à une plage réservée, avec un usage précis. Voici toutes les plages
+        spéciales d’IPv4 et d’IPv6, leur portée, leur RFC, et un test direct pour savoir où tombe une adresse.
+      </p>
+      <p class="maj">Mis à jour le <time datetime="2026-12-12">12 décembre 2026</time>.</p>
+
+      <section aria-labelledby="titre-privees">
+        <h2 id="titre-privees">1. Les trois plages privées de la RFC 1918</h2>
+        <p>
+          Les adresses privées sont réservées aux réseaux internes : aucun routeur d’Internet ne les achemine, et
+          chaque organisation peut réutiliser les mêmes. Pour sortir sur Internet, un routeur les traduit en
+          adresse publique (NAT).
+        </p>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3 class="mono">10.0.0.0/8</h3>
+            <p>
+              De <code>10.0.0.0</code> à <code>10.255.255.255</code>, masque <code>255.0.0.0</code> :
+              16 777 216 adresses, pour les grands réseaux d’entreprise.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3 class="mono">172.16.0.0/12</h3>
+            <p>
+              De <code>172.16.0.0</code> à <code>172.31.255.255</code>, masque <code>255.240.0.0</code> :
+              1 048 576 adresses. Attention, <code>172.32.0.1</code> est publique.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3 class="mono">192.168.0.0/16</h3>
+            <p>
+              De <code>192.168.0.0</code> à <code>192.168.255.255</code>, masque <code>255.255.0.0</code> :
+              65 536 adresses, le choix des box et des petits réseaux.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-ipv4">
+        <h2 id="titre-ipv4">2. Toutes les plages IPv4 spéciales</h2>
+        <p>
+          Les plages sont rangées par adresse. La portée indique jusqu’où une adresse peut circuler : la machine
+          elle-même, le lien local, l’organisation ou le réseau de l’opérateur.
+        </p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-plages">
+            <caption class="visuellement-cache">Plages d’adresses IPv4 spéciales : type, portée, usage et lien de test</caption>
+            <thead>
+              <tr><th scope="col">Plage</th><th scope="col">Type</th><th scope="col">Portée</th><th scope="col">Usage</th><th scope="col">Test</th></tr>
+            </thead>
+            <tbody id="plages-ipv4">
+              <tr data-plage="0.0.0.0/8"><th scope="row" class="mono">0.0.0.0/8</th><td>Réseau courant (« ce réseau »)</td><td>Machine</td><td>0.0.0.0 désigne « cette machine » au démarrage (requête DHCP) ou « toutes les interfaces » pour un service en écoute ; jamais une destination (RFC 1122).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=0.0.0.0%2F8&amp;ip=0.0.0.0">Tester <span class="mono">0.0.0.0</span></a></td></tr>
+              <tr data-plage="10.0.0.0/8"><th scope="row" class="mono">10.0.0.0/8</th><td>Privée (RFC 1918)</td><td>Organisation</td><td>Grands réseaux d’entreprise et de campus : 16 777 216 adresses, découpées en sous-réseaux.</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=10.0.0.0%2F8&amp;ip=10.20.30.40">Tester <span class="mono">10.20.30.40</span></a></td></tr>
+              <tr data-plage="100.64.0.0/10"><th scope="row" class="mono">100.64.0.0/10</th><td>Partagée CGNAT (RFC 6598)</td><td>Opérateur</td><td>Entre un opérateur et les box de ses abonnés quand il partage une adresse publique entre plusieurs clients (CGNAT). À ne pas utiliser dans un réseau interne.</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=100.64.0.0%2F10&amp;ip=100.72.13.5">Tester <span class="mono">100.72.13.5</span></a></td></tr>
+              <tr data-plage="127.0.0.0/8"><th scope="row" class="mono">127.0.0.0/8</th><td>Bouclage (loopback)</td><td>Machine</td><td>La machine elle-même : 127.0.0.1 (localhost) est la plus connue, mais tout le /8 boucle (RFC 1122).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=127.0.0.0%2F8&amp;ip=127.0.0.1">Tester <span class="mono">127.0.0.1</span></a></td></tr>
+              <tr data-plage="169.254.0.0/16"><th scope="row" class="mono">169.254.0.0/16</th><td>Lien local (APIPA)</td><td>Lien</td><td>Adresse que se donne un poste resté sans réponse DHCP : son apparition signale une panne de DHCP (RFC 3927).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=169.254.0.0%2F16&amp;ip=169.254.10.20">Tester <span class="mono">169.254.10.20</span></a></td></tr>
+              <tr data-plage="172.16.0.0/12"><th scope="row" class="mono">172.16.0.0/12</th><td>Privée (RFC 1918)</td><td>Organisation</td><td>De 172.16.0.0 à 172.31.255.255 : 1 048 576 adresses. Docker y prend ses réseaux (172.17.0.0/16).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=172.16.0.0%2F12&amp;ip=172.20.1.1">Tester <span class="mono">172.20.1.1</span></a></td></tr>
+              <tr data-plage="192.0.0.0/24"><th scope="row" class="mono">192.0.0.0/24</th><td>Réservée IETF</td><td>Réservée</td><td>Affectations de protocoles de l’IETF, comme 192.0.0.0/29 pour la transition DS-Lite (RFC 6890).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=192.0.0.0%2F24&amp;ip=192.0.0.1">Tester <span class="mono">192.0.0.1</span></a></td></tr>
+              <tr data-plage="192.0.2.0/24"><th scope="row" class="mono">192.0.2.0/24</th><td>Documentation (TEST-NET-1)</td><td>Exemples</td><td>Adresses des exemples dans les cours, les documentations et les RFC (RFC 5737).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=192.0.2.0%2F24&amp;ip=192.0.2.10">Tester <span class="mono">192.0.2.10</span></a></td></tr>
+              <tr data-plage="192.168.0.0/16"><th scope="row" class="mono">192.168.0.0/16</th><td>Privée (RFC 1918)</td><td>Organisation</td><td>Réseaux domestiques et petites entreprises : 65 536 adresses, presque toujours en /24.</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=192.168.0.0%2F16&amp;ip=192.168.1.10">Tester <span class="mono">192.168.1.10</span></a></td></tr>
+              <tr data-plage="198.18.0.0/15"><th scope="row" class="mono">198.18.0.0/15</th><td>Tests de performance (RFC 2544)</td><td>Laboratoire</td><td>Bancs de test des équipements réseau, isolés d’Internet.</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=198.18.0.0%2F15&amp;ip=198.18.0.1">Tester <span class="mono">198.18.0.1</span></a></td></tr>
+              <tr data-plage="198.51.100.0/24"><th scope="row" class="mono">198.51.100.0/24</th><td>Documentation (TEST-NET-2)</td><td>Exemples</td><td>Deuxième plage d’exemples de la RFC 5737.</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=198.51.100.0%2F24&amp;ip=198.51.100.10">Tester <span class="mono">198.51.100.10</span></a></td></tr>
+              <tr data-plage="203.0.113.0/24"><th scope="row" class="mono">203.0.113.0/24</th><td>Documentation (TEST-NET-3)</td><td>Exemples</td><td>Troisième plage d’exemples de la RFC 5737, souvent pour une adresse publique fictive.</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=203.0.113.0%2F24&amp;ip=203.0.113.10">Tester <span class="mono">203.0.113.10</span></a></td></tr>
+              <tr data-plage="224.0.0.0/4"><th scope="row" class="mono">224.0.0.0/4</th><td>Multicast</td><td>Selon le groupe</td><td>Envoi à un groupe de machines : 224.0.0.0/24 reste sur le lien (OSPF 224.0.0.5, VRRP 224.0.0.18), 239.0.0.0/8 dans l’organisation (RFC 5771).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=224.0.0.0%2F4&amp;ip=224.0.0.5">Tester <span class="mono">224.0.0.5</span></a></td></tr>
+              <tr data-plage="240.0.0.0/4"><th scope="row" class="mono">240.0.0.0/4</th><td>Réservée (usage futur)</td><td>Réservée</td><td>Ancienne classe E, refusée par la plupart des systèmes (RFC 1112).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=240.0.0.0%2F4&amp;ip=240.0.0.1">Tester <span class="mono">240.0.0.1</span></a></td></tr>
+              <tr data-plage="255.255.255.255/32"><th scope="row" class="mono">255.255.255.255/32</th><td>Diffusion limitée</td><td>Lien</td><td>Diffusion à tout le réseau local, jamais relayée par un routeur : c’est la destination de la requête DHCP DISCOVER (RFC 919).</td><td><a class="lien-test" href="/outils/appartenance.html?reseaux=255.255.255.255%2F32&amp;ip=255.255.255.255">Tester <span class="mono">255.255.255.255</span></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form class="test-adresse" action="/outils/appartenance.html" method="get" aria-labelledby="titre-test-ipv4">
+          <h3 id="titre-test-ipv4">Où tombe votre adresse IPv4 ?</h3>
+          <input type="hidden" name="reseaux" value="Réseau courant ce réseau 0.0.0.0/8&#10;Privée RFC 1918 10.0.0.0/8&#10;Partagée CGNAT RFC 6598 100.64.0.0/10&#10;Bouclage loopback 127.0.0.0/8&#10;Lien local APIPA 169.254.0.0/16&#10;Privée RFC 1918 172.16.0.0/12&#10;Réservée IETF 192.0.0.0/24&#10;Documentation TEST-NET-1 192.0.2.0/24&#10;Privée RFC 1918 192.168.0.0/16&#10;Tests de performance RFC 2544 198.18.0.0/15&#10;Documentation TEST-NET-2 198.51.100.0/24&#10;Documentation TEST-NET-3 203.0.113.0/24&#10;Multicast 224.0.0.0/4&#10;Réservée usage futur 240.0.0.0/4&#10;Diffusion limitée 255.255.255.255/32" />
+          <label for="test-ipv4">Adresse IPv4 à tester</label>
+          <div class="reponse-ligne">
+            <input id="test-ipv4" name="ip" type="text" class="mono" value="100.72.13.5" required autocomplete="off"
+              spellcheck="false" autocapitalize="off" aria-describedby="aide-test-ipv4" />
+            <button type="submit" class="bouton-principal">Tester l’adresse</button>
+          </div>
+          <p class="aide" id="aide-test-ipv4">
+            L’outil d’appartenance s’ouvre avec les 15 plages du tableau et indique celle qui contient l’adresse.
+          </p>
+        </form>
+      </section>
+
+      <section aria-labelledby="titre-ipv6">
+        <h2 id="titre-ipv6">3. Les plages IPv6 spéciales</h2>
+        <p>
+          En IPv6, chaque interface porte plusieurs adresses à la fois : au moins une adresse de lien local, et
+          souvent une adresse globale et une ULA. Le préfixe suffit à reconnaître leur rôle.
+        </p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-plages">
+            <caption class="visuellement-cache">Plages d’adresses IPv6 spéciales : type, usage et lien de test</caption>
+            <thead>
+              <tr><th scope="col">Plage</th><th scope="col">Type</th><th scope="col">Usage</th><th scope="col">Test</th></tr>
+            </thead>
+            <tbody id="plages-ipv6">
+              <tr data-plage="::/128"><th scope="row" class="mono">::/128</th><td>Non spécifiée</td><td>Absence d’adresse : source d’un poste qui n’a pas encore la sienne, ou « toutes les interfaces » pour un service en écoute.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=%3A%3A">Tester <span class="mono">::</span></a></td></tr>
+              <tr data-plage="::1/128"><th scope="row" class="mono">::1/128</th><td>Bouclage (loopback)</td><td>La machine elle-même, comme 127.0.0.1 en IPv4 : une seule adresse, et non un réseau entier.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=%3A%3A1">Tester <span class="mono">::1</span></a></td></tr>
+              <tr data-plage="::ffff:0:0/96"><th scope="row" class="mono">::ffff:0:0/96</th><td>IPv4-mappée</td><td>Adresse IPv4 vue par un programme IPv6, écrite ::ffff:192.0.2.1 ; elle ne circule pas sur le réseau.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=%3A%3Affff%3A192.0.2.1">Tester <span class="mono">::ffff:192.0.2.1</span></a></td></tr>
+              <tr data-plage="64:ff9b::/96"><th scope="row" class="mono">64:ff9b::/96</th><td>Traduction NAT64 (RFC 6052)</td><td>Préfixe des passerelles NAT64, qui donnent aux réseaux uniquement IPv6 l’accès aux sites IPv4.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=64%3Aff9b%3A%3Ac000%3A201">Tester <span class="mono">64:ff9b::c000:201</span></a></td></tr>
+              <tr data-plage="2001::/32"><th scope="row" class="mono">2001::/32</th><td>Teredo</td><td>Ancien tunnel d’IPv6 dans UDP, pour traverser le NAT des réseaux IPv4 ; abandonné aujourd’hui.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=2001%3A0%3A4136%3Ae378%3A%3A1">Tester <span class="mono">2001:0:4136:e378::1</span></a></td></tr>
+              <tr data-plage="2001:db8::/32"><th scope="row" class="mono">2001:db8::/32</th><td>Documentation (RFC 3849)</td><td>Adresses des exemples et des documentations, l’équivalent des TEST-NET.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=2001%3Adb8%3A%3A1">Tester <span class="mono">2001:db8::1</span></a></td></tr>
+              <tr data-plage="2002::/16"><th scope="row" class="mono">2002::/16</th><td>6to4</td><td>Ancien mécanisme de transition, qui calculait un préfixe IPv6 à partir d’une adresse IPv4 publique.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=2002%3Ac000%3A201%3A%3A1">Tester <span class="mono">2002:c000:201::1</span></a></td></tr>
+              <tr data-plage="3fff::/20"><th scope="row" class="mono">3fff::/20</th><td>Documentation (RFC 9637)</td><td>Plage de documentation plus vaste, ajoutée en 2024 pour illustrer les grands plans d’adressage.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=3fff%3A%3A1">Tester <span class="mono">3fff::1</span></a></td></tr>
+              <tr data-plage="fc00::/7"><th scope="row" class="mono">fc00::/7</th><td>Locale unique (ULA)</td><td>L’équivalent des adresses privées : seul fd00::/8 sert, avec 40 bits tirés au hasard pour éviter les doublons entre sites.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=fd12%3A3456%3A789a%3A%3A1">Tester <span class="mono">fd12:3456:789a::1</span></a></td></tr>
+              <tr data-plage="fe80::/10"><th scope="row" class="mono">fe80::/10</th><td>Lien local</td><td>Adresse automatique de chaque interface, valable sur le seul lien : voisinage (NDP) et passerelle des routeurs. Elle se note avec la zone, fe80::1%eth0.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=fe80%3A%3A1">Tester <span class="mono">fe80::1</span></a></td></tr>
+              <tr data-plage="fec0::/10"><th scope="row" class="mono">fec0::/10</th><td>Site local (obsolète)</td><td>Ancien équivalent des adresses privées, abandonné en 2004 au profit des ULA (RFC 3879).</td><td><a class="lien-test" href="/outils/ipv6.html?ip=fec0%3A%3A1">Tester <span class="mono">fec0::1</span></a></td></tr>
+              <tr data-plage="ff00::/8"><th scope="row" class="mono">ff00::/8</th><td>Multicast</td><td>Remplace la diffusion, qui n’existe pas en IPv6 : ff02::1 joint tous les nœuds du lien, ff02::2 tous les routeurs.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=ff02%3A%3A1">Tester <span class="mono">ff02::1</span></a></td></tr>
+              <tr data-plage="2000::/3"><th scope="row" class="mono">2000::/3</th><td>Unicast global</td><td>Les adresses publiques, routées sur Internet : les opérateurs en attribuent des préfixes /48 à /64.</td><td><a class="lien-test" href="/outils/ipv6.html?ip=2a01%3Acb00%3A%3A1">Tester <span class="mono">2a01:cb00::1</span></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form class="test-adresse" action="/outils/ipv6.html" method="get" aria-labelledby="titre-test-ipv6">
+          <h3 id="titre-test-ipv6">Quel est le type de votre adresse IPv6 ?</h3>
+          <label for="test-ipv6">Adresse IPv6 à tester</label>
+          <div class="reponse-ligne">
+            <input id="test-ipv6" name="ip" type="text" class="mono" value="fe80::1" required autocomplete="off"
+              spellcheck="false" autocapitalize="off" aria-describedby="aide-test-ipv6" />
+            <button type="submit" class="bouton-principal">Analyser l’adresse</button>
+          </div>
+          <p class="aide" id="aide-test-ipv6">
+            Le calculateur IPv6 donne son type, ses formes compressée et étendue, et son préfixe.
+          </p>
+        </form>
+      </section>
+
+      <section aria-labelledby="titre-pieges">
+        <h2 id="titre-pieges">4. Les pièges à connaître</h2>
+        <ul>
+          <li>
+            <strong>Une adresse en 169.254 n’est pas une configuration</strong> : c’est le symptôme d’un serveur DHCP
+            injoignable. Vérifiez le câble, le VLAN du port ou le relais DHCP (<code>ip helper-address</code>).
+          </li>
+          <li>
+            <strong>100.64.0.0/10 n’est pas privée</strong> au sens de la RFC 1918 : elle appartient aux opérateurs.
+            Si votre box reçoit une adresse WAN dans cette plage, vous êtes derrière un CGNAT, et l’ouverture de
+            ports depuis Internet est impossible.
+          </li>
+          <li>
+            <strong>Tout 127.0.0.0/8 boucle</strong>, pas seulement 127.0.0.1 : <code>127.0.0.53</code> est par
+            exemple le résolveur DNS local de systemd sous Linux.
+          </li>
+          <li>
+            <strong>Les exemples doivent utiliser les plages de documentation</strong> : TEST-NET en IPv4,
+            <code>2001:db8::/32</code> en IPv6. Une adresse inventée peut appartenir à quelqu’un.
+          </li>
+          <li>
+            <strong>fe80:: se note avec sa zone</strong> : la même adresse de lien local peut exister sur chaque
+            interface, d’où <code>ping fe80::1%eth0</code> sous Linux ou <code>ping fe80::1%12</code> sous Windows.
+          </li>
+        </ul>
+        <p>
+          Pour découper une plage privée en sous-réseaux, utilisez le
+          <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a> ou le
+          <a href="/outils/vlsm.html">découpage VLSM</a>, puis vérifiez vos acquis avec l’<a href="/outils/entrainement.html">entraînement</a>, qui
+          pose aussi des questions sur ces plages.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-faq">
+        <h2 id="titre-faq">Questions fréquentes</h2>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Quelles sont les plages d’adresses IP privées ?</summary>
+            <div class="faq-reponse">
+              <p>
+                La RFC 1918 en réserve trois : 10.0.0.0/8 (10.0.0.0 à 10.255.255.255), 172.16.0.0/12 (172.16.0.0 à
+                172.31.255.255) et 192.168.0.0/16 (192.168.0.0 à 192.168.255.255). Elles ne sont pas routées sur
+                Internet et chaque réseau interne peut les réutiliser, derrière un NAT.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>La plage 100.64.0.0/10 est-elle privée ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non : c’est l’espace partagé de la RFC 6598, réservé aux opérateurs qui pratiquent le CGNAT. Elle
+                n’est pas routée sur Internet, mais elle ne doit pas servir dans un réseau d’entreprise, au risque
+                d’entrer en conflit avec le réseau de l’opérateur.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Que signifie une adresse IP en 169.254 ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le poste n’a reçu aucune réponse de serveur DHCP et s’est attribué une adresse de lien local
+                (APIPA, RFC 3927). Elle ne permet de joindre que les voisins du même lien, sans passerelle : il faut
+                réparer l’accès au DHCP.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quelles adresses utiliser dans une documentation ?</summary>
+            <div class="faq-reponse">
+              <p>
+                En IPv4, les trois plages TEST-NET de la RFC 5737 : 192.0.2.0/24, 198.51.100.0/24 et 203.0.113.0/24.
+                En IPv6, 2001:db8::/32 (RFC 3849), et 3fff::/20 (RFC 9637) pour les grands plans d’adressage. Elles
+                ne seront jamais attribuées à un réseau réel.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quel est l’équivalent IPv6 des adresses privées ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Les adresses locales uniques (ULA), dans fc00::/7 et en pratique fd00::/8 : le préfixe /48 de
+                chaque site comporte 40 bits tirés au hasard, ce qui rend les doublons improbables. En IPv6, le NAT
+                est rare : les postes ont en plus une adresse globale.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

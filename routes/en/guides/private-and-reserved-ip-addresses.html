@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="RFC 1918, CGNAT 100.64.0.0/10, APIPA, loopback, multicast, TEST-NET, ULA fc00::/7, link-local fe80::/10: every special IP range, with a direct test." />
+    <title>Private and Reserved IP Addresses in IPv4 and IPv6 · Network Tools</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/pages/commun.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu" class="page-info page-guide">
+      <p class="surtitre">Cheat sheet and reference ranges</p>
+      <h1>Private and reserved IP addresses</h1>
+      <p class="chapeau">
+        An address starting with <code>10.</code>, <code>169.254.</code> or <code>fe80::</code> is not like the
+        others: it belongs to a reserved range, with a specific purpose. Here are all the special IPv4 and IPv6 ranges,
+        their scope, their RFC, and a direct test to find out where an address falls.
+      </p>
+      <p class="maj">Updated on <time datetime="2026-12-13">13 December 2026</time>.</p>
+
+      <section aria-labelledby="titre-privees">
+        <h2 id="titre-privees">1. The three private ranges of RFC 1918</h2>
+        <p>
+          Private addresses are reserved for internal networks: no Internet router forwards them, and every
+          organisation can reuse the same ones. To reach the Internet, a router translates them into a public address
+          (NAT).
+        </p>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3 class="mono">10.0.0.0/8</h3>
+            <p>
+              From <code>10.0.0.0</code> to <code>10.255.255.255</code>, subnet mask <code>255.0.0.0</code>:
+              16,777,216 addresses, for large enterprise networks.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3 class="mono">172.16.0.0/12</h3>
+            <p>
+              From <code>172.16.0.0</code> to <code>172.31.255.255</code>, subnet mask <code>255.240.0.0</code>:
+              1,048,576 addresses. Watch out, <code>172.32.0.1</code> is public.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3 class="mono">192.168.0.0/16</h3>
+            <p>
+              From <code>192.168.0.0</code> to <code>192.168.255.255</code>, subnet mask <code>255.255.0.0</code>:
+              65,536 addresses, the choice of home routers and small networks.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="titre-ipv4">
+        <h2 id="titre-ipv4">2. All the special IPv4 ranges</h2>
+        <p>
+          Ranges are sorted by address. The scope tells how far an address can travel: the host itself, the local link,
+          the organisation or the provider’s network.
+        </p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-plages">
+            <caption class="visuellement-cache">Special IPv4 address ranges: type, scope, purpose and test link</caption>
+            <thead>
+              <tr><th scope="col">Range</th><th scope="col">Type</th><th scope="col">Scope</th><th scope="col">Purpose</th><th scope="col">Test</th></tr>
+            </thead>
+            <tbody id="plages-ipv4">
+              <tr data-plage="0.0.0.0/8"><th scope="row" class="mono">0.0.0.0/8</th><td>Current network (“this network”)</td><td>Host</td><td>0.0.0.0 means “this host” at boot time (DHCP request) or “all interfaces” for a listening service; never a destination (RFC 1122).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=0.0.0.0%2F8&amp;ip=0.0.0.0">Test <span class="mono">0.0.0.0</span></a></td></tr>
+              <tr data-plage="10.0.0.0/8"><th scope="row" class="mono">10.0.0.0/8</th><td>Private (RFC 1918)</td><td>Organisation</td><td>Large enterprise and campus networks: 16,777,216 addresses, split into subnets.</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=10.0.0.0%2F8&amp;ip=10.20.30.40">Test <span class="mono">10.20.30.40</span></a></td></tr>
+              <tr data-plage="100.64.0.0/10"><th scope="row" class="mono">100.64.0.0/10</th><td>Shared CGNAT space (RFC 6598)</td><td>Provider</td><td>Between a provider and its subscribers’ routers when it shares one public address between several customers (CGNAT). Not to be used in an internal network.</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=100.64.0.0%2F10&amp;ip=100.72.13.5">Test <span class="mono">100.72.13.5</span></a></td></tr>
+              <tr data-plage="127.0.0.0/8"><th scope="row" class="mono">127.0.0.0/8</th><td>Loopback</td><td>Host</td><td>The host itself: 127.0.0.1 (localhost) is the best known, but the whole /8 loops back (RFC 1122).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=127.0.0.0%2F8&amp;ip=127.0.0.1">Test <span class="mono">127.0.0.1</span></a></td></tr>
+              <tr data-plage="169.254.0.0/16"><th scope="row" class="mono">169.254.0.0/16</th><td>Link-local (APIPA)</td><td>Link</td><td>Address a host gives itself when no DHCP server answers: seeing one means DHCP is down (RFC 3927).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=169.254.0.0%2F16&amp;ip=169.254.10.20">Test <span class="mono">169.254.10.20</span></a></td></tr>
+              <tr data-plage="172.16.0.0/12"><th scope="row" class="mono">172.16.0.0/12</th><td>Private (RFC 1918)</td><td>Organisation</td><td>From 172.16.0.0 to 172.31.255.255: 1,048,576 addresses. Docker takes its networks from it (172.17.0.0/16).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=172.16.0.0%2F12&amp;ip=172.20.1.1">Test <span class="mono">172.20.1.1</span></a></td></tr>
+              <tr data-plage="192.0.0.0/24"><th scope="row" class="mono">192.0.0.0/24</th><td>IETF protocol assignments</td><td>Reserved</td><td>IETF protocol assignments, such as 192.0.0.0/29 for the DS-Lite transition (RFC 6890).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=192.0.0.0%2F24&amp;ip=192.0.0.1">Test <span class="mono">192.0.0.1</span></a></td></tr>
+              <tr data-plage="192.0.2.0/24"><th scope="row" class="mono">192.0.2.0/24</th><td>Documentation (TEST-NET-1)</td><td>Examples</td><td>Addresses for examples in courses, documentation and RFCs (RFC 5737).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=192.0.2.0%2F24&amp;ip=192.0.2.10">Test <span class="mono">192.0.2.10</span></a></td></tr>
+              <tr data-plage="192.168.0.0/16"><th scope="row" class="mono">192.168.0.0/16</th><td>Private (RFC 1918)</td><td>Organisation</td><td>Home networks and small businesses: 65,536 addresses, almost always used as /24s.</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=192.168.0.0%2F16&amp;ip=192.168.1.10">Test <span class="mono">192.168.1.10</span></a></td></tr>
+              <tr data-plage="198.18.0.0/15"><th scope="row" class="mono">198.18.0.0/15</th><td>Benchmarking (RFC 2544)</td><td>Lab</td><td>Test benches for network equipment, isolated from the Internet.</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=198.18.0.0%2F15&amp;ip=198.18.0.1">Test <span class="mono">198.18.0.1</span></a></td></tr>
+              <tr data-plage="198.51.100.0/24"><th scope="row" class="mono">198.51.100.0/24</th><td>Documentation (TEST-NET-2)</td><td>Examples</td><td>Second example range of RFC 5737.</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=198.51.100.0%2F24&amp;ip=198.51.100.10">Test <span class="mono">198.51.100.10</span></a></td></tr>
+              <tr data-plage="203.0.113.0/24"><th scope="row" class="mono">203.0.113.0/24</th><td>Documentation (TEST-NET-3)</td><td>Examples</td><td>Third example range of RFC 5737, often used for a fictitious public address.</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=203.0.113.0%2F24&amp;ip=203.0.113.10">Test <span class="mono">203.0.113.10</span></a></td></tr>
+              <tr data-plage="224.0.0.0/4"><th scope="row" class="mono">224.0.0.0/4</th><td>Multicast</td><td>Depends on the group</td><td>Sending to a group of hosts: 224.0.0.0/24 stays on the link (OSPF 224.0.0.5, VRRP 224.0.0.18), 239.0.0.0/8 within the organisation (RFC 5771).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=224.0.0.0%2F4&amp;ip=224.0.0.5">Test <span class="mono">224.0.0.5</span></a></td></tr>
+              <tr data-plage="240.0.0.0/4"><th scope="row" class="mono">240.0.0.0/4</th><td>Reserved (future use)</td><td>Reserved</td><td>Former class E, rejected by most systems (RFC 1112).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=240.0.0.0%2F4&amp;ip=240.0.0.1">Test <span class="mono">240.0.0.1</span></a></td></tr>
+              <tr data-plage="255.255.255.255/32"><th scope="row" class="mono">255.255.255.255/32</th><td>Limited broadcast</td><td>Link</td><td>Broadcast to the whole local network, never forwarded by a router: it is the destination of the DHCP DISCOVER request (RFC 919).</td><td><a class="lien-test" href="/en/tools/ip-in-subnet-overlap.html?reseaux=255.255.255.255%2F32&amp;ip=255.255.255.255">Test <span class="mono">255.255.255.255</span></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form class="test-adresse" action="/en/tools/ip-in-subnet-overlap.html" method="get" aria-labelledby="titre-test-ipv4">
+          <h3 id="titre-test-ipv4">Where does your IPv4 address fall?</h3>
+          <input type="hidden" name="reseaux" value="Current network this network 0.0.0.0/8&#10;Private RFC 1918 10.0.0.0/8&#10;Shared CGNAT space RFC 6598 100.64.0.0/10&#10;Loopback 127.0.0.0/8&#10;Link-local APIPA 169.254.0.0/16&#10;Private RFC 1918 172.16.0.0/12&#10;IETF protocol assignments 192.0.0.0/24&#10;Documentation TEST-NET-1 192.0.2.0/24&#10;Private RFC 1918 192.168.0.0/16&#10;Benchmarking RFC 2544 198.18.0.0/15&#10;Documentation TEST-NET-2 198.51.100.0/24&#10;Documentation TEST-NET-3 203.0.113.0/24&#10;Multicast 224.0.0.0/4&#10;Reserved future use 240.0.0.0/4&#10;Limited broadcast 255.255.255.255/32" />
+          <label for="test-ipv4">IPv4 address to test</label>
+          <div class="reponse-ligne">
+            <input id="test-ipv4" name="ip" type="text" class="mono" value="100.72.13.5" required autocomplete="off"
+              spellcheck="false" autocapitalize="off" aria-describedby="aide-test-ipv4" />
+            <button type="submit" class="bouton-principal">Test the address</button>
+          </div>
+          <p class="aide" id="aide-test-ipv4">
+            The IP in subnet checker opens with the 15 ranges of the table and shows the one that contains the address.
+          </p>
+        </form>
+      </section>
+
+      <section aria-labelledby="titre-ipv6">
+        <h2 id="titre-ipv6">3. The special IPv6 ranges</h2>
+        <p>
+          In IPv6, each interface carries several addresses at once: at least a link-local address, and often a global
+          address and a ULA. The prefix is enough to recognise their role.
+        </p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-plages">
+            <caption class="visuellement-cache">Special IPv6 address ranges: type, purpose and test link</caption>
+            <thead>
+              <tr><th scope="col">Range</th><th scope="col">Type</th><th scope="col">Purpose</th><th scope="col">Test</th></tr>
+            </thead>
+            <tbody id="plages-ipv6">
+              <tr data-plage="::/128"><th scope="row" class="mono">::/128</th><td>Unspecified</td><td>No address: source of a host that does not have its own yet, or “all interfaces” for a listening service.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=%3A%3A">Test <span class="mono">::</span></a></td></tr>
+              <tr data-plage="::1/128"><th scope="row" class="mono">::1/128</th><td>Loopback</td><td>The host itself, like 127.0.0.1 in IPv4: a single address, not a whole network.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=%3A%3A1">Test <span class="mono">::1</span></a></td></tr>
+              <tr data-plage="::ffff:0:0/96"><th scope="row" class="mono">::ffff:0:0/96</th><td>IPv4-mapped</td><td>An IPv4 address seen by an IPv6 program, written ::ffff:192.0.2.1; it does not travel on the network.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=%3A%3Affff%3A192.0.2.1">Test <span class="mono">::ffff:192.0.2.1</span></a></td></tr>
+              <tr data-plage="64:ff9b::/96"><th scope="row" class="mono">64:ff9b::/96</th><td>NAT64 translation (RFC 6052)</td><td>Prefix of NAT64 gateways, which give IPv6-only networks access to IPv4 sites.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=64%3Aff9b%3A%3Ac000%3A201">Test <span class="mono">64:ff9b::c000:201</span></a></td></tr>
+              <tr data-plage="2001::/32"><th scope="row" class="mono">2001::/32</th><td>Teredo</td><td>Former tunnel of IPv6 inside UDP, to get through the NAT of IPv4 networks; abandoned today.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=2001%3A0%3A4136%3Ae378%3A%3A1">Test <span class="mono">2001:0:4136:e378::1</span></a></td></tr>
+              <tr data-plage="2001:db8::/32"><th scope="row" class="mono">2001:db8::/32</th><td>Documentation (RFC 3849)</td><td>Addresses for examples and documentation, the equivalent of TEST-NET.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=2001%3Adb8%3A%3A1">Test <span class="mono">2001:db8::1</span></a></td></tr>
+              <tr data-plage="2002::/16"><th scope="row" class="mono">2002::/16</th><td>6to4</td><td>Former transition mechanism, which derived an IPv6 prefix from a public IPv4 address.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=2002%3Ac000%3A201%3A%3A1">Test <span class="mono">2002:c000:201::1</span></a></td></tr>
+              <tr data-plage="3fff::/20"><th scope="row" class="mono">3fff::/20</th><td>Documentation (RFC 9637)</td><td>Larger documentation range, added in 2024 to illustrate large addressing plans.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=3fff%3A%3A1">Test <span class="mono">3fff::1</span></a></td></tr>
+              <tr data-plage="fc00::/7"><th scope="row" class="mono">fc00::/7</th><td>Unique local address (ULA)</td><td>The equivalent of private addresses: only fd00::/8 is used, with 40 random bits to avoid duplicates between sites.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=fd12%3A3456%3A789a%3A%3A1">Test <span class="mono">fd12:3456:789a::1</span></a></td></tr>
+              <tr data-plage="fe80::/10"><th scope="row" class="mono">fe80::/10</th><td>Link-local</td><td>Automatic address of every interface, valid on that link only: neighbour discovery (NDP) and router gateway. It is written with its zone, fe80::1%eth0.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=fe80%3A%3A1">Test <span class="mono">fe80::1</span></a></td></tr>
+              <tr data-plage="fec0::/10"><th scope="row" class="mono">fec0::/10</th><td>Site-local (deprecated)</td><td>Former equivalent of private addresses, abandoned in 2004 in favour of ULAs (RFC 3879).</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=fec0%3A%3A1">Test <span class="mono">fec0::1</span></a></td></tr>
+              <tr data-plage="ff00::/8"><th scope="row" class="mono">ff00::/8</th><td>Multicast</td><td>Replaces broadcast, which does not exist in IPv6: ff02::1 reaches every node on the link, ff02::2 every router.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=ff02%3A%3A1">Test <span class="mono">ff02::1</span></a></td></tr>
+              <tr data-plage="2000::/3"><th scope="row" class="mono">2000::/3</th><td>Global unicast</td><td>Public addresses, routed on the Internet: providers assign /48 to /64 prefixes from it.</td><td><a class="lien-test" href="/en/tools/ipv6-calculator.html?ip=2a01%3Acb00%3A%3A1">Test <span class="mono">2a01:cb00::1</span></a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <form class="test-adresse" action="/en/tools/ipv6-calculator.html" method="get" aria-labelledby="titre-test-ipv6">
+          <h3 id="titre-test-ipv6">What type is your IPv6 address?</h3>
+          <label for="test-ipv6">IPv6 address to test</label>
+          <div class="reponse-ligne">
+            <input id="test-ipv6" name="ip" type="text" class="mono" value="fe80::1" required autocomplete="off"
+              spellcheck="false" autocapitalize="off" aria-describedby="aide-test-ipv6" />
+            <button type="submit" class="bouton-principal">Analyse the address</button>
+          </div>
+          <p class="aide" id="aide-test-ipv6">
+            The IPv6 calculator gives its type, its compressed and expanded forms, and its prefix.
+          </p>
+        </form>
+      </section>
+
+      <section aria-labelledby="titre-pieges">
+        <h2 id="titre-pieges">4. Traps to know</h2>
+        <ul>
+          <li>
+            <strong>A 169.254 address is not a configuration</strong>: it is the symptom of an unreachable DHCP server.
+            Check the cable, the VLAN of the port or the DHCP relay (<code>ip helper-address</code>).
+          </li>
+          <li>
+            <strong>100.64.0.0/10 is not private</strong> in the RFC 1918 sense: it belongs to providers. If your router
+            gets a WAN address in this range, you are behind a CGNAT, and opening ports from the Internet is impossible.
+          </li>
+          <li>
+            <strong>All of 127.0.0.0/8 loops back</strong>, not only 127.0.0.1: <code>127.0.0.53</code> is for example
+            the local DNS resolver of systemd on Linux.
+          </li>
+          <li>
+            <strong>Examples should use the documentation ranges</strong>: TEST-NET in IPv4, <code>2001:db8::/32</code>
+            in IPv6. A made-up address may belong to someone.
+          </li>
+          <li>
+            <strong>fe80:: is written with its zone</strong>: the same link-local address can exist on every interface,
+            hence <code>ping fe80::1%eth0</code> on Linux or <code>ping fe80::1%12</code> on Windows.
+          </li>
+        </ul>
+        <p>
+          To split a private range into subnets, use the <a href="/en/tools/subnet-calculator.html">subnet calculator</a>
+          or the <a href="/en/tools/vlsm-calculator.html">VLSM calculator</a>, then test yourself with the
+          <a href="/en/tools/subnetting-practice.html">subnetting practice</a>, which also asks questions about these
+          ranges.
+        </p>
+      </section>
+
+      <section aria-labelledby="titre-faq">
+        <h2 id="titre-faq">Frequently asked questions</h2>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>What are the private IP address ranges?</summary>
+            <div class="faq-reponse">
+              <p>
+                RFC 1918 reserves three: 10.0.0.0/8 (10.0.0.0 to 10.255.255.255), 172.16.0.0/12 (172.16.0.0 to
+                172.31.255.255) and 192.168.0.0/16 (192.168.0.0 to 192.168.255.255). They are not routed on the
+                Internet and every internal network can reuse them, behind a NAT.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Is the 100.64.0.0/10 range private?</summary>
+            <div class="faq-reponse">
+              <p>
+                No: it is the shared address space of RFC 6598, reserved for providers that use CGNAT. It is not routed
+                on the Internet, but it must not be used in an enterprise network, at the risk of clashing with the
+                provider’s network.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What does a 169.254 IP address mean?</summary>
+            <div class="faq-reponse">
+              <p>
+                The host got no answer from a DHCP server and gave itself a link-local address (APIPA, RFC 3927). It
+                can only reach neighbours on the same link, with no gateway: access to DHCP has to be fixed.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Which addresses should I use in documentation?</summary>
+            <div class="faq-reponse">
+              <p>
+                In IPv4, the three TEST-NET ranges of RFC 5737: 192.0.2.0/24, 198.51.100.0/24 and 203.0.113.0/24. In
+                IPv6, 2001:db8::/32 (RFC 3849), and 3fff::/20 (RFC 9637) for large addressing plans. They will never be
+                assigned to a real network.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is the IPv6 equivalent of private addresses?</summary>
+            <div class="faq-reponse">
+              <p>
+                Unique local addresses (ULA), in fc00::/7 and in practice fd00::/8: the /48 prefix of each site holds 40
+                random bits, which makes duplicates unlikely. In IPv6, NAT is rare: hosts also have a global address.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f7fb" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0e16" />
+    <meta name="description" content="Dessinez votre schéma réseau en quelques lignes : VLAN, passerelles, routage inter-VLAN et configuration Cisco. Export PNG HD et SVG, lien partageable." />
+    <title>Schéma réseau VLAN et plan d’adressage en ligne · Outils réseau</title>
+    <script>
+      try { const t = localStorage.getItem('theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script type="module" src="/src/pages/outils/schema-reseau.js"></script>
+  </head>
+  <body>
+    <header id="entete"></header>
+    <main id="contenu">
+      <h1>Schéma réseau et plan d’adressage</h1>
+      <p class="chapeau">
+        Décrivez vos sous-réseaux, une ligne par VLAN : le schéma se dessine à mesure, avec les interfaces, les
+        masques et les passerelles. Téléchargez-le en image pour un rapport de TP, un dossier ou un post, ou
+        partagez-le par un simple lien.
+      </p>
+
+      <form class="saisie" id="formulaire" novalidate>
+        <div class="reglages-schema">
+          <div>
+            <label for="titre">Titre du schéma</label>
+            <input id="titre" name="titre" type="text" value="Réseau PME · 3 VLAN" maxlength="80" autocomplete="off" />
+          </div>
+          <div>
+            <label for="methode">Routage inter-VLAN</label>
+            <select id="methode" name="methode">
+              <option value="trunk" selected>Router-on-a-stick (trunk 802.1Q)</option>
+              <option value="l3">Commutateur de niveau 3 (SVI)</option>
+              <option value="routeur">Routage traditionnel (un port par réseau)</option>
+            </select>
+          </div>
+          <div>
+            <label for="equipement">Nom du routeur ou du commutateur de niveau 3</label>
+            <input id="equipement" name="equipement" type="text" value="R1" maxlength="30" autocomplete="off"
+              spellcheck="false" autocapitalize="characters" />
+          </div>
+          <div>
+            <label for="interfaces">Nommage des ports</label>
+            <select id="interfaces" name="interfaces">
+              <option value="g0-0" selected>GigabitEthernet0/0/x (routeur ISR 4000)</option>
+              <option value="g0">GigabitEthernet0/x (routeur ISR 1900, 2900)</option>
+              <option value="fa0">FastEthernet0/x (routeur 1841, 2811)</option>
+              <option value="g1-0">GigabitEthernet1/0/x (Catalyst 3650, 9300)</option>
+            </select>
+          </div>
+          <div>
+            <label for="wan">Lien WAN vers Internet <span class="facultatif">(facultatif)</span></label>
+            <input id="wan" name="wan" type="text" value="203.0.113.2/30" autocomplete="off" spellcheck="false"
+              autocapitalize="off" aria-describedby="aide-wan" />
+            <p class="aide" id="aide-wan">Adresse du routeur et masque. Videz le champ pour un réseau isolé.</p>
+          </div>
+          <div>
+            <label for="passerelle">Passerelle de chaque réseau</label>
+            <select id="passerelle" name="passerelle" aria-describedby="aide-passerelle">
+              <option value="premiere" selected>Première adresse utilisable (.1)</option>
+              <option value="derniere">Dernière adresse utilisable (.254)</option>
+            </select>
+            <p class="aide" id="aide-passerelle">Sauf si la ligne en indique une.</p>
+          </div>
+        </div>
+
+        <label for="reseaux" class="espace">Sous-réseaux, un par ligne</label>
+        <p class="aide" id="aide-reseaux">
+          <code>Nom ; VLAN ; réseau/préfixe ; passerelle</code>, la passerelle étant facultative. Un tableau copié
+          depuis un tableur, ou exporté par le <a href="/outils/vlsm.html">découpage VLSM</a>, se colle tel quel.
+        </p>
+        <textarea id="reseaux" name="reseaux" rows="6" autocomplete="off" spellcheck="false"
+          aria-describedby="aide-reseaux">Administration ; VLAN 10 ; 192.168.10.0/24
+Comptabilité ; VLAN 20 ; 192.168.20.0/24
+Wi-Fi invités ; VLAN 30 ; 192.168.30.0/24</textarea>
+        <p class="erreur" id="erreur" aria-live="polite"></p>
+
+        <details class="import-vlsm">
+          <summary>Importer un découpage VLSM</summary>
+          <div class="import-corps">
+            <p class="aide">
+              Les sous-réseaux sont calculés comme dans le <a href="/outils/vlsm.html">découpage VLSM</a>, puis
+              numérotés VLAN 10, 20, 30… Ils remplacent la liste ci-dessus.
+            </p>
+            <label for="vlsm-reseau">Réseau à découper</label>
+            <input id="vlsm-reseau" name="vlsm-reseau" type="text" value="192.168.0.0/22" autocomplete="off"
+              spellcheck="false" autocapitalize="off" aria-describedby="vlsm-erreur" />
+            <label for="vlsm-besoins" class="espace">Besoins en hôtes</label>
+            <p class="aide" id="aide-vlsm-besoins">Un sous-réseau par ligne : un nom puis le nombre d’hôtes.</p>
+            <textarea id="vlsm-besoins" name="vlsm-besoins" rows="4" autocomplete="off" spellcheck="false"
+              aria-describedby="aide-vlsm-besoins vlsm-erreur">Postes 200
+Wi-Fi 120
+Téléphonie 50
+Serveurs 20</textarea>
+            <button type="button" id="vlsm-importer" class="bouton-secondaire">Remplacer par ce découpage</button>
+            <p class="erreur" id="vlsm-erreur" aria-live="polite"></p>
+          </div>
+        </details>
+      </form>
+
+      <section id="resultat" aria-labelledby="titre-resultat">
+        <h2 id="titre-resultat">Schéma</h2>
+        <p id="resume"></p>
+        <div class="schema-barre">
+          <div class="schema-theme">
+            <label for="theme-schema">Thème du schéma</label>
+            <select id="theme-schema" name="theme">
+              <option value="auto" selected>Comme le site</option>
+              <option value="clair">Clair</option>
+              <option value="sombre">Sombre</option>
+            </select>
+          </div>
+          <div class="boutons" id="exports-image"></div>
+        </div>
+        <div class="schema-cadre" id="schema"></div>
+        <p class="aide schema-legende">
+          L’image téléchargée est identique à l’aperçu. Sur un petit écran, faites défiler le schéma
+          horizontalement.
+        </p>
+        <div id="remarques" hidden></div>
+
+        <h2>Plan d’adressage</h2>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-liste tableau-plan">
+            <caption class="visuellement-cache">Plan d’adressage : un sous-réseau par ligne</caption>
+            <thead>
+              <tr>
+                <th scope="col">Nom</th>
+                <th scope="col">VLAN</th>
+                <th scope="col">Réseau</th>
+                <th scope="col">Masque</th>
+                <th scope="col">Passerelle</th>
+                <th scope="col">Premier hôte</th>
+                <th scope="col">Dernier hôte</th>
+                <th scope="col">Diffusion</th>
+                <th scope="col">Hôtes</th>
+                <th scope="col">Interface</th>
+              </tr>
+            </thead>
+            <tbody id="lignes-plan"></tbody>
+          </table>
+        </div>
+        <div class="boutons" id="exports-plan"></div>
+
+        <h2>Configuration Cisco IOS</h2>
+        <p class="aide">
+          Commandes prêtes à coller dans la console, en mode privilégié (après <code>enable</code>), par exemple dans
+          Packet Tracer. Relisez-les et adaptez les numéros de ports à votre câblage.
+        </p>
+        <div id="configs"></div>
+      </section>
+
+      <section class="guide" aria-labelledby="titre-guide">
+        <h2 id="titre-guide">Concevoir un plan d’adressage avec des VLAN</h2>
+        <p>
+          Un VLAN sépare les postes d’un même commutateur en réseaux distincts : chaque VLAN reçoit son propre
+          sous-réseau IP et sa passerelle. Pour que les VLAN communiquent, un équipement de niveau 3 doit router
+          entre eux. Trois architectures existent, et l’outil dessine chacune.
+        </p>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h3>Router-on-a-stick</h3>
+            <p>
+              Un seul port du routeur, relié en trunk 802.1Q au commutateur, porte tous les VLAN : une
+              sous-interface par VLAN (<code>G0/0/1.10</code>, <code>G0/0/1.20</code>…), chacune avec la passerelle
+              de son réseau. Économique, c’est le classique des PME et des travaux pratiques ; le lien unique
+              limite le débit entre VLAN.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Commutateur de niveau 3</h3>
+            <p>
+              Le commutateur de cœur route lui-même entre les VLAN grâce à ses interfaces virtuelles (SVI,
+              <code>interface Vlan10</code>), après la commande <code>ip routing</code>. Le routage se fait à la
+              vitesse du commutateur : c’est l’architecture des campus et des réseaux d’entreprise.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h3>Routage traditionnel</h3>
+            <p>
+              Un port physique du routeur par réseau. Simple à comprendre, mais le nombre de ports limite vite le
+              nombre de VLAN : cette méthode ne convient qu’à deux ou trois réseaux.
+            </p>
+          </article>
+        </div>
+
+        <h3>Exemple : une PME avec trois VLAN</h3>
+        <ol class="etapes">
+          <li>
+            <strong>Un VLAN par usage.</strong> Administration (VLAN 10), comptabilité (VLAN 20) et Wi-Fi invités
+            (VLAN 30) : chaque service est isolé, et le trafic entre eux passe par le routeur, où il peut être
+            filtré.
+          </li>
+          <li>
+            <strong>Un réseau par VLAN.</strong> Le numéro du VLAN se retrouve dans le troisième octet :
+            <code>192.168.10.0/24</code> pour le VLAN 10, <code>192.168.20.0/24</code> pour le VLAN 20. Le plan se
+            lit d’un coup d’œil.
+          </li>
+          <li>
+            <strong>Une passerelle par réseau.</strong> Par convention la première adresse utilisable :
+            <code>192.168.10.1</code>, <code>192.168.20.1</code>… Les postes la reçoivent par DHCP avec leur
+            adresse.
+          </li>
+          <li>
+            <strong>Un trunk entre le routeur et le commutateur.</strong> Les sous-interfaces
+            <code>G0/0/1.10</code>, <code>.20</code> et <code>.30</code> étiquettent les trames avec
+            <code>encapsulation dot1Q</code> ; côté commutateur, le port relié au routeur passe en
+            <code>switchport mode trunk</code>.
+          </li>
+        </ol>
+
+        <h3>Bonnes pratiques</h3>
+        <ul>
+          <li>Ne placez pas d’utilisateurs dans le VLAN 1 : c’est le VLAN par défaut de tous les ports Cisco.</li>
+          <li>Réservez un VLAN de gestion (souvent le 99) aux adresses d’administration des équipements.</li>
+          <li>
+            Dimensionnez chaque réseau d’après son besoin avec le <a href="/outils/vlsm.html">découpage VLSM</a>,
+            en prévoyant la croissance, puis importez le résultat ici.
+          </li>
+          <li>Gardez la même convention de passerelle sur tous les réseaux : toujours .1, ou toujours .254.</li>
+        </ul>
+
+        <h3>Questions fréquentes</h3>
+        <div class="faq">
+          <details class="faq-question">
+            <summary>Mon schéma est-il enregistré quelque part ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non. Le schéma est calculé et dessiné dans votre navigateur, sans compte ni serveur. Le lien
+                partagé contient la saisie dans son adresse : la personne qui l’ouvre voit exactement le même
+                schéma.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment importer un découpage VLSM ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Trois façons : la rubrique « Importer un découpage VLSM » sous la liste, le lien « Dessiner le
+                schéma de ce plan » de l’outil de découpage VLSM, ou un simple copier-coller de son export CSV ou
+                Markdown, dont la ligne d’en-tête est reconnue.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Router-on-a-stick ou commutateur de niveau 3 : lequel choisir ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le router-on-a-stick suffit quand le trafic entre VLAN reste modeste : il ne demande qu’un routeur
+                et un commutateur ordinaire. Dès que les VLAN échangent beaucoup (serveurs, campus), le commutateur
+                de niveau 3 route sans goulot d’étranglement, à la vitesse de ses ports.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>La configuration Cisco générée fonctionne-t-elle dans Packet Tracer ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Oui : ce sont des commandes IOS standard. Choisissez le nommage des ports de votre modèle (par
+                exemple GigabitEthernet0/x pour un routeur 2911), collez les commandes en mode privilégié, puis
+                vérifiez avec <code>show ip interface brief</code> et un ping entre deux VLAN.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>La passerelle doit-elle être la première adresse du réseau ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non, c’est une convention : n’importe quelle adresse d’hôte du réseau convient. Choisissez la
+                dernière dans les réglages, ou écrivez-la en quatrième champ d’une ligne, par exemple
+                <code>Serveurs ; VLAN 30 ; 172.16.30.0/24 ; 172.16.30.254</code>.
+              </p>
+            </div>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer id="pied"></footer>
+  </body>
+</html>

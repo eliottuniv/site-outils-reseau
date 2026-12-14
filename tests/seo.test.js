@@ -11,7 +11,8 @@ import {
   texteBrut,
   typePage,
   urlPage,
-} from '../scripts/seo.js';
+} from '../build/seo.js';
+import { lirePage } from './pages.js';
 
 const SITE = 'https://exemple.github.io/site/';
 const IMAGE = { url: `${SITE}og.png`, largeur: 1200, hauteur: 630, alt: 'Aperçu' };
@@ -303,7 +304,7 @@ describe('pages du site', () => {
     'mentions-legales.html',
     'politique-confidentialite.html',
   ];
-  const metas = chemins.map((chemin) => lireMeta(readFileSync(resolve(racine, chemin), 'utf8')));
+  const metas = chemins.map((chemin) => lireMeta(lirePage(chemin)));
 
   it('ont un titre et une description uniques et de longueur raisonnable', () => {
     expect(new Set(metas.map((m) => m.titre)).size).toBe(chemins.length);
@@ -330,7 +331,7 @@ describe('pages du site', () => {
   it('ont une page 404 construite, hors du sitemap, au titre et à la description propres', () => {
     const config = readFileSync(resolve(racine, 'vite.config.js'), 'utf8');
     expect(config).toContain("const pageErreur = { 404: '404.html' }");
-    const erreur = lireMeta(readFileSync(resolve(racine, '404.html'), 'utf8'));
+    const erreur = lireMeta(lirePage('404.html'));
     expect(metas.map((m) => m.titre)).not.toContain(erreur.titre);
     expect(erreur.description.length).toBeGreaterThanOrEqual(100);
     expect(erreur.description.length).toBeLessThanOrEqual(170);
@@ -343,7 +344,7 @@ describe('pages du site', () => {
   });
   it('ne lient que des pages qui existent', () => {
     for (const chemin of [...chemins, '404.html']) {
-      const html = readFileSync(resolve(racine, chemin), 'utf8');
+      const html = lirePage(chemin);
       for (const [, cible] of html.matchAll(/href="\/([^"#?]*)/g)) {
         if (cible === '' || !cible.endsWith('.html')) continue;
         expect(chemins, `${chemin} → /${cible}`).toContain(cible);
@@ -352,7 +353,7 @@ describe('pages du site', () => {
   });
   it('déclarent une couleur de barre pour le thème clair et pour le sombre', () => {
     for (const chemin of [...chemins, '404.html']) {
-      const html = readFileSync(resolve(racine, chemin), 'utf8');
+      const html = lirePage(chemin);
       expect(html, chemin).toContain('name="theme-color" media="(prefers-color-scheme: light)"');
       expect(html, chemin).toContain('name="theme-color" media="(prefers-color-scheme: dark)"');
     }

@@ -1,14 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { contient, parseReseaux } from '../src/lib/appartenance.js';
-import { definirLangue } from '../src/lib/i18n.js';
-import { parseAdresseEtMasque, parseIPv4, typeAdresse } from '../src/lib/ipv4.js';
-import { parseIPv6, parseIPv6AvecPrefixe, typeIPv6 } from '../src/lib/ipv6.js';
-import { compteLignes, correspond, lirePlages, normaliser } from '../src/lib/ports.js';
+import { contient, parseReseaux } from '../src/core/appartenance.js';
+import { parseAdresseEtMasque, parseIPv4, typeAdresse } from '../src/core/ipv4/index.js';
+import { parseIPv6, parseIPv6AvecPrefixe, typeIPv6 } from '../src/core/ipv6/index.js';
+import { compteLignes, correspond, lirePlages, normaliser } from '../src/core/ports.js';
+import { definirLangue } from '../src/i18n/index.js';
+import { lirePage } from './pages.js';
 
 const racine = resolve(import.meta.dirname, '..');
-const lire = (/** @type {string} */ chemin) => readFileSync(resolve(racine, chemin), 'utf8');
+const _lire = (/** @type {string} */ chemin) => readFileSync(resolve(racine, chemin), 'utf8');
 
 /** Texte visible d'un fragment HTML : balises retirées, entités courantes décodées. @param {string} html */
 const texte = (html) =>
@@ -25,7 +26,7 @@ const texte = (html) =>
 const cellules = (html) => [...html.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((m) => m[1]);
 
 describe('filtre du tableau des ports', () => {
-  /** @param {Partial<import('../src/lib/ports.js').EntreePort>} e */
+  /** @param {Partial<import('../src/core/ports.js').EntreePort>} e */
   const entree = (e) => ({ plages: [], transports: ['tcp'], categorie: 'web', texte: '', ...e });
   const tous = { recherche: '', transport: '', categorie: '' };
 
@@ -91,7 +92,7 @@ const PORTS = {
 
 describe.each(/** @type {const} */ (['fr', 'en']))('guide des ports TCP et UDP (%s)', (langue) => {
   const textes = PORTS[langue];
-  const html = lire(textes.chemin);
+  const html = lirePage(textes.chemin);
   const corps = [...html.matchAll(/<tbody data-categorie="([a-z]+)">([\s\S]*?)<\/tbody>/g)];
   const lignes = corps.flatMap(([, categorie, contenu]) =>
     [
@@ -188,7 +189,7 @@ describe.each(/** @type {const} */ (['fr', 'en']))('guide des ports TCP et UDP (
   it('reste lisible sans JavaScript : le formulaire de filtre n’apparaît qu’avec le script', () => {
     expect(html).toMatch(/<form class="filtres-ports" id="filtres" hidden>/);
     expect(html).toContain('<tbody id="aucun-port" hidden>');
-    expect(html).toContain('<script type="module" src="/src/ui/guide-ports.js"></script>');
+    expect(html).toContain('<script type="module" src="/src/pages/fiches/ports.js"></script>');
   });
 });
 
@@ -211,7 +212,7 @@ describe.each(/** @type {const} */ (['fr', 'en']))('guide des adresses privées 
   // Les types écrits dans le tableau sont ceux que calcule le site dans la langue de la page.
   beforeAll(() => definirLangue(langue));
   afterAll(() => definirLangue('fr'));
-  const html = lire(chemins.chemin);
+  const html = lirePage(chemins.chemin);
   /** @param {string} id */
   const lignes = (id) =>
     [
@@ -236,7 +237,7 @@ describe.each(/** @type {const} */ (['fr', 'en']))('guide des adresses privées 
       expect(lien.searchParams.get('reseaux')).toBe(plage);
       const exemple = parseIPv4(lien.searchParams.get('ip') ?? '');
       const bloc = { debut: adresse, fin: adresse + 2 ** (32 - prefixe) - 1 };
-      expect(contient(exemple, /** @type {import('../src/lib/appartenance.js').Reseau} */ (bloc)), plage).toBe(true);
+      expect(contient(exemple, /** @type {import('../src/core/appartenance.js').Reseau} */ (bloc)), plage).toBe(true);
       expect(typeAdresse(exemple), plage).toBe(cases[1]);
     }
   });
