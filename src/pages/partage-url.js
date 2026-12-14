@@ -7,7 +7,7 @@
 import { boutonCopier } from '../components/ui/resultats.js';
 import { ErreurSaisie } from '../core/ipv4/index.js';
 import { COCHE, ecrireEtat, lireEtat } from '../core/partage.js';
-import { tr } from '../i18n/index.js';
+import { textes } from '../i18n/partage.js';
 import { creer } from './commun.js';
 
 /** @typedef {HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement} Champ */
@@ -43,11 +43,7 @@ const defautDe = (/** @type {Champ} */ c) => {
  */
 export function partagerParURL(
   liste,
-  {
-    groupes = [],
-    aide = tr('Le lien conserve vos saisies.', 'The link keeps what you typed.'),
-    bouton = tr('Copier le lien', 'Copy link'),
-  } = {},
+  { groupes = [], aide = textes().lienConserveSaisies, bouton = textes().copierLien } = {},
 ) {
   const champs = new Map(liste);
   const cles = [...champs.keys()];
@@ -151,7 +147,7 @@ export function partagerParURL(
 function ajouterBoutonPartage(url, aide, texte) {
   const titre = document.querySelector('main h1');
   if (!titre) return;
-  const bouton = boutonCopier(url, tr('Lien vers ce résultat', 'Link to this result'), texte);
+  const bouton = boutonCopier(url, textes().lienVersResultat, texte);
   bouton.setAttribute('aria-describedby', 'aide-partage');
   const zone = creer('div', { class: 'partage' });
   zone.append(bouton, creer('span', { class: 'aide', id: 'aide-partage' }, aide));

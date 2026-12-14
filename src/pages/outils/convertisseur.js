@@ -2,7 +2,8 @@ import { ajouterExemples } from '../../components/ui/exemples.js';
 import { afficherLignes, element, gestionSaisie } from '../../components/ui/resultats.js';
 import { convertirAdresse, convertirMasque, parseNombre, versToutesBases } from '../../core/conversion.js';
 import { ErreurSaisie } from '../../core/ipv4/index.js';
-import { nombre, tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/conversion.js';
+import { nombre } from '../../i18n/index.js';
 import { partagerParURL } from '../partage-url.js';
 
 // --- Décimal / binaire / hexadécimal : trois champs synchronisés -----------------------------
@@ -58,9 +59,9 @@ synchroniserBases(/** @type {Base[]} */ (['bin', 'hex']).find((b) => restaures.h
 ajouterExemples(
   element('formulaire-bases', HTMLFormElement),
   [
-    { libelle: tr('Octet plein 255', 'Full octet 255'), valeurs: [[champsBases.dec, '255']] },
-    { libelle: tr('Binaire 11000000', 'Binary 11000000'), valeurs: [[champsBases.bin, '11000000']] },
-    { libelle: tr('Hexadécimal C0A8', 'Hexadecimal C0A8'), valeurs: [[champsBases.hex, 'C0A8']] },
+    { libelle: textes().octetPlein, valeurs: [[champsBases.dec, '255']] },
+    { libelle: textes().binaire2, valeurs: [[champsBases.bin, '11000000']] },
+    { libelle: textes().hexadecimalC0a8, valeurs: [[champsBases.hex, 'C0A8']] },
   ],
   synchroniser,
 );
@@ -76,11 +77,11 @@ const executerMasque = gestionSaisie(
 function calculerMasque() {
   const m = convertirMasque(champMasque.value);
   afficherLignes(element('lignes-masque', HTMLTableSectionElement), [
-    { libelle: tr('Préfixe CIDR', 'CIDR prefix'), valeur: m.prefixe },
-    { libelle: tr('Masque', 'Subnet mask'), valeur: m.masque },
-    { libelle: tr('Masque inversé (wildcard)', 'Wildcard mask'), valeur: m.wildcard },
-    { libelle: tr('Binaire', 'Binary'), valeur: m.binaire },
-    { libelle: tr('Nombre d’adresses', 'Total addresses'), valeur: nombre(m.nbAdresses), copiable: false },
+    { libelle: textes().prefixeCidr, valeur: m.prefixe },
+    { libelle: textes().masque, valeur: m.masque },
+    { libelle: textes().masqueInverseWildcard, valeur: m.wildcard },
+    { libelle: textes().binaire3, valeur: m.binaire },
+    { libelle: textes().nombreAdresses, valeur: nombre(m.nbAdresses), copiable: false },
   ]);
 }
 
@@ -88,8 +89,8 @@ champMasque.addEventListener('input', () => executerMasque(calculerMasque));
 ajouterExemples(
   element('formulaire-masque', HTMLFormElement),
   [
-    { libelle: tr('Masque 255.255.240.0', 'Mask 255.255.240.0'), valeurs: [[champMasque, '255.255.240.0']] },
-    { libelle: tr('Préfixe /30', 'Prefix /30'), valeurs: [[champMasque, '/30']] },
+    { libelle: textes().masque2, valeurs: [[champMasque, '255.255.240.0']] },
+    { libelle: textes().prefixe, valeurs: [[champMasque, '/30']] },
   ],
   synchroniser,
 );
@@ -106,9 +107,9 @@ const executerAdresse = gestionSaisie(
 function calculerAdresse() {
   const a = convertirAdresse(champAdresse.value);
   afficherLignes(element('lignes-adresse', HTMLTableSectionElement), [
-    { libelle: tr('Entier décimal', 'Decimal integer'), valeur: a.decimal },
-    { libelle: tr('Hexadécimal', 'Hexadecimal'), valeur: a.hex },
-    { libelle: tr('Binaire', 'Binary'), valeur: a.binaire },
+    { libelle: textes().entierDecimal, valeur: a.decimal },
+    { libelle: textes().hexadecimal2, valeur: a.hex },
+    { libelle: textes().binaire3, valeur: a.binaire },
   ]);
 }
 
@@ -118,7 +119,7 @@ ajouterExemples(
   [
     { libelle: '10.0.0.1', valeurs: [[champAdresse, '10.0.0.1']] },
     {
-      libelle: tr('Diffusion 255.255.255.255', 'Broadcast 255.255.255.255'),
+      libelle: textes().diffusion,
       valeurs: [[champAdresse, '255.255.255.255']],
     },
   ],

@@ -20,7 +20,8 @@ import {
   niveauForce,
   tempsDeCassage,
 } from '../../core/mot-de-passe.js';
-import { compte, nombre, tr } from '../../i18n/index.js';
+import { compte, nombre } from '../../i18n/index.js';
+import { textes } from '../../i18n/mot-de-passe.js';
 import { annoncer, creer } from '../commun.js';
 import { partagerParURL } from '../partage-url.js';
 
@@ -155,8 +156,8 @@ function generer() {
     const taille = nombre(motsPhrase().length);
     lignes = [
       {
-        libelle: tr('Liste de mots', 'Word list'),
-        valeur: tr(`${taille} mots français courants`, `${taille} common English words`),
+        libelle: textes().listeMots,
+        valeur: textes().motsFrancaisCourants(taille),
       },
     ];
   } else {
@@ -167,8 +168,8 @@ function generer() {
     const taille = jeuxDeCaracteres(options).join('').length;
     lignes = [
       {
-        libelle: tr('Alphabet', 'Character set'),
-        valeur: compte(taille, ['caractère', 'caractères'], ['character', 'characters']),
+        libelle: textes().alphabet,
+        valeur: compte(taille, textes().caracteres),
       },
     ];
   }
@@ -177,22 +178,17 @@ function generer() {
   afficherLignes(
     detailsGeneres,
     [
-      { libelle: tr('Entropie', 'Entropy'), valeur: bits(entropie) },
+      { libelle: textes().entropie, valeur: bits(entropie) },
       { libelle: tempsMoyen(), valeur: formaterDuree(tempsDeCassage(entropie)) },
       ...lignes,
-      { libelle: tr('Combinaisons possibles', 'Possible combinations'), valeur: combinaisons(entropie) },
+      { libelle: textes().combinaisonsPossibles, valeur: combinaisons(entropie) },
     ].map((ligne) => ({ ...ligne, copiable: false, mono: false })),
   );
-  annonce.programmer(
-    tr(
-      `${libelleSecret.textContent} : ${nom}, ${bits(entropie)}.`,
-      `${libelleSecret.textContent}: ${nom}, ${bits(entropie)}.`,
-    ),
-  );
+  annonce.programmer(textes().texte(libelleSecret.textContent, nom, bits(entropie)));
 }
 
 /** Libellé de la ligne « temps moyen de cassage », commun au générateur et au testeur. */
-const tempsMoyen = () => tr('Temps moyen de cassage', 'Average time to crack');
+const tempsMoyen = () => textes().tempsMoyenCassage;
 
 const resultat = element('resultat', HTMLElement);
 function regenerer() {
@@ -217,9 +213,7 @@ function appliquerMode() {
   }
   panneauMdp.hidden = phrase;
   panneauPhrase.hidden = !phrase;
-  libelleSecret.textContent = phrase
-    ? tr('Phrase secrète générée', 'Generated passphrase')
-    : tr('Mot de passe généré', 'Generated password');
+  libelleSecret.textContent = phrase ? textes().phraseSecreteGeneree : textes().motPasseGenere;
 }
 
 /**
@@ -235,8 +229,8 @@ function choisirMode(mode) {
 function afficherValeursCurseurs() {
   const longueur = Number(champLongueur.value);
   const nbMots = Number(champMots.value);
-  valeurLongueur.value = compte(longueur, ['caractère', 'caractères'], ['character', 'characters']);
-  valeurMots.value = compte(nbMots, ['mot', 'mots'], ['word', 'words']);
+  valeurLongueur.value = compte(longueur, textes().caracteres);
+  valeurMots.value = compte(nbMots, textes().mots);
 }
 
 // Onglets : clic, et flèches / Début / Fin au clavier (motif ARIA « tabs » à activation automatique).
@@ -270,10 +264,7 @@ const { synchroniser } = partagerParURL(
     ['mots', champMots],
   ],
   {
-    aide: tr(
-      'Le lien conserve les réglages, jamais le mot de passe.',
-      'The link keeps the settings, never the password.',
-    ),
+    aide: textes().lienConserveReglagesJamais,
   },
 );
 
@@ -293,16 +284,15 @@ const boutonRegenerer = element('regenerer', HTMLButtonElement);
 boutonRegenerer.prepend(icone('regenerer'));
 boutonRegenerer.addEventListener('click', () => {
   regenerer();
-  if (!resultat.hidden)
-    annoncer(tr(`Nouveau tirage : ${zoneSecret.textContent}`, `New draw: ${zoneSecret.textContent}`));
+  if (!resultat.hidden) annoncer(textes().nouveauTirage(zoneSecret.textContent));
 });
-boutonRegenerer.before(boutonCopier(() => secret, tr('Secret généré', 'Generated secret'), tr('Copier', 'Copy')));
+boutonRegenerer.before(boutonCopier(() => secret, textes().secretGenere, textes().copier));
 
 ajouterExemples(
   formulaireHTML,
   [
     {
-      libelle: tr('Compte en ligne', 'Online account'),
+      libelle: textes().compteLigne,
       valeurs: [
         [champMode, 'mdp'],
         [champLongueur, '16'],
@@ -314,7 +304,7 @@ ajouterExemples(
       ],
     },
     {
-      libelle: tr('Clé Wi-Fi à recopier', 'Wi-Fi key to type in'),
+      libelle: textes().cleWiFiRecopier,
       valeurs: [
         [champMode, 'mdp'],
         [champLongueur, '20'],
@@ -326,7 +316,7 @@ ajouterExemples(
       ],
     },
     {
-      libelle: tr('Coffre-fort (32 caractères)', 'Password vault (32 characters)'),
+      libelle: textes().coffreFortCaracteres,
       valeurs: [
         [champMode, 'mdp'],
         [champLongueur, '32'],
@@ -338,7 +328,7 @@ ajouterExemples(
       ],
     },
     {
-      libelle: tr('Phrase secrète de 8 mots', '8-word passphrase'),
+      libelle: textes().phraseSecreteMots,
       valeurs: [
         [champMode, 'phrase'],
         [champMots, '8'],
@@ -352,18 +342,6 @@ formulaireHTML.addEventListener('submit', (e) => e.preventDefault());
 // --- Testeur ----------------------------------------------------------------------------------
 
 /**
- * Libellés des familles détectées dans un mot de passe saisi, en français et en anglais.
- * @type {Record<import('../../core/mot-de-passe.js').FamilleSaisie, [string, string]>}
- */
-const NOMS_FAMILLES = {
-  minuscules: ['minuscules', 'lowercase'],
-  majuscules: ['majuscules', 'uppercase'],
-  chiffres: ['chiffres', 'digits'],
-  symboles: ['symboles', 'symbols'],
-  autres: ['autres caractères', 'other characters'],
-};
-
-/**
  * Explication d'un motif. Tant que le champ est masqué, le motif n'est pas recopié en clair :
  * seule sa longueur est donnée.
  * @param {Motif} motif
@@ -371,28 +349,20 @@ const NOMS_FAMILLES = {
  */
 function expliquer({ type, texte }, visible) {
   const longueur = Array.from(texte).length;
-  const extrait = visible
-    ? tr(`« ${texte} »`, `“${texte}”`)
-    : tr(`Un groupe de ${longueur} caractères`, `A group of ${longueur} characters`);
+  const extrait = visible ? textes().texte2(texte) : textes().groupeCaracteres(longueur);
   switch (type) {
     case 'courant':
-      return tr(
-        `${extrait} fait partie des mots de passe les plus courants.`,
-        `${extrait} is one of the most common passwords.`,
-      );
+      return textes().faitPartieMotsPasse(extrait);
     case 'mot':
-      return tr(`${extrait} est un mot du dictionnaire.`, `${extrait} is a dictionary word.`);
+      return textes().motDictionnaire(extrait);
     case 'repetition':
-      return tr(`${extrait} répète le même caractère.`, `${extrait} repeats the same character.`);
+      return textes().repeteMemeCaractere(extrait);
     case 'suite':
-      return tr(
-        `${extrait} est une suite de caractères consécutifs.`,
-        `${extrait} is a sequence of consecutive characters.`,
-      );
+      return textes().suiteCaracteresConsecutifs(extrait);
     case 'clavier':
-      return tr(`${extrait} suit une rangée du clavier.`, `${extrait} follows a keyboard row.`);
+      return textes().suitRangeeClavier(extrait);
     case 'annee':
-      return tr(`${extrait} ressemble à une année.`, `${extrait} looks like a year.`);
+      return textes().ressembleAnnee(extrait);
     default:
       return null; // séparateur répété : détail du calcul, pas un conseil utile
   }
@@ -412,24 +382,24 @@ function analyser() {
   }
 
   const analyse = analyserMotDePasse(champTest.value);
-  const nom = afficherForce(forceTestee, analyse.entropie, tr(' (estimation)', ' (estimate)'));
-  const familles = analyse.familles.map((f) => tr(...NOMS_FAMILLES[f])).join(', ');
+  const nom = afficherForce(forceTestee, analyse.entropie, textes().estimation);
+  const familles = analyse.familles.map((f) => textes().nomsFamilles[f]).join(', ');
   const alphabet = nombre(analyse.alphabet);
   /** @type {import('../../components/ui/resultats.js').Ligne[]} */
   const lignes = [
     {
-      libelle: tr('Longueur', 'Length'),
-      valeur: compte(analyse.longueur, ['caractère', 'caractères'], ['character', 'characters']),
+      libelle: textes().longueur,
+      valeur: compte(analyse.longueur, textes().caracteres),
     },
     {
-      libelle: tr('Familles de caractères', 'Character sets'),
-      valeur: tr(`${familles} (alphabet de ${alphabet})`, `${familles} (alphabet of ${alphabet})`),
+      libelle: textes().famillesCaracteres,
+      valeur: textes().alphabet2(familles, alphabet),
     },
-    { libelle: tr('Entropie estimée', 'Estimated entropy'), valeur: bits(analyse.entropie) },
+    { libelle: textes().entropieEstimee, valeur: bits(analyse.entropie) },
   ];
   if (analyse.entropie < analyse.entropieBrute) {
     lignes.push({
-      libelle: tr('Entropie si tout était aléatoire', 'Entropy if fully random'),
+      libelle: textes().entropieSiToutEtait,
       valeur: bits(analyse.entropieBrute),
     });
   }
@@ -441,34 +411,15 @@ function analyser() {
 
   const visible = champTest.type === 'text';
   const remarques = [...new Set(analyse.motifs.map((m) => expliquer(m, visible)).filter((r) => r !== null))];
-  if (analyse.tronque)
-    remarques.push(
-      tr(
-        `Seuls les ${LONGUEUR_ANALYSE_MAX} premiers caractères sont analysés.`,
-        `Only the first ${LONGUEUR_ANALYSE_MAX} characters are analysed.`,
-      ),
-    );
-  if (analyse.longueur < 12)
-    remarques.push(
-      tr(
-        'Moins de 12 caractères : allongez-le, c’est le plus efficace.',
-        'Fewer than 12 characters: make it longer, that helps the most.',
-      ),
-    );
+  if (analyse.tronque) remarques.push(textes().seulsPremiersCaracteresAnalyses(LONGUEUR_ANALYSE_MAX));
+  if (analyse.longueur < 12) remarques.push(textes().moinsCaracteresAllongezC);
   if (analyse.familles.length === 1 && analyse.longueur < 20) {
-    remarques.push(
-      tr(
-        'Une seule famille de caractères : mélangez lettres, chiffres et symboles, ou allongez-le.',
-        'A single character set: mix letters, digits and symbols, or make it longer.',
-      ),
-    );
+    remarques.push(textes().seuleFamilleCaracteresMelangez);
   }
   listeRemarques.hidden = remarques.length === 0;
   listeRemarques.replaceChildren(...remarques.map((r) => creer('li', {}, /** @type {string} */ (r))));
 
-  annonceTest.programmer(
-    tr(`Force estimée : ${nom}, ${bits(analyse.entropie)}.`, `Estimated strength: ${nom}, ${bits(analyse.entropie)}.`),
-  );
+  annonceTest.programmer(textes().forceEstimee(nom, bits(analyse.entropie)));
 }
 
 champTest.addEventListener('input', analyser);
@@ -476,7 +427,7 @@ boutonAfficher.addEventListener('click', () => {
   const afficher = champTest.type === 'password';
   champTest.type = afficher ? 'text' : 'password';
   boutonAfficher.setAttribute('aria-pressed', String(afficher));
-  boutonAfficher.textContent = afficher ? tr('Masquer', 'Hide') : tr('Afficher', 'Show');
+  boutonAfficher.textContent = afficher ? textes().masquer : textes().afficher;
   // Les motifs sont recopiés en clair seulement quand le mot de passe est visible.
   if (champTest.value !== '') analyser();
 });

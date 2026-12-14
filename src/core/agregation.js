@@ -11,7 +11,8 @@
  * arithmétique ordinaire (un bloc /0 compte 2^32 adresses, au-delà des opérations bit à bit).
  */
 
-import { nombre, tr } from '../i18n/index.js';
+import { textes } from '../i18n/agregation.js';
+import { nombre } from '../i18n/index.js';
 import { cidr } from './appartenance.js';
 import { formatIPv4, prefixeVersMasque } from './ipv4/index.js';
 
@@ -232,5 +233,5 @@ export function pourcentage(enTrop, total) {
   let arrondi = Math.round(brut * 10) / 10;
   if (enTrop > 0 && arrondi === 0) arrondi = 0.1;
   if (enTrop < total && arrondi === 100) arrondi = 99.9;
-  return tr(`${nombre(arrondi)} %`, `${nombre(arrondi)}%`);
+  return textes().texte(nombre(arrondi));
 }

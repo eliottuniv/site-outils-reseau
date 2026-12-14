@@ -2,7 +2,7 @@
  * Conversions de bases et de masques. Logique pure, sans accès au DOM.
  */
 
-import { tr } from '../i18n/index.js';
+import { textes } from '../i18n/conversion.js';
 import { ErreurSaisie, enBinairePointe, formatIPv4, parseIPv4, parseMasque, prefixeVersMasque } from './ipv4/index.js';
 
 /** @typedef {'dec' | 'bin' | 'hex'} Base */
@@ -19,9 +19,9 @@ const BASES = {
  */
 const textesBase = (base) =>
   ({
-    dec: { nom: tr('décimal', 'decimal'), chiffres: tr('0 à 9', '0 to 9') },
-    bin: { nom: tr('binaire', 'binary'), chiffres: tr('0 et 1', '0 and 1') },
-    hex: { nom: tr('hexadécimal', 'hexadecimal'), chiffres: tr('0 à 9 et A à F', '0 to 9 and A to F') },
+    dec: { nom: textes().decimal, chiffres: textes().texte },
+    bin: { nom: textes().binaire, chiffres: textes().texte2 },
+    hex: { nom: textes().hexadecimal, chiffres: textes().f },
   })[base];
 
 /**
@@ -37,15 +37,10 @@ export function parseNombre(texte, base) {
   const { nom, chiffres } = textesBase(base);
   const propre = texte.replace(/[\s_]/g, '');
   if (propre === '') {
-    throw new ErreurSaisie(tr(`Saisissez un nombre en ${nom}.`, `Enter a ${nom} number.`));
+    throw new ErreurSaisie(textes().saisissezNombre(nom));
   }
   if (!motif.test(propre)) {
-    throw new ErreurSaisie(
-      tr(
-        `« ${texte.trim()} » n'est pas un nombre ${nom} (chiffres autorisés : ${chiffres}).`,
-        `“${texte.trim()}” is not a ${nom} number (allowed digits: ${chiffres}).`,
-      ),
-    );
+    throw new ErreurSaisie(textes().nombreChiffresAutorises(texte.trim(), nom, chiffres));
   }
   const chiffresSeuls = prefixe ? propre.replace(new RegExp(`^${prefixe}`, 'i'), '') : propre;
   return BigInt(`${prefixe}${chiffresSeuls}`);

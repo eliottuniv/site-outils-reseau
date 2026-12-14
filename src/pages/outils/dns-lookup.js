@@ -11,7 +11,8 @@ import {
   TOUS,
   TYPES_PRINCIPAUX,
 } from '../../core/services/dns.js';
-import { compte, tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/dns.js';
+import { compte } from '../../i18n/index.js';
 import { annoncer, creer } from '../commun.js';
 import { partagerParURL } from '../partage-url.js';
 
@@ -48,11 +49,7 @@ let dernier = null;
 let echecHorsLigne = false;
 
 actions.append(
-  boutonCopier(
-    () => formatZone(dernier?.enregistrements ?? []),
-    tr('Tous les résultats', 'All results'),
-    tr('Copier tous les résultats', 'Copy all results'),
-  ),
+  boutonCopier(() => formatZone(dernier?.enregistrements ?? []), textes().tousResultats, textes().copierTousResultats),
 );
 
 const { restaures, synchroniser } = partagerParURL([
@@ -79,21 +76,21 @@ ajouterExemples(
       ],
     },
     {
-      libelle: tr('MX de gmail.com', 'gmail.com MX'),
+      libelle: textes().mxGmailCom,
       valeurs: [
         [champNom, 'gmail.com'],
         [choixType, 'MX'],
       ],
     },
     {
-      libelle: tr('DMARC de github.com', 'github.com DMARC'),
+      libelle: textes().dmarcGithubCom,
       valeurs: [
         [champNom, '_dmarc.github.com'],
         [choixType, 'TXT'],
       ],
     },
     {
-      libelle: tr('CAA de google.com', 'google.com CAA'),
+      libelle: textes().caaGoogleCom,
       valeurs: [
         [champNom, 'google.com'],
         [choixType, 'CAA'],
@@ -147,9 +144,9 @@ function celluleValeur(e) {
         'span',
         {
           class: 'priorite-mx',
-          title: tr('Priorité : la plus basse est essayée d’abord', 'Priority: the lowest one is tried first'),
+          title: textes().prioriteBasseEssayeeAbord,
         },
-        tr(`priorité ${e.priorite}`, `priority ${e.priorite}`),
+        textes().priorite(e.priorite),
       ),
       creer('span', { class: 'mono' }, e.cible),
     );
@@ -159,13 +156,13 @@ function celluleValeur(e) {
     const { soa } = e;
     const liste = creer('dl', { class: 'champs-soa' });
     for (const [terme, valeur, mono] of /** @type {[string, string, boolean][]} */ ([
-      [tr('Serveur primaire', 'Primary server'), soa.serveurPrimaire, true],
-      [tr('Contact', 'Contact'), soa.contact, true],
-      [tr('Numéro de série', 'Serial number'), String(soa.serie), true],
-      [tr('Rafraîchissement', 'Refresh'), formaterTTL(soa.rafraichissement), false],
-      [tr('Nouvel essai', 'Retry'), formaterTTL(soa.nouvelEssai), false],
-      [tr('Expiration', 'Expire'), formaterTTL(soa.expiration), false],
-      [tr('Cache négatif', 'Negative cache TTL'), formaterTTL(soa.ttlNegatif), false],
+      [textes().serveurPrimaire, soa.serveurPrimaire, true],
+      [textes().contact, soa.contact, true],
+      [textes().numeroSerie, String(soa.serie), true],
+      [textes().rafraichissement, formaterTTL(soa.rafraichissement), false],
+      [textes().nouvelEssai, formaterTTL(soa.nouvelEssai), false],
+      [textes().expiration, formaterTTL(soa.expiration), false],
+      [textes().cacheNegatif, formaterTTL(soa.ttlNegatif), false],
     ])) {
       liste.append(creer('dt', {}, terme), creer('dd', mono ? { class: 'mono' } : {}, valeur));
     }
@@ -175,9 +172,9 @@ function celluleValeur(e) {
   if (e.categorie) td.append(creer('span', { class: 'categorie-txt' }, e.categorie));
   if (e.caa) {
     const sens = {
-      issue: tr('émission autorisée', 'issuance allowed'),
-      issuewild: tr('certificats génériques (*.)', 'wildcard certificates (*.)'),
-      iodef: tr('signalement des refus', 'violation reports'),
+      issue: textes().emissionAutorisee,
+      issuewild: textes().certificatsGeneriques,
+      iodef: textes().signalementRefus,
     };
     td.append(
       creer(
@@ -197,9 +194,7 @@ function ligne(e) {
   const type = creer('td');
   type.append(creer('span', { class: 'type-dns', 'data-type': e.type }, e.type));
   const copier = creer('td', { class: 'action' });
-  copier.append(
-    boutonCopier(e.valeur, tr(`Valeur ${e.type} ${e.valeur.slice(0, 40)}`, `${e.type} value ${e.valeur.slice(0, 40)}`)),
-  );
+  copier.append(boutonCopier(e.valeur, textes().valeur(e.type, e.valeur.slice(0, 40))));
   rangee.append(
     type,
     creer('td', { class: 'mono nom-dns' }, e.nom),
@@ -220,39 +215,24 @@ function afficherResultat(r, choix) {
   viderResultats();
   dernier = r;
   const { cible, statut: s, enregistrements } = r;
-  const source = r.resolveurs.map(nomResolveur).join(tr(' et ', ' and '));
+  const source = r.resolveurs.map(nomResolveur).join(textes().texte);
 
   if (s.code === 0 && enregistrements.length > 0) {
-    const nombre = compte(enregistrements.length, ['enregistrement', 'enregistrements'], ['record', 'records']);
-    afficherStatut(
-      'oui',
-      tr(
-        `${nombre} pour ${cible.nom} (${s.sigle}), selon ${source}${r.dnssec ? ', réponse validée par DNSSEC' : ''}.`,
-        `${nombre} for ${cible.nom} (${s.sigle}), according to ${source}${r.dnssec ? ', answer validated by DNSSEC' : ''}.`,
-      ),
-    );
+    const nombre = compte(enregistrements.length, textes().enregistrements);
+    afficherStatut('oui', textes().selon(nombre, cible.nom, s.sigle, source, r.dnssec));
   } else if (s.code === 0) {
     afficherStatut(
       'non',
       r.types.length === 1
-        ? tr(
-            `Aucun enregistrement ${r.types[0]} pour ${cible.nom} (NOERROR) : le nom existe, mais sans enregistrement de ce type.`,
-            `No ${r.types[0]} record for ${cible.nom} (NOERROR): the name exists, but has no record of this type.`,
-          )
-        : tr(
-            `Aucun enregistrement principal pour ${cible.nom} (NOERROR) : le nom existe, mais ne porte aucun de ces types.`,
-            `No main record for ${cible.nom} (NOERROR): the name exists, but has none of these types.`,
-          ),
+        ? textes().aucunEnregistrementNoerrorNom(r.types[0], cible.nom)
+        : textes().aucunEnregistrementPrincipalNoerror(cible.nom),
     );
   } else {
-    afficherStatut(
-      s.code === 3 ? 'non' : 'attention',
-      tr(`${s.sigle} : ${s.explication}`, `${s.sigle}: ${s.explication}`),
-    );
+    afficherStatut(s.code === 3 ? 'non' : 'attention', textes().texte2(s.sigle, s.explication));
   }
 
   if (enregistrements.length > 0) {
-    legende.textContent = tr(`Enregistrements DNS de ${cible.nom}`, `DNS records for ${cible.nom}`);
+    legende.textContent = textes().enregistrementsDns(cible.nom);
     corps.append(...enregistrements.map(ligne));
     zoneTableau.hidden = false;
     actions.hidden = false;
@@ -262,54 +242,25 @@ function afficherResultat(r, choix) {
   const notes = [];
   if (cible.inverse) {
     const { version, adresse } = cible.inverse;
-    notes.push(
-      tr(
-        `Recherche inverse de l’adresse IPv${version} ${adresse} : le nom interrogé est ${cible.nom}.`,
-        `Reverse lookup of the IPv${version} address ${adresse}: the name queried is ${cible.nom}.`,
-      ),
-    );
-    if (choix !== TOUS && choix !== 'PTR')
-      notes.push(
-        tr(
-          `Une adresse IP ne se recherche qu’en PTR : le type ${choix} a été ignoré.`,
-          `An IP address can only be looked up as PTR: the ${choix} type was ignored.`,
-        ),
-      );
+    notes.push(textes().rechercheInverseAdresseIpv(version, adresse, cible.nom));
+    if (choix !== TOUS && choix !== 'PTR') notes.push(textes().adresseIpRecherchePtr(choix));
   }
   if (r.bascule) {
     const prefere = RESOLVEURS[/** @type {IdResolveur} */ (choixResolveur.value)].nom;
-    notes.push(
-      tr(
-        `${prefere} n’a pas répondu : les réponses viennent de l’autre résolveur.`,
-        `${prefere} did not answer: the answers come from the other resolver.`,
-      ),
-    );
+    notes.push(textes().reponduReponsesViennentAutre(prefere));
   }
   for (const { type, statut: e } of r.echecsDNS)
-    notes.push(
-      tr(`${type} : ${e.sigle}, ${e.explication.toLowerCase()}`, `${type}: ${e.sigle}, ${e.explication.toLowerCase()}`),
-    );
+    notes.push(textes().texte3(type, e.sigle, e.explication.toLowerCase()));
   if (r.echecsReseau.length > 0) {
     const types = r.echecsReseau.map((e) => e.type).join(', ');
-    notes.push(
-      tr(
-        `Aucune réponse pour ${types} : résultat peut-être incomplet.`,
-        `No answer for ${types}: the result may be incomplete.`,
-      ),
-    );
+    notes.push(textes().aucuneReponseResultatPeut(types));
   }
   // Un alias apparaît quel que soit le type demandé (« MX de www.exemple.fr » renvoie le CNAME, puis
   // les MX du nom qu'il désigne).
   if (s.code === 0 && enregistrements.some((e) => e.type === 'CNAME' && e.nom === cible.nom)) {
-    notes.push(
-      tr(
-        `${cible.nom} est un alias (CNAME) : les autres enregistrements sont ceux du nom qu’il désigne.`,
-        `${cible.nom} is an alias (CNAME): the other records belong to the name it points to.`,
-      ),
-    );
+    notes.push(textes().aliasCnameAutresEnregistrements(cible.nom));
   }
-  if (s.code === 3 && r.zone && r.zone !== '.')
-    notes.push(tr(`La zone ${r.zone} existe, mais pas ce nom.`, `The ${r.zone} zone exists, but not this name.`));
+  if (s.code === 3 && r.zone && r.zone !== '.') notes.push(textes().zoneExisteMaisNom(r.zone));
   if (notes.length > 0) {
     remarques.append(...notes.map((n) => creer('li', {}, n)));
     remarques.hidden = false;
@@ -348,13 +299,7 @@ async function lancer({ annoncerResultat = true } = {}) {
   zone.setAttribute('aria-busy', 'true');
   viderResultats();
   const nbTypes = cible.inverse || choix !== TOUS ? 1 : TYPES_PRINCIPAUX.length;
-  afficherStatut(
-    'invite',
-    tr(
-      `Interrogation de ${cible.nom} (${nbTypes > 1 ? `${nbTypes} types` : 'un type'})…`,
-      `Querying ${cible.nom} (${nbTypes > 1 ? `${nbTypes} types` : 'one type'})…`,
-    ),
-  );
+  afficherStatut('invite', textes().interrogation(cible.nom, nbTypes > 1, nbTypes));
 
   let message;
   echecHorsLigne = false;

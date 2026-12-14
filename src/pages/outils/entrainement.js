@@ -11,7 +11,8 @@ import {
   texteBilan,
   verifierReponse,
 } from '../../core/entrainement/index.js';
-import { compte, nombre, tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/entrainement.js';
+import { compte, nombre } from '../../i18n/index.js';
 import { annoncer, creer, mouvementReduit } from '../commun.js';
 
 /** @typedef {import('../../core/entrainement/index.js').Niveau} Niveau */
@@ -144,12 +145,9 @@ function afficherQuestion() {
   const rang = p.reponses.length;
   const q = p.questions[rang];
   const bonnes = p.reponses.filter((r) => r.juste).length;
-  const justes = compte(bonnes, ['bonne réponse', 'bonnes réponses'], ['correct answer', 'correct answers']);
+  const justes = compte(bonnes, textes().bonnesReponses);
   numero.textContent =
-    tr(
-      `Question ${rang + 1} sur ${NB_QUESTIONS} · ${nomNiveau(p.niveau)}`,
-      `Question ${rang + 1} of ${NB_QUESTIONS} · ${nomNiveau(p.niveau)}`,
-    ) + (rang > 0 ? ` · ${justes}` : '');
+    textes().question(rang + 1, NB_QUESTIONS, nomNiveau(p.niveau)) + (rang > 0 ? ` · ${justes}` : '');
   dessinerCases(cases, rang);
   consigne.textContent = q.consigne;
   donnee.replaceChildren(...avecCoupures(q.donnee));
@@ -201,10 +199,7 @@ function repondre(saisie, abandon = false) {
   if (!correction.hidden) return;
   const q = p.questions[p.reponses.length];
   if (!abandon && saisie.trim() === '') {
-    erreur.textContent = tr(
-      'Saisissez une réponse, ou affichez la correction.',
-      'Type an answer, or show the correction.',
-    );
+    erreur.textContent = textes().saisissezReponseAffichezCorrection;
     champ.setAttribute('aria-invalid', 'true');
     return;
   }
@@ -227,7 +222,7 @@ function repondre(saisie, abandon = false) {
 
   afficherCorrection(q, v, abandon);
   dessinerCases(cases, -1);
-  boutonSuivante.textContent = fini ? tr('Voir mon score', 'See my score') : tr('Question suivante', 'Next question');
+  boutonSuivante.textContent = fini ? textes().voirMonScore : textes().questionSuivante;
   correction.hidden = false;
   boutonSuivante.focus({ preventScroll: true });
   // Le verdict doit se voir sans perdre la question : on remonte l'exercice en haut de l'écran si besoin.
@@ -243,13 +238,9 @@ function repondre(saisie, abandon = false) {
 function afficherCorrection(q, v, abandon) {
   verdict.className = `verdict ${v.juste ? 'oui' : 'faux'}`;
   verdict.replaceChildren();
-  if (v.juste) verdict.textContent = tr('Bonne réponse !', 'Correct!');
+  if (v.juste) verdict.textContent = textes().bonneReponse;
   else {
-    verdict.append(
-      abandon
-        ? tr('La réponse était ', 'The answer was ')
-        : tr('Pas tout à fait. La réponse était ', 'Not quite. The answer was '),
-    );
+    verdict.append(abandon ? textes().reponseEtait : textes().toutFaitReponseEtait);
     verdict.append(mono('strong', reponseAttendue(q)), '.');
   }
   remarque.textContent = v.remarque && !v.juste ? v.remarque : '';
@@ -263,7 +254,7 @@ function afficherCorrection(q, v, abandon) {
         l.chiffres,
         l.coupure,
         l.base === 'hexadecimal'
-          ? { groupe: 4, separateur: ':', unite: 'chiffres', nomSeparateur: tr('deux-points', 'colon') }
+          ? { groupe: 4, separateur: ':', unite: 'chiffres', nomSeparateur: textes().deuxPoints }
           : {},
       ),
     ),
@@ -296,12 +287,9 @@ function texteDuBilan() {
 function afficherBilan() {
   const p = /** @type {Partie} */ (partie);
   const score = p.reponses.filter((r) => r.juste).length;
-  element('score-niveau', HTMLParagraphElement).textContent = tr(
-    `Niveau ${nomNiveau(p.niveau)} · série ${p.code}`,
-    `${nomNiveau(p.niveau)} level · series ${p.code}`,
-  );
+  element('score-niveau', HTMLParagraphElement).textContent = textes().niveauSerie(nomNiveau(p.niveau), p.code);
   element('score', HTMLSpanElement).textContent = String(score);
-  element('score-temps', HTMLParagraphElement).textContent = `${tr('en', 'in')} ${formatDuree(p.duree)}`;
+  element('score-temps', HTMLParagraphElement).textContent = `${textes().texte2} ${formatDuree(p.duree)}`;
   element('appreciation', HTMLParagraphElement).textContent = appreciation(score, NB_QUESTIONS);
   dessinerCases(casesBilan, -1);
   texte.textContent = texteDuBilan();
@@ -312,13 +300,13 @@ function afficherBilan() {
       const item = creer('li', { class: juste ? 'juste' : 'faux' });
       const entete = creer('p', { class: 'recap-question' });
       entete.append(
-        creer('span', { class: 'recap-etat' }, juste ? tr('Juste', 'Right') : tr('Faux', 'Wrong')),
+        creer('span', { class: 'recap-etat' }, juste ? textes().juste : textes().faux),
         ` ${q.consigne} `,
         mono('span', q.donnee),
       );
       const detail = creer('p', { class: 'recap-detail' });
-      detail.append(tr('Votre réponse : ', 'Your answer: '), mono('span', saisie || tr('aucune', 'none')));
-      if (!juste) detail.append(tr(' · réponse : ', ' · answer: '), mono('span', reponseAttendue(q)));
+      detail.append(textes().reponse, mono('span', saisie || textes().aucune));
+      if (!juste) detail.append(textes().reponse2, mono('span', reponseAttendue(q)));
       item.append(entete, detail);
       return item;
     }),
@@ -328,12 +316,7 @@ function afficherBilan() {
   bilan.hidden = false;
   titreBilan.focus({ preventScroll: true });
   ramener(bilan);
-  annoncer(
-    tr(
-      `Série terminée : ${score} sur ${NB_QUESTIONS}, en ${formatDuree(p.duree)}.`,
-      `Series complete: ${score} out of ${NB_QUESTIONS}, in ${formatDuree(p.duree)}.`,
-    ),
-  );
+  annoncer(textes().serieTerminee(score, NB_QUESTIONS, formatDuree(p.duree)));
 }
 
 function revenirAuDepart() {
@@ -341,7 +324,7 @@ function revenirAuDepart() {
   bilan.hidden = true;
   depart.hidden = false;
   defiRecu.hidden = true;
-  boutonCommencer.textContent = tr('Commencer la série', 'Start the series');
+  boutonCommencer.textContent = textes().commencerSerie;
   ramener(depart);
   /** @type {HTMLInputElement | null} */ (depart.querySelector('input[name="niveau"]:checked'))?.focus();
 }
@@ -349,22 +332,18 @@ function revenirAuDepart() {
 // Boutons du bilan : copier le texte ou le lien, partager avec le menu du système quand il existe.
 const partage = element('partage-bilan', HTMLDivElement);
 partage.append(
-  boutonCopier(
-    texteDuBilan,
-    tr('le texte du score', 'the score text'),
-    tr('Copier le texte du score', 'Copy the score text'),
-  ),
+  boutonCopier(texteDuBilan, textes().texteScore, textes().copierTexteScore),
   boutonCopier(
     () => {
       const p = /** @type {Partie} */ (partie);
       return lienDefi(p.niveau, p.code);
     },
-    tr('le lien du défi', 'the challenge link'),
-    tr('Copier le lien du défi', 'Copy the challenge link'),
+    textes().lienDefi,
+    textes().copierLienDefi,
   ),
 );
 if (typeof navigator.share === 'function') {
-  const bouton = creer('button', { type: 'button' }, tr('Partager…', 'Share…'));
+  const bouton = creer('button', { type: 'button' }, textes().partager);
   bouton.addEventListener('click', () => {
     navigator.share({ text: texteDuBilan() }).catch(() => {
       // Partage annulé ou refusé : rien à signaler, les boutons de copie restent disponibles.
@@ -412,14 +391,9 @@ element('changer-niveau', HTMLButtonElement).addEventListener('click', revenirAu
     const radio = depart.querySelector(`input[name="niveau"][value="${niveau}"]`);
     if (radio instanceof HTMLInputElement) radio.checked = true;
     if (estCode(code)) {
-      defiRecu.textContent = tr(
-        `Défi reçu : la série ${code}, niveau ${nomNiveau(niveau)}. Vous aurez les mêmes ${NB_QUESTIONS} ` +
-          'questions que la personne qui vous a envoyé ce lien : à vous de faire mieux !',
-        `Challenge received: series ${code}, ${nomNiveau(niveau)} level. You will get the same ${NB_QUESTIONS} ` +
-          'questions as the person who sent you this link: try to beat their score!',
-      );
+      defiRecu.textContent = textes().defiRecuSerieNiveau(code, nomNiveau(niveau), NB_QUESTIONS);
       defiRecu.hidden = false;
-      boutonCommencer.textContent = tr('Relever le défi', 'Take the challenge');
+      boutonCommencer.textContent = textes().releverDefi;
     }
   }
 }

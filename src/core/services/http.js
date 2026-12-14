@@ -4,7 +4,7 @@
  * La fonction `fetch` est injectable : les tests simulent chaque cas sans réseau.
  */
 
-import { tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/services.js';
 
 /** Délai maximal d'une requête, en millisecondes : au-delà, le service est considéré injoignable. */
 export const DELAI_REQUETE = 5000;
@@ -37,7 +37,7 @@ export class ErreurReseau extends Error {
  */
 
 /** @param {number} delai en millisecondes */
-const pasDeReponse = (delai) => tr(`Pas de réponse en ${delai / 1000} s.`, `No response within ${delai / 1000} s.`);
+const pasDeReponse = (delai) => textes().reponse(delai / 1000);
 
 /**
  * Lit une réponse JSON, avec un délai maximal. Les cookies et le référent ne sont pas transmis,
@@ -60,7 +60,7 @@ export async function recupererJSON(
   const relayer = () => controleur.abort();
   signal?.addEventListener('abort', relayer);
   try {
-    if (signal?.aborted) throw new DOMException(tr('Requête annulée.', 'Request aborted.'), 'AbortError');
+    if (signal?.aborted) throw new DOMException(textes().requeteAnnulee, 'AbortError');
     let reponse;
     try {
       reponse = await fetch(url, {
@@ -75,25 +75,15 @@ export async function recupererJSON(
       // Annulation par l'appelant : l'erreur d'origine (AbortError) est propagée telle quelle.
       if (signal?.aborted) throw erreur;
       // fetch rejette avec une TypeError : réseau coupé, DNS, CORS ou requête bloquée par une extension.
-      throw new ErreurReseau('reseau', tr('Le service est injoignable.', 'The service cannot be reached.'));
+      throw new ErreurReseau('reseau', textes().serviceInjoignable);
     }
-    if (!reponse.ok)
-      throw new ErreurReseau(
-        'http',
-        tr(
-          `Le service a répondu avec le code ${reponse.status}.`,
-          `The service answered with status code ${reponse.status}.`,
-        ),
-      );
+    if (!reponse.ok) throw new ErreurReseau('http', textes().serviceReponduCode(reponse.status));
     try {
       return await reponse.json();
     } catch (erreur) {
       if (delaiDepasse) throw new ErreurReseau('delai', pasDeReponse(delai));
       if (signal?.aborted) throw erreur;
-      throw new ErreurReseau(
-        'reponse',
-        tr('Le service a renvoyé une réponse illisible.', 'The service returned an unreadable response.'),
-      );
+      throw new ErreurReseau('reponse', textes().serviceRenvoyeReponseIllisible);
     }
   } finally {
     clearTimeout(minuteur);

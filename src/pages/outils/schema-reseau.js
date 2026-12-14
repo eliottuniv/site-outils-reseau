@@ -32,7 +32,8 @@ import {
   verifierWAN,
 } from '../../core/schema/index.js';
 import { calculerVLSM, parseBesoins } from '../../core/vlsm.js';
-import { compte, tr } from '../../i18n/index.js';
+import { compte } from '../../i18n/index.js';
+import { textes } from '../../i18n/schema.js';
 import { annoncer, creer } from '../commun.js';
 import { partagerParURL } from '../partage-url.js';
 
@@ -99,7 +100,7 @@ function calculer() {
   afficherRemarques(nouveau);
   afficherPlan(nouveau);
   afficherConfigurations(nouveau);
-  annonce.programmer(tr(`Schéma mis à jour : ${resume.textContent}`, `Diagram updated: ${resume.textContent}`));
+  annonce.programmer(textes().schemaMisJour(resume.textContent));
 }
 
 // --- Thème du schéma : automatique (celui du site), clair ou sombre --------------------------------
@@ -169,11 +170,8 @@ function afficherConfigurations(p) {
     ...configurationIOS(p).map(({ equipement, texte }) => {
       const bloc = creer('div', { class: 'config-ios' });
       const entete = creer('div', { class: 'config-entete' });
-      const nom = tr(`Configuration de ${equipement}`, `${equipement} configuration`);
-      entete.append(
-        creer('h3', {}, equipement),
-        boutonCopier(texte, nom, tr('Copier la configuration', 'Copy the configuration')),
-      );
+      const nom = textes().configuration(equipement);
+      entete.append(creer('h3', {}, equipement), boutonCopier(texte, nom, textes().copierConfiguration));
       // Défilable au clavier : les lignes longues ne sont pas coupées.
       const pre = creer('pre', { class: 'config-code', tabindex: '0', 'aria-label': nom });
       pre.append(creer('code', {}, texte));
@@ -240,14 +238,11 @@ function boutonExport(nomIcone, texte, action, classe = 'bouton-secondaire') {
       message = await action(plan);
       bouton.dataset.etat = 'fait';
     } catch {
-      message = tr(
-        'L’export a échoué : essayez un autre format ou un autre navigateur.',
-        'The export failed: try another format or another browser.',
-      );
+      message = textes().exportEchoueEssayezAutre;
       bouton.dataset.etat = 'echec';
     }
     bouton.removeAttribute('aria-busy');
-    libelle.textContent = bouton.dataset.etat === 'fait' ? message : tr('Échec', 'Failed');
+    libelle.textContent = bouton.dataset.etat === 'fait' ? message : textes().echec;
     annoncer(message);
     minuteur = setTimeout(() => {
       libelle.textContent = texte;
@@ -259,16 +254,16 @@ function boutonExport(nomIcone, texte, action, classe = 'bouton-secondaire') {
 
 const exportPNG = boutonExport(
   'image',
-  tr('Télécharger en PNG haute définition', 'Download as high-resolution PNG'),
+  textes().telechargerPngHauteDefinition,
   async (p) => {
     telecharger(await imagePNG(p, themeSchema()), nomFichier(p, 'png'), 'image/png');
-    return tr('Image PNG téléchargée', 'PNG image downloaded');
+    return textes().imagePngTelechargee;
   },
   'bouton-principal',
 );
-const exportSVG = boutonExport('telecharger', tr('Télécharger en SVG', 'Download as SVG'), async (p) => {
+const exportSVG = boutonExport('telecharger', textes().telechargerSvg, async (p) => {
   telecharger(fichierSVG(p, themeSchema()), nomFichier(p, 'svg'), 'image/svg+xml');
-  return tr('Fichier SVG téléchargé', 'SVG file downloaded');
+  return textes().fichierSvgTelecharge;
 });
 // Copier l'image (à coller dans Discord, un document, une présentation) : seulement si le navigateur
 // sait écrire une image dans le presse-papiers. La promesse est passée telle quelle : Safari exige
@@ -276,9 +271,9 @@ const exportSVG = boutonExport('telecharger', tr('Télécharger en SVG', 'Downlo
 const copieImage =
   typeof ClipboardItem === 'function' && typeof navigator.clipboard?.write === 'function'
     ? [
-        boutonExport('copier', tr('Copier l’image', 'Copy the image'), async (p) => {
+        boutonExport('copier', textes().copierImage, async (p) => {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': imagePNG(p, themeSchema()) })]);
-          return tr('Image copiée', 'Image copied');
+          return textes().imageCopiee;
         }),
       ]
     : [];
@@ -297,11 +292,8 @@ const { synchroniser, lien } = partagerParURL(
     ['theme', choixTheme],
   ],
   {
-    aide: tr(
-      'Le lien redessine ce schéma, rien n’est enregistré sur un serveur.',
-      'The link redraws this diagram; nothing is stored on a server.',
-    ),
-    bouton: tr('Copier le lien du schéma', 'Copy the diagram link'),
+    aide: textes().lienRedessineSchemaRien,
+    bouton: textes().copierLienSchema,
   },
 );
 
@@ -309,27 +301,15 @@ element('exports-image', HTMLDivElement).replaceChildren(
   exportPNG,
   exportSVG,
   ...copieImage,
-  boutonCopier(
-    lien,
-    tr('Lien vers ce schéma', 'Link to this diagram'),
-    tr('Copier le lien du schéma', 'Copy the diagram link'),
-  ),
+  boutonCopier(lien, textes().lienVersSchema, textes().copierLienSchema),
 );
 element('exports-plan', HTMLDivElement).replaceChildren(
-  boutonCopier(
-    () => (plan ? planMarkdown(plan) : ''),
-    tr('Plan d’adressage en Markdown', 'IP addressing plan in Markdown'),
-    tr('Copier en Markdown', 'Copy as Markdown'),
-  ),
-  boutonCopier(
-    () => (plan ? planCSV(plan) : ''),
-    tr('Plan d’adressage en CSV', 'IP addressing plan in CSV'),
-    tr('Copier en CSV', 'Copy as CSV'),
-  ),
-  boutonExport('telecharger', tr('Télécharger le CSV', 'Download the CSV'), async (p) => {
+  boutonCopier(() => (plan ? planMarkdown(plan) : ''), textes().planAdressageMarkdown, textes().copierMarkdown),
+  boutonCopier(() => (plan ? planCSV(plan) : ''), textes().planAdressageCsv, textes().copierCsv),
+  boutonExport('telecharger', textes().telechargerCsv, async (p) => {
     // BOM UTF-8 : sans lui, Excel ouvre le fichier en Windows-1252 et abîme les accents.
     telecharger(`﻿${planCSV(p)}`, nomFichier(p, 'csv'), 'text/csv;charset=utf-8');
-    return tr('Fichier CSV téléchargé', 'CSV file downloaded');
+    return textes().fichierCsvTelecharge;
   }),
 );
 
@@ -369,18 +349,14 @@ element('vlsm-importer', HTMLButtonElement).addEventListener('click', () => {
     importErreur.textContent = '';
     // Le titre n'est remplacé que s'il n'a pas été personnalisé.
     if (modeles().some((m) => m.titre === champTitre.value)) {
-      champTitre.value = `${tr('Plan VLSM', 'VLSM plan')} · ${importReseau.value.trim()}`;
+      champTitre.value = `${textes().planVlsm} · ${importReseau.value.trim()}`;
       champTitre.dispatchEvent(new Event('input', { bubbles: true }));
     }
     champReseaux.dispatchEvent(new Event('input', { bubbles: true }));
     synchroniser();
     const nb = decoupage.sousReseaux.length;
-    const importes = compte(
-      nb,
-      ['sous-réseau importé', 'sous-réseaux importés'],
-      ['subnet imported', 'subnets imported'],
-    );
-    annoncer(`${importes} ${tr('dans le schéma', 'into the diagram')}.`);
+    const importes = compte(nb, textes().sousReseauxImportes);
+    annoncer(`${importes} ${textes().schema}.`);
   } catch (erreur) {
     if (!(erreur instanceof ErreurSaisie)) throw erreur;
     importErreur.textContent = erreur.message;
@@ -402,7 +378,7 @@ ajouterExemples(
     ],
   })),
   synchroniser,
-  tr('Modèles :', 'Templates:'),
+  textes().modeles,
 );
 formulaireHTML.addEventListener('submit', (e) => e.preventDefault());
 recalculer();

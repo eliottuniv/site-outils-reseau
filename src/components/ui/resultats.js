@@ -3,7 +3,7 @@
  */
 
 import { ErreurSaisie } from '../../core/ipv4/index.js';
-import { tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/composants.js';
 import { annoncer, creer } from '../../pages/commun.js';
 import { icone } from './icones.js';
 
@@ -44,9 +44,9 @@ export function boutonCopier(valeur, libelle, texte) {
   const bouton = creer('button', {
     type: 'button',
     class: texte ? 'copier' : 'copier icone-seule',
-    'data-infobulle': tr('Copier', 'Copy'),
+    'data-infobulle': textes().copier,
   });
-  if (!texte) bouton.setAttribute('aria-label', tr(`Copier : ${libelle}`, `Copy: ${libelle}`));
+  if (!texte) bouton.setAttribute('aria-label', textes().copier2(libelle));
   const icones = creer('span', { class: 'copier-icones' });
   icones.append(icone('copier', 'icone icone-copier'), icone('valide', 'icone icone-valide'));
   bouton.append(icones);
@@ -70,19 +70,19 @@ export function boutonCopier(valeur, libelle, texte) {
     try {
       await navigator.clipboard.writeText(typeof valeur === 'function' ? valeur() : valeur);
       bouton.dataset.etat = 'copie';
-      bouton.dataset.infobulle = tr('Copié !', 'Copied!');
-      annoncer(tr(`${libelle} copié dans le presse-papiers.`, `${libelle} copied to the clipboard.`));
+      bouton.dataset.infobulle = textes().copie;
+      annoncer(textes().copiePressePapiers(libelle));
     } catch (erreur) {
       // Une ErreurSaisie (ex. lien trop long) porte un message destiné à l'utilisateur.
-      const message = erreur instanceof ErreurSaisie ? erreur.message : tr('La copie a échoué.', 'Copy failed.');
+      const message = erreur instanceof ErreurSaisie ? erreur.message : textes().copieEchoue;
       bouton.dataset.etat = 'echec';
-      bouton.dataset.infobulle = erreur instanceof ErreurSaisie ? message : tr('Échec de la copie', 'Copy failed');
+      bouton.dataset.infobulle = erreur instanceof ErreurSaisie ? message : textes().echecCopie;
       annoncer(message);
     }
     minuteur = setTimeout(
       () => {
         delete bouton.dataset.etat;
-        bouton.dataset.infobulle = tr('Copier', 'Copy');
+        bouton.dataset.infobulle = textes().copier;
       },
       bouton.dataset.etat === 'echec' ? 4000 : 1600,
     );

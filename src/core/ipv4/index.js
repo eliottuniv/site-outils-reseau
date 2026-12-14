@@ -6,7 +6,7 @@
  * chaque résultat est donc ramené en non signé avec `>>> 0`.
  */
 
-import { tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/ipv4.js';
 
 /** Erreur de saisie, avec un message destiné à l'utilisateur, dans la langue de la page. */
 export class ErreurSaisie extends Error {
@@ -28,28 +28,16 @@ const MOTIF_OCTET = /^(0|[1-9]\d{0,2})$/;
 export function parseIPv4(texte) {
   const octets = texte.split('.');
   if (octets.length !== 4) {
-    throw new ErreurSaisie(
-      tr(
-        `« ${texte} » n'est pas une adresse IPv4 : il faut 4 nombres séparés par des points.`,
-        `“${texte}” is not an IPv4 address: it needs 4 numbers separated by dots.`,
-      ),
-    );
+    throw new ErreurSaisie(textes().adresseIpv4FautNombres(texte));
   }
   let valeur = 0;
   for (const octet of octets) {
     if (!MOTIF_OCTET.test(octet)) {
-      throw new ErreurSaisie(
-        octet === ''
-          ? tr(`« ${texte} » contient un octet vide.`, `“${texte}” has an empty octet.`)
-          : tr(
-              `« ${octet} » n'est pas un octet valide (nombre de 0 à 255, sans zéro initial).`,
-              `“${octet}” is not a valid octet (a number from 0 to 255, without leading zeros).`,
-            ),
-      );
+      throw new ErreurSaisie(octet === '' ? textes().contientOctetVide(texte) : textes().octetValideNombreZero(octet));
     }
     const n = Number(octet);
     if (n > 255) {
-      throw new ErreurSaisie(tr(`« ${octet} » dépasse 255.`, `“${octet}” is greater than 255.`));
+      throw new ErreurSaisie(textes().depasse(octet));
     }
     valeur = valeur * 256 + n;
   }
@@ -86,12 +74,7 @@ export function masqueVersPrefixe(masque) {
   const inverse = ~masque >>> 0;
   // Un masque contigu a son inverse de la forme 0…01…1, donc inverse + 1 est une puissance de 2.
   if ((inverse & (inverse + 1)) !== 0) {
-    throw new ErreurSaisie(
-      tr(
-        `${formatIPv4(masque)} n'est pas un masque valide : ses bits à 1 doivent être contigus.`,
-        `${formatIPv4(masque)} is not a valid subnet mask: its 1 bits must be contiguous.`,
-      ),
-    );
+    throw new ErreurSaisie(textes().masqueValideBitsDoivent(formatIPv4(masque)));
   }
   return 32 - Math.log2(inverse + 1);
 }
@@ -99,12 +82,7 @@ export function masqueVersPrefixe(masque) {
 /** @param {number} prefixe */
 function verifierPrefixe(prefixe) {
   if (!Number.isInteger(prefixe) || prefixe < 0 || prefixe > 32) {
-    throw new ErreurSaisie(
-      tr(
-        `/${prefixe} n'est pas un préfixe valide (entier de 0 à 32).`,
-        `/${prefixe} is not a valid prefix length (an integer from 0 to 32).`,
-      ),
-    );
+    throw new ErreurSaisie(textes().prefixeValideEntier(prefixe));
   }
 }
 
@@ -123,12 +101,7 @@ export function parseMasque(texte) {
   if (texte.includes('.')) {
     return masqueVersPrefixe(parseIPv4(texte));
   }
-  throw new ErreurSaisie(
-    tr(
-      `« ${texte} » n'est pas un masque : écrivez par exemple /24 ou 255.255.255.0.`,
-      `“${texte}” is not a subnet mask: write for example /24 or 255.255.255.0.`,
-    ),
-  );
+  throw new ErreurSaisie(textes().masqueEcrivezExemple(texte));
 }
 
 /**
@@ -140,18 +113,11 @@ export function parseMasque(texte) {
 export function parseAdresseEtMasque(texte) {
   const propre = texte.trim();
   if (propre === '') {
-    throw new ErreurSaisie(
-      tr('Saisissez une adresse, par exemple 192.168.1.10/24.', 'Enter an address, for example 192.168.1.10/24.'),
-    );
+    throw new ErreurSaisie(textes().saisissezAdresseExemple);
   }
   const morceaux = propre.split(/\s*\/\s*|\s+/);
   if (morceaux.length !== 2) {
-    throw new ErreurSaisie(
-      tr(
-        'Indiquez une adresse et un masque, par exemple 192.168.1.10/24 ou 192.168.1.10 255.255.255.0.',
-        'Enter an address and a mask, for example 192.168.1.10/24 or 192.168.1.10 255.255.255.0.',
-      ),
-    );
+    throw new ErreurSaisie(textes().indiquezAdresseMasqueExemple);
   }
   return { adresse: parseIPv4(morceaux[0]), prefixe: parseMasque(morceaux[1]) };
 }
@@ -218,26 +184,25 @@ export function calculerSousReseau(adresse, prefixe) {
  * nom en français et en anglais.
  */
 const PLAGES_SPECIALES = [
-  ['255.255.255.255', 32, 'Diffusion limitée', 'Limited broadcast'],
-  ['0.0.0.0', 8, 'Réseau courant (« ce réseau »)', 'Current network (“this network”)'],
-  ['10.0.0.0', 8, 'Privée (RFC 1918)', 'Private (RFC 1918)'],
-  ['100.64.0.0', 10, 'Partagée CGNAT (RFC 6598)', 'Shared CGNAT space (RFC 6598)'],
-  ['127.0.0.0', 8, 'Bouclage (loopback)', 'Loopback'],
-  ['169.254.0.0', 16, 'Lien local (APIPA)', 'Link-local (APIPA)'],
-  ['172.16.0.0', 12, 'Privée (RFC 1918)', 'Private (RFC 1918)'],
-  ['192.0.0.0', 24, 'Réservée IETF', 'IETF protocol assignments'],
-  ['192.0.2.0', 24, 'Documentation (TEST-NET-1)', 'Documentation (TEST-NET-1)'],
-  ['192.168.0.0', 16, 'Privée (RFC 1918)', 'Private (RFC 1918)'],
-  ['198.18.0.0', 15, 'Tests de performance (RFC 2544)', 'Benchmarking (RFC 2544)'],
-  ['198.51.100.0', 24, 'Documentation (TEST-NET-2)', 'Documentation (TEST-NET-2)'],
-  ['203.0.113.0', 24, 'Documentation (TEST-NET-3)', 'Documentation (TEST-NET-3)'],
-  ['224.0.0.0', 4, 'Multicast', 'Multicast'],
-  ['240.0.0.0', 4, 'Réservée (usage futur)', 'Reserved (future use)'],
-].map(([base, prefixe, fr, en]) => ({
+  ['255.255.255.255', 32],
+  ['0.0.0.0', 8],
+  ['10.0.0.0', 8],
+  ['100.64.0.0', 10],
+  ['127.0.0.0', 8],
+  ['169.254.0.0', 16],
+  ['172.16.0.0', 12],
+  ['192.0.0.0', 24],
+  ['192.0.2.0', 24],
+  ['192.168.0.0', 16],
+  ['198.18.0.0', 15],
+  ['198.51.100.0', 24],
+  ['203.0.113.0', 24],
+  ['224.0.0.0', 4],
+  ['240.0.0.0', 4],
+].map(([base, prefixe]) => ({
   reseau: parseIPv4(/** @type {string} */ (base)),
   masque: prefixeVersMasque(/** @type {number} */ (prefixe)),
-  fr: /** @type {string} */ (fr),
-  en: /** @type {string} */ (en),
+  cle: `${base}/${prefixe}`,
 }));
 
 /**
@@ -247,7 +212,7 @@ const PLAGES_SPECIALES = [
  */
 export function typeAdresse(adresse) {
   const plage = plageSpeciale(adresse);
-  return plage ? tr(plage.fr, plage.en) : tr('Publique', 'Public');
+  return plage ? textes().plages[plage.cle] : textes().publique;
 }
 
 /** @param {number} adresse */

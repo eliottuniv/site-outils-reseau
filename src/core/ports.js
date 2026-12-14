@@ -3,7 +3,7 @@
  * compte des accents ni de la casse. Logique pure, sans DOM.
  */
 
-import { tr } from '../i18n/index.js';
+import { textes } from '../i18n/ports.js';
 
 /**
  * @typedef {object} EntreePort une ligne du tableau
@@ -79,10 +79,8 @@ export function correspond(entree, { recherche, transport, categorie }) {
  * @param {number} total
  */
 export function compteLignes(affichees, total) {
-  if (affichees === total)
-    return tr(`Les ${total} protocoles du tableau sont affichés.`, `All ${total} protocols in the table are shown.`);
-  if (affichees === 0)
-    return tr(`Aucun protocole ne correspond, sur ${total}.`, `No protocol matches, out of ${total}.`);
+  if (affichees === total) return textes().protocolesTableauAffiches(total);
+  if (affichees === 0) return textes().aucunProtocoleCorrespond(total);
   const s = affichees > 1 ? 's' : '';
-  return tr(`${affichees} protocole${s} sur ${total}.`, `${affichees} protocol${s} out of ${total}.`);
+  return textes().protocole(affichees, s, total);
 }

@@ -6,7 +6,8 @@
  * lien redonne les mêmes questions, pour défier quelqu'un sur la même série.
  */
 
-import { langue, nombre, tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/entrainement.js';
+import { langue, nombre } from '../../i18n/index.js';
 import {
   calculerSousReseau,
   classeAdresse,
@@ -27,16 +28,13 @@ export const NB_QUESTIONS = 10;
  * Niveaux proposés, nommés en français et en anglais. Débutant : classes, masques /8, /16, /24 et du
  * dernier octet, conversions binaires. Intermédiaire : masques de /17 à /30. Examen : pièges (/31, /32,
  * masques non contigus, adresses limites) et IPv6.
- * @type {Readonly<Record<Niveau, { fr: string, en: string }>>}
+ * Valeur : rang de difficulté ; les noms sont dans src/i18n/entrainement.js.
+ * @type {Readonly<Record<Niveau, number>>}
  */
-export const NIVEAUX = {
-  debutant: { fr: 'Débutant', en: 'Beginner' },
-  intermediaire: { fr: 'Intermédiaire', en: 'Intermediate' },
-  examen: { fr: 'Examen R&T', en: 'Exam' },
-};
+export const NIVEAUX = Object.freeze({ debutant: 1, intermediaire: 2, examen: 3 });
 
 /** Nom d'un niveau dans la langue de la page. @param {Niveau} niveau */
-export const nomNiveau = (niveau) => tr(NIVEAUX[niveau].fr, NIVEAUX[niveau].en);
+export const nomNiveau = (niveau) => textes().niveaux[niveau];
 
 /** @param {string} texte @returns {texte is Niveau} */
 export const estNiveau = (texte) => Object.hasOwn(NIVEAUX, texte);
@@ -135,12 +133,12 @@ const octet = (valeur, rang) => Math.floor(valeur / 2 ** (24 - 8 * rang)) % 256;
 
 /** Libellés des lignes de la correction bit à bit, dans la langue de la page. */
 const LIBELLES = {
-  adresse: () => tr('Adresse', 'Address'),
-  masque: () => tr('Masque', 'Mask'),
-  reseau: () => tr('Réseau', 'Network'),
-  diffusion: () => tr('Diffusion', 'Broadcast'),
-  wildcard: () => tr('Masque inversé', 'Wildcard mask'),
-  prefixe: () => tr('Préfixe', 'Prefix'),
+  adresse: () => textes().adresse,
+  masque: () => textes().masque,
+  reseau: () => textes().reseau,
+  diffusion: () => textes().diffusion,
+  wildcard: () => textes().masqueInverse,
+  prefixe: () => textes().prefixe,
 };
 
 /** @param {string} libelle @param {number} valeur @param {number | null} coupure @returns {LigneCorrection} */
@@ -174,7 +172,7 @@ const question = (type, consigne, donnee, attendu, { choix = [], format = '', et
 });
 
 /** Réponses d'une question fermée, dans la langue de la page. */
-const reponsesOuiNon = () => [tr('Oui', 'Yes'), tr('Non', 'No')];
+const reponsesOuiNon = () => [textes().oui, textes().non];
 
 /** @param {boolean} oui */
 const ouiNon = (oui) => ({ genre: /** @type {const} */ ('choix'), valeur: reponsesOuiNon()[oui ? 0 : 1] });
@@ -225,41 +223,18 @@ function bloc(adresse, prefixe) {
 function etapesReseau(adresse, prefixe) {
   const masque = prefixeVersMasque(prefixe);
   const b = bloc(adresse, prefixe);
-  const etapes = [
-    tr(
-      `/${prefixe} : ${prefixe} bits à 1, soit le masque ${formatIPv4(masque)}.`,
-      `/${prefixe}: ${prefixe} bits set to 1, that is the mask ${formatIPv4(masque)}.`,
-    ),
-  ];
+  const etapes = [textes().bitsSoitMasque(prefixe, formatIPv4(masque))];
   if (!b) {
-    etapes.push(
-      tr(
-        `Le masque s’arrête à la frontière d’un octet : on garde les ${prefixe / 8} premiers octets de l’adresse, les suivants passent à 0.`,
-        `The mask stops on an octet boundary: keep the first ${prefixe / 8} octets of the address, the next ones become 0.`,
-      ),
-    );
+    etapes.push(textes().masqueArreteFrontiereOctet(prefixe / 8));
   } else {
     const rang = ordinal(b.rang);
     etapes.push(
-      tr(
-        `Le ${rang} octet du masque vaut ${b.octetMasque} : les blocs y font 256 − ${b.octetMasque} = ${b.taille} adresses.`,
-        `The ${rang} octet of the mask is ${b.octetMasque}: blocks there are 256 − ${b.octetMasque} = ${b.taille} addresses.`,
-      ),
-      tr(
-        `${b.valeur} est dans le bloc ${b.debut} à ${b.fin} : le ${rang} octet du réseau vaut ${b.debut}` +
-          `${b.rang < 3 ? ', les octets suivants passent à 0' : ''}.`,
-        `${b.valeur} is in the block ${b.debut} to ${b.fin}: the ${rang} octet of the network is ${b.debut}` +
-          `${b.rang < 3 ? ', the next octets become 0' : ''}.`,
-      ),
+      textes().octetMasqueVautBlocs(rang, b.octetMasque, b.taille),
+      textes().blocOctetReseauVaut(b.valeur, b.debut, b.fin, rang, b.rang < 3),
     );
   }
   const reseau = formatIPv4((adresse & masque) >>> 0);
-  etapes.push(
-    tr(
-      `ET logique bit à bit entre l’adresse et le masque : ${reseau}.`,
-      `Bitwise logical AND between the address and the mask: ${reseau}.`,
-    ),
-  );
+  etapes.push(textes().logiqueBitBitEntre(reseau));
   return etapes;
 }
 
@@ -267,38 +242,16 @@ function etapesReseau(adresse, prefixe) {
 function etapesDiffusion(adresse, prefixe) {
   const s = calculerSousReseau(adresse, prefixe);
   const b = bloc(adresse, prefixe);
-  const etapes = [
-    tr(
-      `/${prefixe} laisse ${32 - prefixe} bits d’hôte : la diffusion les met tous à 1.`,
-      `/${prefixe} leaves ${32 - prefixe} host bits: the broadcast address sets them all to 1.`,
-    ),
-  ];
+  const etapes = [textes().laisseBitsHoteDiffusion(prefixe, 32 - prefixe)];
   if (!b) {
-    etapes.push(
-      tr(
-        `Le masque tombe sur une frontière d’octet : les ${4 - prefixe / 8} derniers octets passent à 255.`,
-        `The mask falls on an octet boundary: the last ${4 - prefixe / 8} octets become 255.`,
-      ),
-    );
+    etapes.push(textes().masqueTombeFrontiereOctet(4 - prefixe / 8));
   } else {
     const rang = ordinal(b.rang);
-    etapes.push(
-      tr(
-        `Blocs de ${b.taille} dans le ${rang} octet : ${b.valeur} est dans le bloc ${b.debut} à ${b.fin}, ` +
-          `donc cet octet vaut ${b.fin}${b.rang < 3 ? ' et les suivants 255' : ''}.`,
-        `Blocks of ${b.taille} in the ${rang} octet: ${b.valeur} is in the block ${b.debut} to ${b.fin}, ` +
-          `so this octet is ${b.fin}${b.rang < 3 ? ' and the next ones 255' : ''}.`,
-      ),
-    );
+    etapes.push(textes().blocsOctetBlocDonc(b.taille, rang, b.valeur, b.debut, b.fin, b.rang < 3));
   }
   const wildcard = formatIPv4(s.wildcard);
   const diffusion = formatIPv4(/** @type {number} */ (s.broadcast));
-  etapes.push(
-    tr(
-      `OU logique avec le masque inversé ${wildcard} : ${diffusion}.`,
-      `Logical OR with the wildcard mask ${wildcard}: ${diffusion}.`,
-    ),
-  );
+  etapes.push(textes().logiqueMasqueInverse(wildcard, diffusion));
   return etapes;
 }
 
@@ -395,7 +348,7 @@ const GENERATEURS = {
     const s = calculerSousReseau(a, p);
     return question(
       'reseau',
-      tr('Quelle est l’adresse du réseau ?', 'What is the network address?'),
+      textes().quelleAdresseReseau,
       `${formatIPv4(a)}/${p}`,
       { genre: 'ipv4', valeur: formatIPv4(s.reseau) },
       {
@@ -417,7 +370,7 @@ const GENERATEURS = {
     const diffusion = /** @type {number} */ (s.broadcast);
     return question(
       'diffusion',
-      tr('Quelle est l’adresse de diffusion (broadcast) ?', 'What is the broadcast address?'),
+      textes().quelleAdresseDiffusionBroadcast,
       `${formatIPv4(a)}/${p}`,
       { genre: 'ipv4', valeur: formatIPv4(diffusion) },
       {
@@ -438,22 +391,19 @@ const GENERATEURS = {
     const s = calculerSousReseau(a, p);
     return question(
       'premier',
-      tr('Quelle est la première adresse d’hôte utilisable ?', 'What is the first usable host address?'),
+      textes().quellePremiereAdresseHote,
       `${formatIPv4(a)}/${p}`,
       { genre: 'ipv4', valeur: formatIPv4(s.premierHote) },
       {
         format: 'a.b.c.d',
         etapes: [
           ...etapesReseau(a, p),
-          tr(
-            `Le premier hôte suit l’adresse du réseau : ${formatIPv4(s.reseau)} + 1 = ${formatIPv4(s.premierHote)}.`,
-            `The first host follows the network address: ${formatIPv4(s.reseau)} + 1 = ${formatIPv4(s.premierHote)}.`,
-          ),
+          textes().premierHoteSuitAdresse(formatIPv4(s.reseau), formatIPv4(s.premierHote)),
         ],
         lignes: [
           bits(LIBELLES.adresse(), a, p),
           bits(LIBELLES.reseau(), s.reseau, p),
-          bits(tr('Premier hôte', 'First host'), s.premierHote, p),
+          bits(textes().premierHote, s.premierHote, p),
         ],
       },
     );
@@ -466,22 +416,19 @@ const GENERATEURS = {
     const diffusion = /** @type {number} */ (s.broadcast);
     return question(
       'dernier',
-      tr('Quelle est la dernière adresse d’hôte utilisable ?', 'What is the last usable host address?'),
+      textes().quelleDerniereAdresseHote,
       `${formatIPv4(a)}/${p}`,
       { genre: 'ipv4', valeur: formatIPv4(s.dernierHote) },
       {
         format: 'a.b.c.d',
         etapes: [
           ...etapesDiffusion(a, p),
-          tr(
-            `Le dernier hôte précède la diffusion : ${formatIPv4(diffusion)} − 1 = ${formatIPv4(s.dernierHote)}.`,
-            `The last host comes just before the broadcast address: ${formatIPv4(diffusion)} − 1 = ${formatIPv4(s.dernierHote)}.`,
-          ),
+          textes().dernierHotePrecedeDiffusion(formatIPv4(diffusion), formatIPv4(s.dernierHote)),
         ],
         lignes: [
           bits(LIBELLES.adresse(), a, p),
           bits(LIBELLES.diffusion(), diffusion, p),
-          bits(tr('Dernier hôte', 'Last host'), s.dernierHote, p),
+          bits(textes().dernierHote, s.dernierHote, p),
         ],
       },
     );
@@ -492,36 +439,17 @@ const GENERATEURS = {
     const m = prefixeVersMasque(p);
     const pleins = Math.floor(p / 8);
     const reste = p % 8;
-    const etapes = [
-      tr(`/${p} : ${p} bits à 1, puis ${32 - p} bits à 0.`, `/${p}: ${p} bits set to 1, then ${32 - p} bits set to 0.`),
-    ];
-    if (pleins === 1)
-      etapes.push(tr('Le premier octet est entièrement à 1 : il vaut 255.', 'The first octet is all ones: it is 255.'));
-    if (pleins > 1)
-      etapes.push(
-        tr(
-          `Les ${pleins} premiers octets sont entièrement à 1 : ils valent 255.`,
-          `The first ${pleins} octets are all ones: they are 255.`,
-        ),
-      );
+    const etapes = [textes().bitsPuisBits(p, 32 - p)];
+    if (pleins === 1) etapes.push(textes().premierOctetEntierementVaut);
+    if (pleins > 1) etapes.push(textes().premiersOctetsEntierementIls(pleins));
     if (reste > 0) {
       const valeur = `${decomposition(octet(m, pleins))} = ${octet(m, pleins)}`;
-      etapes.push(
-        reste === 1
-          ? tr(
-              'Puis 1 bit à 1 dans l’octet suivant : il vaut 128.',
-              'Then 1 bit set to 1 in the next octet: it is 128.',
-            )
-          : tr(
-              `Puis ${reste} bits à 1 dans l’octet suivant : ${valeur}.`,
-              `Then ${reste} bits set to 1 in the next octet: ${valeur}.`,
-            ),
-      );
+      etapes.push(reste === 1 ? textes().puisBitOctetSuivant : textes().puisBitsOctetSuivant(reste, valeur));
     }
-    etapes.push(tr(`Masque : ${formatIPv4(m)}.`, `Mask: ${formatIPv4(m)}.`));
+    etapes.push(textes().masque2(formatIPv4(m)));
     return question(
       'masque',
-      tr('Quel est le masque, en décimal pointé ?', 'What is the subnet mask, in dotted decimal?'),
+      textes().quelMasqueDecimalPointe,
       `/${p}`,
       { genre: 'masque', valeur: formatIPv4(m) },
       { format: '255.255.255.0', etapes, lignes: [bits(LIBELLES.masque(), m, p)] },
@@ -537,16 +465,10 @@ const GENERATEURS = {
         return `${v} → ${POIDS.filter((poids) => v & poids).length}`;
       })
       .join(', ');
-    const etapes = [
-      tr(
-        `On compte les bits à 1 du masque, octet par octet : ${comptes}.`,
-        `Count the bits set to 1 in the mask, octet by octet: ${comptes}.`,
-      ),
-      tr(`Total : ${p} bits à 1, soit /${p}.`, `Total: ${p} bits set to 1, that is /${p}.`),
-    ];
+    const etapes = [textes().compteBitsMasqueOctet(comptes), textes().totalBitsSoit(p)];
     return question(
       'prefixe',
-      tr('Quel est le préfixe CIDR de ce masque ?', 'What is the CIDR prefix of this mask?'),
+      textes().quelPrefixeCidrMasque,
       formatIPv4(m),
       { genre: 'prefixe', valeur: `/${p}` },
       { format: '/24', etapes, lignes: [bits(LIBELLES.masque(), m, p)] },
@@ -568,43 +490,23 @@ const GENERATEURS = {
     let etapes;
     if (p === 32) {
       nb = 1;
-      etapes = [
-        tr(
-          '/32 : une seule adresse, qui désigne un hôte unique (route hôte, interface de bouclage).',
-          '/32: a single address, which identifies one host (host route, loopback interface).',
-        ),
-      ];
+      etapes = [textes().seuleAdresseDesigneHote];
     } else if (p === 31) {
       nb = 2;
-      etapes = [
-        tr('/31 : 2 adresses, toutes deux utilisables (RFC 3021).', '/31: 2 addresses, both usable (RFC 3021).'),
-        tr(
-          'Sur une liaison point à point, ni adresse réseau ni diffusion : on ne retire rien.',
-          'On a point-to-point link there is no network or broadcast address: nothing is subtracted.',
-        ),
-      ];
+      etapes = [textes().adressesToutesDeuxUtilisables, textes().liaisonPointPointNi];
     } else {
       nb = total - 2;
       etapes = [
-        tr(
-          `32 − ${p} = ${32 - p} bits d’hôte, soit 2^${32 - p} = ${nombre(total)} adresses.`,
-          `32 − ${p} = ${32 - p} host bits, that is 2^${32 - p} = ${nombre(total)} addresses.`,
-        ),
-        tr(
-          `On retire l’adresse du réseau et celle de diffusion : ${nombre(total)} − 2 = ${nombre(nb)}.`,
-          `Subtract the network and broadcast addresses: ${nombre(total)} − 2 = ${nombre(nb)}.`,
-        ),
+        textes().bitsHoteSoitAdresses(p, 32 - p, nombre(total)),
+        textes().retireAdresseReseauCelle(nombre(total), nombre(nb)),
       ];
     }
     return question(
       'hotes',
-      tr(
-        'Combien d’adresses d’hôtes utilisables contient ce réseau ?',
-        'How many usable host addresses does this network contain?',
-      ),
+      textes().combienAdressesHotesUtilisables,
       `/${p} (${formatIPv4(m)})`,
       { genre: 'nombre', valeur: String(nb) },
-      { format: tr('nombre', 'number'), etapes, lignes: [bits(LIBELLES.masque(), m, p)] },
+      { format: textes().nombre, etapes, lignes: [bits(LIBELLES.masque(), m, p)] },
     );
   },
 
@@ -614,21 +516,15 @@ const GENERATEURS = {
     const w = ~m >>> 0;
     return question(
       'wildcard',
-      tr('Quel est le masque inversé (wildcard) ?', 'What is the wildcard mask?'),
+      textes().quelMasqueInverseWildcard,
       `${formatIPv4(m)} (/${p})`,
       { genre: 'ipv4', valeur: formatIPv4(w) },
       {
         format: '0.0.0.255',
         etapes: [
-          tr(
-            'Chaque octet du masque inversé vaut 255 moins l’octet du masque :',
-            'Each octet of the wildcard mask is 255 minus the octet of the subnet mask:',
-          ),
-          [0, 1, 2, 3].map((rang) => `255 − ${octet(m, rang)} = ${octet(w, rang)}`).join(tr(' ; ', '; ')),
-          tr(
-            `Masque inversé : ${formatIPv4(w)}, utilisé par les ACL et OSPF sur les équipements Cisco.`,
-            `Wildcard mask: ${formatIPv4(w)}, used by ACLs and OSPF on Cisco devices.`,
-          ),
+          textes().chaqueOctetMasqueInverse,
+          [0, 1, 2, 3].map((rang) => `255 − ${octet(m, rang)} = ${octet(w, rang)}`).join(textes().texte),
+          textes().masqueInverseUtiliseAcl(formatIPv4(w)),
         ],
         lignes: [bits(LIBELLES.masque(), m, p), bits(LIBELLES.wildcard(), w, p)],
       },
@@ -647,40 +543,22 @@ const GENERATEURS = {
     else x = h() < 0.5 ? reseau.reseau + taille + ecart : reseau.reseau - 1 - ecart;
     const et = (x & reseau.masque) >>> 0;
     const cible = `${formatIPv4(reseau.reseau)}/${p}`;
-    return question(
-      'appartenance',
-      tr(`Cette adresse appartient-elle au réseau ${cible} ?`, `Does this address belong to the network ${cible}?`),
-      formatIPv4(x),
-      ouiNon(dedans),
-      {
-        choix: reponsesOuiNon(),
-        etapes: [
-          tr(
-            `On applique le masque /${p} à l’adresse : ${formatIPv4(x)} ET ${formatIPv4(reseau.masque)} = ${formatIPv4(et)}.`,
-            `Apply the /${p} mask to the address: ${formatIPv4(x)} AND ${formatIPv4(reseau.masque)} = ${formatIPv4(et)}.`,
-          ),
-          dedans
-            ? tr(
-                `Le résultat est l’adresse du réseau ${cible} : l’adresse lui appartient.`,
-                `The result is the network address of ${cible}: the address belongs to it.`,
-              )
-            : tr(
-                `Le résultat diffère de ${formatIPv4(reseau.reseau)} : l’adresse est dans le réseau voisin ${formatIPv4(et)}/${p}.`,
-                `The result differs from ${formatIPv4(reseau.reseau)}: the address is in the neighbouring network ${formatIPv4(et)}/${p}.`,
-              ),
-          tr(
-            `Plage de ${cible} : ${formatIPv4(reseau.reseau)} à ${formatIPv4(reseau.reseau + taille - 1)}.`,
-            `Range of ${cible}: ${formatIPv4(reseau.reseau)} to ${formatIPv4(reseau.reseau + taille - 1)}.`,
-          ),
-        ],
-        lignes: [
-          bits(LIBELLES.adresse(), x, p),
-          bits(LIBELLES.masque(), reseau.masque, p),
-          bits(tr('ET logique', 'Logical AND'), et, p),
-          bits(LIBELLES.reseau(), reseau.reseau, p),
-        ],
-      },
-    );
+    return question('appartenance', textes().adresseAppartientReseau(cible), formatIPv4(x), ouiNon(dedans), {
+      choix: reponsesOuiNon(),
+      etapes: [
+        textes().appliqueMasqueAdresse(p, formatIPv4(x), formatIPv4(reseau.masque), formatIPv4(et)),
+        dedans
+          ? textes().resultatAdresseReseauAdresse(cible)
+          : textes().resultatDiffereAdresseReseau(formatIPv4(reseau.reseau), formatIPv4(et), p),
+        textes().plage(cible, formatIPv4(reseau.reseau), formatIPv4(reseau.reseau + taille - 1)),
+      ],
+      lignes: [
+        bits(LIBELLES.adresse(), x, p),
+        bits(LIBELLES.masque(), reseau.masque, p),
+        bits(textes().logique, et, p),
+        bits(LIBELLES.reseau(), reseau.reseau, p),
+      ],
+    });
   },
 
   'binaire-octet'(h) {
@@ -688,21 +566,12 @@ const GENERATEURS = {
     const chiffres = v.toString(2).padStart(8, '0');
     return question(
       'binaire-octet',
-      tr('Écrivez cet octet en binaire, sur 8 bits.', 'Write this octet in binary, on 8 bits.'),
+      textes().ecrivezOctetBinaireBits,
       String(v),
       { genre: 'binaire', valeur: chiffres },
       {
         format: '8 bits',
-        etapes: [
-          tr(
-            `On décompose ${v} en puissances de 2, de 128 à 1 : ${decomposition(v)}.`,
-            `Break ${v} down into powers of 2, from 128 to 1: ${decomposition(v)}.`,
-          ),
-          tr(
-            `Chaque poids présent donne un 1, les autres un 0 : ${chiffres}.`,
-            `Each weight used gives a 1, the others a 0: ${chiffres}.`,
-          ),
-        ],
+        etapes: [textes().decomposePuissances(v, decomposition(v)), textes().chaquePoidsPresentDonne(chiffres)],
         lignes: [{ libelle: 'Octet', chiffres, coupure: null, base: 'binaire' }],
       },
     );
@@ -713,21 +582,12 @@ const GENERATEURS = {
     const chiffres = v.toString(2).padStart(8, '0');
     return question(
       'decimal-octet',
-      tr('Que vaut cet octet en décimal ?', 'What is this octet in decimal?'),
+      textes().vautOctetDecimal,
       chiffres,
       { genre: 'nombre', valeur: String(v) },
       {
-        format: tr('nombre', 'number'),
-        etapes: [
-          tr(
-            `Poids des 8 bits, de gauche à droite : ${POIDS.join(', ')}.`,
-            `Weights of the 8 bits, from left to right: ${POIDS.join(', ')}.`,
-          ),
-          tr(
-            `On additionne les poids des bits à 1 : ${decomposition(v)} = ${v}.`,
-            `Add up the weights of the bits set to 1: ${decomposition(v)} = ${v}.`,
-          ),
-        ],
+        format: textes().nombre,
+        etapes: [textes().poidsBitsGaucheDroite(POIDS.join(', ')), textes().additionnePoidsBits(decomposition(v), v)],
         lignes: [{ libelle: 'Octet', chiffres, coupure: null, base: 'binaire' }],
       },
     );
@@ -746,28 +606,17 @@ const GENERATEURS = {
     const binaire = premier.toString(2).padStart(8, '0');
     return question(
       'classe',
-      tr('À quelle classe appartient cette adresse ?', 'Which class does this address belong to?'),
+      textes().quelleClasseAppartientAdresse,
       formatIPv4(a),
       { genre: 'choix', valeur: classeAdresse(a) },
       {
         choix: ['A', 'B', 'C', 'D', 'E'],
         etapes: [
-          tr(
-            `Le premier octet vaut ${premier}, soit ${binaire} en binaire.`,
-            `The first octet is ${premier}, that is ${binaire} in binary.`,
-          ),
-          tr(
-            'Classe A : premier bit 0 (1 à 126). B : bits 10 (128 à 191). C : bits 110 (192 à 223). ' +
-              'D : bits 1110, multicast (224 à 239). E : bits 1111, réservée (240 à 255).',
-            'Class A: first bit 0 (1 to 126). B: bits 10 (128 to 191). C: bits 110 (192 to 223). ' +
-              'D: bits 1110, multicast (224 to 239). E: bits 1111, reserved (240 to 255).',
-          ),
-          tr(
-            'Les classes ne servent plus au routage depuis CIDR (1993), mais restent au programme.',
-            'Classes have not been used for routing since CIDR (1993), but they are still taught.',
-          ),
+          textes().premierOctetVautSoit(premier, binaire),
+          textes().classePremierBitB,
+          textes().classesServentRoutageDepuis,
         ],
-        lignes: [{ libelle: tr('Premier octet', 'First octet'), chiffres: binaire, coupure: null, base: 'binaire' }],
+        lignes: [{ libelle: textes().premierOctet, chiffres: binaire, coupure: null, base: 'binaire' }],
       },
     );
   },
@@ -788,49 +637,11 @@ const GENERATEURS = {
     };
     const a = tirages[cas]();
     const privee = cas === '10' || cas === '172' || cas === '192';
-    /** @type {Record<string, [string, string]>} */
-    const precisions = {
-      'hors-172': [
-        '172.16.0.0/12 va de 172.16.0.0 à 172.31.255.255 : cette adresse est juste à côté, donc publique.',
-        '172.16.0.0/12 runs from 172.16.0.0 to 172.31.255.255: this address is just outside, so it is public.',
-      ],
-      'hors-192': [
-        '192.168.0.0/16 ne couvre que les adresses qui commencent par 192.168 : celle-ci est publique.',
-        '192.168.0.0/16 only covers addresses that start with 192.168: this one is public.',
-      ],
-      cgnat: [
-        '100.64.0.0/10 est l’espace partagé des opérateurs (CGNAT, RFC 6598) : non routé sur Internet, mais pas privé au sens de la RFC 1918.',
-        '100.64.0.0/10 is the carriers’ shared address space (CGNAT, RFC 6598): not routed on the Internet, but not private in the RFC 1918 sense.',
-      ],
-      apipa: [
-        '169.254.0.0/16 est le lien local (APIPA), attribué faute de DHCP : ce n’est pas une plage de la RFC 1918.',
-        '169.254.0.0/16 is link-local (APIPA), assigned when there is no DHCP: it is not an RFC 1918 range.',
-      ],
-      publique: [
-        'Elle n’entre dans aucune des trois plages : c’est une adresse publique.',
-        'It falls in none of the three ranges: it is a public address.',
-      ],
-    };
-    const precision = precisions[cas] ?? [
-      'L’adresse est dans l’une de ces plages : elle est privée.',
-      'The address is in one of these ranges: it is private.',
-    ];
-    return question(
-      'privee',
-      tr('Cette adresse est-elle privée au sens de la RFC 1918 ?', 'Is this address private in the RFC 1918 sense?'),
-      formatIPv4(a),
-      ouiNon(privee),
-      {
-        choix: reponsesOuiNon(),
-        etapes: [
-          tr(
-            'La RFC 1918 réserve trois plages privées : 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 à 172.31.255.255) et 192.168.0.0/16.',
-            'RFC 1918 reserves three private ranges: 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 to 172.31.255.255) and 192.168.0.0/16.',
-          ),
-          tr(...precision),
-        ],
-      },
-    );
+    const precision = textes().precisionsPrivee[cas] ?? textes().precisionPriveeDefaut;
+    return question('privee', textes().adressePriveeSensRfc, formatIPv4(a), ouiNon(privee), {
+      choix: reponsesOuiNon(),
+      etapes: [textes().rfcReserveTroisPlages, precision],
+    });
   },
 
   'masque-defaut'(h) {
@@ -844,21 +655,12 @@ const GENERATEURS = {
     const m = prefixeVersMasque(p);
     return question(
       'masque-defaut',
-      tr(
-        'Quel est le masque par défaut (masque de classe) de cette adresse ?',
-        'What is the default (classful) mask of this address?',
-      ),
+      textes().quelMasqueDefautMasque,
       formatIPv4(a),
       { genre: 'masque', valeur: formatIPv4(m) },
       {
         format: '255.0.0.0',
-        etapes: [
-          tr(`Premier octet ${premier} : classe ${nom}.`, `First octet ${premier}: class ${nom}.`),
-          tr(
-            `Masque par défaut de la classe ${nom} : /${p}, soit ${formatIPv4(m)}.`,
-            `Default mask of class ${nom}: /${p}, that is ${formatIPv4(m)}.`,
-          ),
-        ],
+        etapes: [textes().premierOctetClasse(premier, nom), textes().masqueDefautClasseSoit(nom, p, formatIPv4(m))],
         lignes: [bits(LIBELLES.masque(), m, p)],
       },
     );
@@ -878,41 +680,21 @@ const GENERATEURS = {
       a = h() < 0.5 ? s.reseau + 256 * entier(h, 1, blocs - 1) : s.reseau + 256 * entier(h, 0, blocs - 2) + 255;
     } else a = h() < 0.5 ? s.premierHote : s.dernierHote;
     const valide = a !== s.reseau && a !== diffusion;
-    const role =
-      a === s.reseau
-        ? tr('l’adresse du réseau', 'the network address')
-        : tr('l’adresse de diffusion', 'the broadcast address');
+    const role = a === s.reseau ? textes().adresseReseau : textes().adresseDiffusion;
     const [premier, dernier] = [formatIPv4(s.premierHote), formatIPv4(s.dernierHote)];
     const limite = a % 256 === 0 || a % 256 === 255;
-    return question(
-      'hote-valide',
-      tr('Peut-on attribuer cette adresse à un poste ?', 'Can this address be assigned to a host?'),
-      `${formatIPv4(a)}/${p}`,
-      ouiNon(valide),
-      {
-        choix: reponsesOuiNon(),
-        etapes: [
-          tr(
-            `Réseau ${formatIPv4(s.reseau)}/${p}, diffusion ${formatIPv4(diffusion)}.`,
-            `Network ${formatIPv4(s.reseau)}/${p}, broadcast ${formatIPv4(diffusion)}.`,
-          ),
-          valide
-            ? tr(
-                `L’adresse est entre ${premier} et ${dernier} : c’est un hôte utilisable${limite ? `, même si son dernier octet vaut ${a % 256}` : ''}.`,
-                `The address is between ${premier} and ${dernier}: it is a usable host${limite ? `, even though its last octet is ${a % 256}` : ''}.`,
-              )
-            : tr(
-                `C’est ${role} : elle ne peut pas être attribuée à un poste.`,
-                `It is ${role}: it cannot be assigned to a host.`,
-              ),
-        ],
-        lignes: [
-          bits(LIBELLES.adresse(), a, p),
-          bits(LIBELLES.reseau(), s.reseau, p),
-          bits(LIBELLES.diffusion(), diffusion, p),
-        ],
-      },
-    );
+    return question('hote-valide', textes().peutAttribuerAdressePoste, `${formatIPv4(a)}/${p}`, ouiNon(valide), {
+      choix: reponsesOuiNon(),
+      etapes: [
+        textes().reseauDiffusion(formatIPv4(s.reseau), p, formatIPv4(diffusion)),
+        valide ? textes().adresseEntreCHote(premier, dernier, limite, a % 256) : textes().cPeutEtreAttribuee(role),
+      ],
+      lignes: [
+        bits(LIBELLES.adresse(), a, p),
+        bits(LIBELLES.reseau(), s.reseau, p),
+        bits(LIBELLES.diffusion(), diffusion, p),
+      ],
+    });
   },
 
   'masque-valide'(h) {
@@ -935,76 +717,35 @@ const GENERATEURS = {
     }
     const binaire = enBinaire(m);
     const uns = binaire.indexOf('0') === -1 ? 32 : binaire.indexOf('0');
-    const debut =
-      uns === 1
-        ? tr('le premier bit à 1', 'the first bit set to 1')
-        : tr(`les ${uns} premiers bits à 1`, `the first ${uns} bits set to 1`);
-    return question(
-      'masque-valide',
-      tr('Est-ce un masque de sous-réseau valide ?', 'Is this a valid subnet mask?'),
-      formatIPv4(m),
-      ouiNon(valide),
-      {
-        choix: reponsesOuiNon(),
-        etapes: valide
-          ? [
-              tr(
-                `Les bits à 1 sont tous à gauche, sans trou : c’est le masque /${uns}.`,
-                `The bits set to 1 are all on the left, with no gap: it is the /${uns} mask.`,
-              ),
-            ]
-          : [
-              tr(
-                'Un masque est une suite de 1 suivie d’une suite de 0, sans trou.',
-                'A mask is a run of 1s followed by a run of 0s, with no gap.',
-              ),
-              tr(
-                `Ici, après ${debut}, un 0 puis de nouveau un 1 : ce n’est pas un masque.`,
-                `Here, after ${debut}, a 0 and then a 1 again: it is not a mask.`,
-              ),
-            ],
-        lignes: [bits(LIBELLES.masque(), m, uns)],
-      },
-    );
+    const debut = uns === 1 ? textes().premierBit : textes().premiersBits(uns);
+    return question('masque-valide', textes().masqueSousReseauValide, formatIPv4(m), ouiNon(valide), {
+      choix: reponsesOuiNon(),
+      etapes: valide
+        ? [textes().bitsTousGaucheTrou(uns)]
+        : [textes().masqueSuiteSuivieSuite, textes().iciApresPuisNouveau(debut)],
+      lignes: [bits(LIBELLES.masque(), m, uns)],
+    });
   },
 
   'diffusion-31'(h) {
     const p = h() < 0.6 ? 31 : 30;
     const s = calculerSousReseau(adresseIPv4(h), p);
-    const aucune = tr('Aucune (RFC 3021)', 'None (RFC 3021)');
+    const aucune = textes().aucuneRfc;
     const attendue = p === 31 ? aucune : formatIPv4(/** @type {number} */ (s.broadcast));
     const [premier, dernier] = [formatIPv4(s.premierHote), formatIPv4(s.dernierHote)];
     return question(
       'diffusion-31',
-      tr(
-        'Quelle est l’adresse de diffusion de cette liaison point à point ?',
-        'What is the broadcast address of this point-to-point link?',
-      ),
+      textes().quelleAdresseDiffusionLiaison,
       `${formatIPv4(s.reseau)}/${p}`,
       { genre: 'choix', valeur: attendue },
       {
         choix: melanger(h, [formatIPv4(s.reseau + 1), formatIPv4(s.reseau + 3), aucune]),
         etapes:
           p === 31
-            ? [
-                tr(
-                  '/31 : 2 adresses, toutes deux attribuées aux extrémités de la liaison (RFC 3021).',
-                  '/31: 2 addresses, both assigned to the ends of the link (RFC 3021).',
-                ),
-                tr(
-                  'Il n’y a ni adresse réseau ni adresse de diffusion.',
-                  'There is neither a network nor a broadcast address.',
-                ),
-              ]
+            ? [textes().adressesToutesDeuxAttribuees, textes().niAdresseReseauNi]
             : [
-                tr(
-                  `/30 : blocs de 4 adresses, ${formatIPv4(s.reseau)} à ${formatIPv4(s.reseau + 3)}.`,
-                  `/30: blocks of 4 addresses, ${formatIPv4(s.reseau)} to ${formatIPv4(s.reseau + 3)}.`,
-                ),
-                tr(
-                  `La diffusion est la dernière : ${attendue} ; les hôtes sont ${premier} et ${dernier}.`,
-                  `The broadcast address is the last one: ${attendue}; the hosts are ${premier} and ${dernier}.`,
-                ),
+                textes().blocsAdresses(formatIPv4(s.reseau), formatIPv4(s.reseau + 3)),
+                textes().diffusionDerniereHotes(attendue, premier, dernier),
               ],
         lignes: [bits(LIBELLES.reseau(), s.reseau, p)],
       },
@@ -1017,43 +758,18 @@ const GENERATEURS = {
     const exemple = formatEtendu(valeur)
       .split(':')
       .find((g) => g.startsWith('0') && g !== '0000');
-    /** @type {Record<typeof cas, [string, string]>} */
-    const regle = {
-      une: [
-        'La suite de groupes nuls est remplacée par « :: », une seule fois par adresse.',
-        'The run of zero groups is replaced by “::”, only once per address.',
-      ],
-      longue: [
-        'Deux suites de groupes nuls : « :: » remplace la plus longue, l’autre s’écrit 0:0.',
-        'Two runs of zero groups: “::” replaces the longest one, the other is written 0:0.',
-      ],
-      egales: [
-        'Deux suites de même longueur : « :: » remplace la première (RFC 5952), l’autre s’écrit 0:0.',
-        'Two runs of the same length: “::” replaces the first one (RFC 5952), the other is written 0:0.',
-      ],
-      isole: [
-        'Un groupe nul isolé ne se remplace pas par « :: » : il s’écrit simplement 0.',
-        'A single zero group is not replaced by “::”: it is simply written 0.',
-      ],
-    };
     const sansZeros = exemple ? exemple.replace(/^0+/, '') : '';
     return question(
       'ipv6-compresser',
-      tr(
-        'Écrivez cette adresse sous sa forme compressée canonique (RFC 5952).',
-        'Write this address in its canonical compressed form (RFC 5952).',
-      ),
+      textes().ecrivezAdresseSousForme,
       formatEtendu(valeur),
       { genre: 'ipv6-canonique', valeur: canonique },
       {
-        format: tr('forme compressée', 'compressed form'),
+        format: textes().formeCompressee,
         etapes: [
-          tr(
-            `On supprime les zéros en tête de chaque groupe${exemple ? ` : ${exemple} devient ${sansZeros}` : ''}, 0000 devient 0.`,
-            `Remove the leading zeros of each group${exemple ? `: ${exemple} becomes ${sansZeros}` : ''}, 0000 becomes 0.`,
-          ),
-          tr(...regle[cas]),
-          tr(`Forme canonique, en minuscules : ${canonique}.`, `Canonical form, in lowercase: ${canonique}.`),
+          textes().supprimeZerosTeteChaque(exemple, sansZeros),
+          textes().reglesCompression[cas],
+          textes().formeCanoniqueMinuscules(canonique),
         ],
         lignes: [hexa(LIBELLES.adresse(), valeur, null)],
       },
@@ -1066,26 +782,17 @@ const GENERATEURS = {
     const visibles = compressee.includes('::') ? compressee.split(/::|:/).filter((g) => g !== '').length : 8;
     return question(
       'ipv6-etendre',
-      tr(
-        'Écrivez cette adresse sous sa forme complète : 8 groupes de 4 chiffres.',
-        'Write this address in its full form: 8 groups of 4 digits.',
-      ),
+      textes().ecrivezAdresseSousForme2,
       compressee,
       { genre: 'ipv6-etendue', valeur: formatEtendu(valeur) },
       {
-        format: tr('8 groupes de 4 chiffres', '8 groups of 4 digits'),
+        format: textes().groupesChiffres,
         etapes: [
           compressee.includes('::')
-            ? tr(
-                `L’adresse montre ${visibles} groupes : « :: » en remplace ${8 - visibles}, tous nuls (0000).`,
-                `The address shows ${visibles} groups: “::” stands for ${8 - visibles}, all zero (0000).`,
-              )
-            : tr('L’adresse montre déjà ses 8 groupes.', 'The address already shows its 8 groups.'),
-          tr(
-            'Chaque groupe est complété à 4 chiffres par des zéros en tête.',
-            'Each group is padded to 4 digits with leading zeros.',
-          ),
-          tr(`Forme complète : ${formatEtendu(valeur)}.`, `Full form: ${formatEtendu(valeur)}.`),
+            ? textes().adresseMontreGroupesRemplace(visibles, 8 - visibles)
+            : textes().adresseMontreDejaGroupes,
+          textes().chaqueGroupeCompleteChiffres,
+          textes().formeComplete(formatEtendu(valeur)),
         ],
         lignes: [hexa(LIBELLES.adresse(), valeur, null)],
       },
@@ -1102,26 +809,17 @@ const GENERATEURS = {
     const groupesEntiers = Math.floor(p / 16);
     return question(
       'ipv6-reseau',
-      tr('Quel est le préfixe réseau de cette adresse ?', 'What is the network prefix of this address?'),
+      textes().quelPrefixeReseauAdresse,
       `${formatCompresse(valeur)}/${p}`,
       { genre: 'ipv6-prefixe', valeur: attendu },
       {
-        format: tr('adresse/longueur', 'address/length'),
+        format: textes().adresseLongueur,
         etapes: [
-          tr(
-            `/${p} : ${p} bits, soit ${p / 4} chiffres hexadécimaux (un chiffre = 4 bits) à garder ; les suivants passent à 0.`,
-            `/${p}: ${p} bits, that is ${p / 4} hexadecimal digits (one digit = 4 bits) to keep; the next ones become 0.`,
-          ),
+          textes().bitsSoitChiffresHexadecimaux(p, p / 4),
           p % 16 === 0
-            ? tr(
-                `${p} est un multiple de 16 : on garde exactement ${groupesEntiers} groupes.`,
-                `${p} is a multiple of 16: keep exactly ${groupesEntiers} groups.`,
-              )
-            : tr(
-                `On garde ${groupesEntiers} groupes entiers, puis ${(p % 16) / 4} chiffre${p % 16 > 4 ? 's' : ''} du ${ordinal(groupesEntiers)} groupe.`,
-                `Keep ${groupesEntiers} whole groups, then ${(p % 16) / 4} digit${p % 16 > 4 ? 's' : ''} of the ${ordinal(groupesEntiers)} group.`,
-              ),
-          tr(`Préfixe : ${attendu}.`, `Prefix: ${attendu}.`),
+            ? textes().multipleGardeExactementGroupes(p, groupesEntiers)
+            : textes().gardeGroupesEntiersPuis(groupesEntiers, (p % 16) / 4, p % 16 > 4, ordinal(groupesEntiers)),
+          textes().prefixe2(attendu),
         ],
         lignes: [hexa(LIBELLES.adresse(), valeur, p / 4), hexa(LIBELLES.reseau(), reseau, p / 4)],
       },
@@ -1134,36 +832,15 @@ const GENERATEURS = {
     [g[0], g[1]] = [0x2001, 0x0db8];
     const prefixe = depuisGroupes(g) & masqueIPv6(p);
     const nb = 2n ** BigInt(64 - p);
-    /** @type {Record<number, [string, string]>} */
-    const usages = {
-      48: [
-        'Un /48 est l’attribution classique d’un site d’entreprise.',
-        'A /48 is the typical assignment for a company site.',
-      ],
-      56: ['Un /56 est souvent attribué à un abonné particulier.', 'A /56 is often assigned to a home customer.'],
-    };
-    const usage = usages[p] ?? [
-      'Chaque /64 contient lui-même 2^64 adresses.',
-      'Each /64 itself contains 2^64 addresses.',
-    ];
+    const usage = textes().usagesPrefixe[p] ?? textes().usagePrefixeDefaut;
     return question(
       'ipv6-nb64',
-      tr(
-        'Combien de sous-réseaux /64 peut-on créer dans ce préfixe ?',
-        'How many /64 subnets can be created in this prefix?',
-      ),
+      textes().combienSousReseauxPeut,
       `${formatCompresse(prefixe)}/${p}`,
       { genre: 'nombre', valeur: String(nb) },
       {
-        format: tr('nombre ou 2^n', 'number or 2^n'),
-        etapes: [
-          tr(
-            `64 − ${p} = ${64 - p} bits servent à numéroter les sous-réseaux /64.`,
-            `64 − ${p} = ${64 - p} bits are used to number the /64 subnets.`,
-          ),
-          tr(`2^${64 - p} = ${nombre(nb)} sous-réseaux.`, `2^${64 - p} = ${nombre(nb)} subnets.`),
-          tr(...usage),
-        ],
+        format: textes().nombre2,
+        etapes: [textes().bitsServentNumeroterSous(p, 64 - p), textes().sousReseaux(64 - p, nombre(nb)), usage],
         lignes: [hexa(LIBELLES.prefixe(), prefixe, p / 4)],
       },
     );
@@ -1201,33 +878,6 @@ const GENERATEURS = {
     };
     const valeur = depuisGroupes(tirages[cas]());
     const type = typeIPv6(valeur);
-    /** @type {Record<string, [string, string]>} */
-    const explications = {
-      lien: [
-        'fe80::/10 : lien local. Chaque interface IPv6 en possède une ; elle n’est jamais routée.',
-        'fe80::/10: link-local. Every IPv6 interface has one; it is never routed.',
-      ],
-      ula: [
-        'fc00::/7, en pratique fd00::/8 : adresses locales uniques (ULA), l’équivalent des plages privées.',
-        'fc00::/7, in practice fd00::/8: unique local addresses (ULA), the equivalent of private ranges.',
-      ],
-      multicast: [
-        'ff00::/8 : multicast. IPv6 n’a pas de diffusion : ff02::1 joint tous les nœuds du lien.',
-        'ff00::/8: multicast. IPv6 has no broadcast: ff02::1 reaches every node on the link.',
-      ],
-      global: [
-        '2000::/3 : unicast global, routable sur Internet.',
-        '2000::/3: global unicast, routable on the Internet.',
-      ],
-      bouclage: [
-        '::1 : l’adresse de bouclage, comme 127.0.0.1 en IPv4.',
-        '::1: the loopback address, like 127.0.0.1 in IPv4.',
-      ],
-      documentation: [
-        '2001:db8::/32 : réservée à la documentation et aux exemples (RFC 3849).',
-        '2001:db8::/32: reserved for documentation and examples (RFC 3849).',
-      ],
-    };
     // Mêmes libellés que typeIPv6, dans la langue de la page.
     const libelles =
       langue() === 'en'
@@ -1253,10 +903,10 @@ const GENERATEURS = {
     ).slice(0, 3);
     return question(
       'ipv6-type',
-      tr('De quel type est cette adresse IPv6 ?', 'What type of IPv6 address is this?'),
+      textes().quelTypeAdresseIpv6,
       formatCompresse(valeur),
       { genre: 'choix', valeur: type },
-      { choix: melanger(h, [type, ...autres]), etapes: [tr(...explications[cas])] },
+      { choix: melanger(h, [type, ...autres]), etapes: [textes().explicationsTypeIPv6[cas]] },
     );
   },
 };
@@ -1335,39 +985,18 @@ function lireNombre(texte) {
  */
 function ecartRFC5952(texte, valeur) {
   const canonique = formatCompresse(valeur);
-  if (/[A-F]/.test(texte))
-    return tr(
-      `Bonne adresse, mais la RFC 5952 impose les minuscules : ${canonique}.`,
-      `Right address, but RFC 5952 requires lowercase: ${canonique}.`,
-    );
+  if (/[A-F]/.test(texte)) return textes().bonneAdresseMaisRfc(canonique);
   if (texte.split(/:+/).some((g) => /^0[0-9a-f]/.test(g))) {
-    return tr(
-      `Bonne adresse, mais les zéros en tête de chaque groupe doivent disparaître : ${canonique}.`,
-      `Right address, but the leading zeros of each group must be removed: ${canonique}.`,
-    );
+    return textes().bonneAdresseMaisZeros(canonique);
   }
   if (!texte.includes('::')) {
-    return tr(
-      `Bonne adresse, mais la plus longue suite de groupes nuls doit être remplacée par « :: » : ${canonique}.`,
-      `Right address, but the longest run of zero groups must be replaced by “::”: ${canonique}.`,
-    );
+    return textes().bonneAdresseMaisLongue(canonique);
   }
   const remplaces = 8 - texte.split(/::|:/).filter((g) => g !== '').length;
   const plusLongue = Math.max(0, ...suitesNulles(groupesIPv6(valeur)).map(([, longueur]) => longueur));
-  if (remplaces === 1)
-    return tr(
-      `« :: » ne remplace jamais un seul groupe nul : écrivez 0. Forme canonique : ${canonique}.`,
-      `“::” never replaces a single zero group: write 0. Canonical form: ${canonique}.`,
-    );
-  if (remplaces < plusLongue)
-    return tr(
-      `« :: » doit remplacer la plus longue suite de groupes nuls : ${canonique}.`,
-      `“::” must replace the longest run of zero groups: ${canonique}.`,
-    );
-  return tr(
-    `À longueur égale, « :: » remplace la première suite de groupes nuls : ${canonique}.`,
-    `When runs are the same length, “::” replaces the first one: ${canonique}.`,
-  );
+  if (remplaces === 1) return textes().remplaceJamaisSeulGroupe(canonique);
+  if (remplaces < plusLongue) return textes().doitRemplacerLongueSuite(canonique);
+  return textes().longueurEgaleRemplacePremiere(canonique);
 }
 
 /**
@@ -1381,7 +1010,7 @@ function ecartRFC5952(texte, valeur) {
 export function verifierReponse(q, saisie) {
   const texte = saisie.trim();
   const { genre, valeur } = q.attendu;
-  if (texte === '') return { juste: false, remarque: tr('Aucune réponse.', 'No answer.') };
+  if (texte === '') return { juste: false, remarque: textes().aucuneReponse };
   switch (genre) {
     case 'choix':
       return { juste: texte === valeur, remarque: null };
@@ -1390,10 +1019,7 @@ export function verifierReponse(q, saisie) {
       if (genre === 'masque' && /^\/?\s*\d{1,2}$/.test(texte)) {
         return {
           juste: false,
-          remarque: tr(
-            'La question demande le masque en décimal pointé, par exemple 255.255.240.0.',
-            'The question asks for the mask in dotted decimal, for example 255.255.240.0.',
-          ),
+          remarque: textes().questionDemandeMasqueDecimal,
         };
       }
       // « 192.168.1.0/24 » répond aussi bien que « 192.168.1.0 » à « quelle est l'adresse du réseau ? ».
@@ -1410,7 +1036,7 @@ export function verifierReponse(q, saisie) {
       if (!lu)
         return {
           juste: false,
-          remarque: tr('Format attendu : un préfixe, par exemple /20.', 'Expected format: a prefix, for example /20.'),
+          remarque: textes().formatAttenduPrefixeExemple,
         };
       return { juste: `/${Number(lu[1])}` === valeur, remarque: null };
     }
@@ -1419,24 +1045,17 @@ export function verifierReponse(q, saisie) {
       if (lu === null)
         return {
           juste: false,
-          remarque: tr(
-            'Format attendu : un nombre entier, par exemple 62 ou 2^16.',
-            'Expected format: a whole number, for example 62 or 2^16.',
-          ),
+          remarque: textes().formatAttenduNombreEntier,
         };
       return { juste: lu === BigInt(valeur), remarque: null };
     }
     case 'binaire': {
       const chiffres = texte.replace(/[\s.]/g, '');
-      if (!/^[01]+$/.test(chiffres))
-        return { juste: false, remarque: tr('Écrivez uniquement des 0 et des 1.', 'Write only 0s and 1s.') };
+      if (!/^[01]+$/.test(chiffres)) return { juste: false, remarque: textes().ecrivezUniquement };
       if (chiffres.length !== valeur.length && Number.parseInt(chiffres, 2) === Number.parseInt(valeur, 2)) {
         return {
           juste: false,
-          remarque: tr(
-            `Bonne valeur, mais il faut ${valeur.length} bits, zéros de tête compris.`,
-            `Right value, but ${valeur.length} bits are needed, leading zeros included.`,
-          ),
+          remarque: textes().bonneValeurMaisFaut(valeur.length),
         };
       }
       return { juste: chiffres === valeur, remarque: null };
@@ -1449,7 +1068,7 @@ export function verifierReponse(q, saisie) {
       } catch {
         return {
           juste: false,
-          remarque: tr('Ce n’est pas une adresse IPv6 valide.', 'This is not a valid IPv6 address.'),
+          remarque: textes().adresseIpv6Valide,
         };
       }
       if (lu !== parseIPv6(valeur)) return { juste: false, remarque: null };
@@ -1458,10 +1077,7 @@ export function verifierReponse(q, saisie) {
           ? { juste: true, remarque: null }
           : {
               juste: false,
-              remarque: tr(
-                'Bonne adresse, mais pas sous sa forme complète : 8 groupes de 4 chiffres.',
-                'Right address, but not in its full form: 8 groups of 4 digits.',
-              ),
+              remarque: textes().bonneAdresseMaisSous,
             };
       }
       return texte === valeur ? { juste: true, remarque: null } : { juste: false, remarque: ecartRFC5952(texte, lu) };
@@ -1472,10 +1088,7 @@ export function verifierReponse(q, saisie) {
       if (longueur !== undefined && longueur !== longueurAttendue) {
         return {
           juste: false,
-          remarque: tr(
-            `La longueur du préfixe ne change pas : /${longueurAttendue}.`,
-            `The prefix length does not change: /${longueurAttendue}.`,
-          ),
+          remarque: textes().longueurPrefixeChange(longueurAttendue),
         };
       }
       try {
@@ -1484,20 +1097,14 @@ export function verifierReponse(q, saisie) {
         if (lu === parseIPv6(q.donnee.split('/')[0])) {
           return {
             juste: false,
-            remarque: tr(
-              'C’est l’adresse donnée : les bits après le préfixe doivent passer à 0.',
-              'That is the address given: the bits after the prefix must become 0.',
-            ),
+            remarque: textes().cAdresseDonneeBits,
           };
         }
         return { juste: false, remarque: null };
       } catch {
         return {
           juste: false,
-          remarque: tr(
-            'Format attendu : une adresse IPv6, avec ou sans /longueur.',
-            'Expected format: an IPv6 address, with or without /length.',
-          ),
+          remarque: textes().formatAttenduAdresseIpv6,
         };
       }
     }
@@ -1526,25 +1133,10 @@ export function formatDuree(millisecondes) {
  * @param {number} total
  */
 export function appreciation(score, total) {
-  if (score === total)
-    return tr(
-      'Sans faute ! Passez au niveau supérieur, ou défiez quelqu’un sur cette série.',
-      'Perfect score! Move up a level, or challenge someone on this series.',
-    );
-  if (score >= total * 0.8)
-    return tr(
-      'Très bon score : relisez les corrections des questions manquées.',
-      'Great score: read the corrections of the questions you missed.',
-    );
-  if (score >= total * 0.5)
-    return tr(
-      'Bonne base : reprenez les corrections, puis tentez une nouvelle série.',
-      'Good basis: go over the corrections, then try a new series.',
-    );
-  return tr(
-    'Relisez le guide sur la notation CIDR, puis retentez votre chance.',
-    'Read the guide on CIDR notation again, then try your luck once more.',
-  );
+  if (score === total) return textes().fautePassezNiveauSuperieur;
+  if (score >= total * 0.8) return textes().tresBonScoreRelisez;
+  if (score >= total * 0.5) return textes().bonneBaseReprenezCorrections;
+  return textes().relisezGuideNotationCidr;
 }
 
 /**
@@ -1556,9 +1148,9 @@ export function texteBilan({ niveau, resultats, duree, lien }) {
   const score = resultats.filter(Boolean).length;
   const temps = formatDuree(duree);
   return [
-    tr(`🧠 Défi réseau · niveau ${nomNiveau(niveau)}`, `🧠 Subnetting challenge · ${nomNiveau(niveau)} level`),
-    tr(`Score : ${score}/${resultats.length} en ${temps}`, `Score: ${score}/${resultats.length} in ${temps}`),
+    textes().defiReseauNiveau(nomNiveau(niveau)),
+    textes().score(score, resultats.length, temps),
     resultats.map((juste) => (juste ? '🟩' : '🟥')).join(''),
-    tr(`À vous de battre ce score, même série : ${lien}`, `Your turn to beat this score, same series: ${lien}`),
+    textes().vousBattreScoreMeme(lien),
   ].join('\n');
 }

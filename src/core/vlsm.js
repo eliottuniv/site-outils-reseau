@@ -7,7 +7,8 @@
  * si et seulement si la somme des tailles de blocs ne dépasse pas la taille du réseau.
  */
 
-import { nombre, tr } from '../i18n/index.js';
+import { nombre } from '../i18n/index.js';
+import { textes } from '../i18n/vlsm.js';
 import { tableauCSV, tableauMarkdown } from './exports/tableaux.js';
 import { ErreurSaisie, formatIPv4, prefixeVersMasque } from './ipv4/index.js';
 
@@ -48,48 +49,23 @@ export function parseBesoins(texte) {
     const quantite = morceaux ? morceaux[2] : ligne;
 
     if (!/^\d+$/.test(quantite)) {
-      throw new ErreurSaisie(
-        tr(
-          `Ligne ${numero} : « ${quantite} » n'est pas un nombre d'hôtes (entier positif, séparé du nom par une espace ou « : »).`,
-          `Line ${numero}: “${quantite}” is not a number of hosts (a positive integer, separated from the name by a space or “:”).`,
-        ),
-      );
+      throw new ErreurSaisie(textes().ligneNombreHotesEntier(numero, quantite));
     }
     const hotes = Number(quantite);
     if (hotes === 0) {
-      throw new ErreurSaisie(
-        tr(
-          `Ligne ${numero} : un sous-réseau doit contenir au moins 1 hôte.`,
-          `Line ${numero}: a subnet needs at least 1 host.`,
-        ),
-      );
+      throw new ErreurSaisie(textes().ligneSousReseauDoit(numero));
     }
     if (hotes > MAX_HOTES) {
-      throw new ErreurSaisie(
-        tr(
-          `Ligne ${numero} : ${quantite} hôtes, c'est plus que l'espace IPv4 entier (${nombre(MAX_HOTES)}).`,
-          `Line ${numero}: ${quantite} hosts is more than the whole IPv4 space (${nombre(MAX_HOTES)}).`,
-        ),
-      );
+      throw new ErreurSaisie(textes().ligneHotesCEspace(numero, quantite, nombre(MAX_HOTES)));
     }
-    besoins.push({ nom: nom || tr(`Sous-réseau ${besoins.length + 1}`, `Subnet ${besoins.length + 1}`), hotes });
+    besoins.push({ nom: nom || textes().sousReseau(besoins.length + 1), hotes });
   });
 
   if (besoins.length === 0) {
-    throw new ErreurSaisie(
-      tr(
-        'Indiquez au moins un besoin, par exemple « LAN 50 ».',
-        'Enter at least one requirement, for example “LAN 50”.',
-      ),
-    );
+    throw new ErreurSaisie(textes().indiquezMoinsBesoinExemple);
   }
   if (besoins.length > MAX_BESOINS) {
-    throw new ErreurSaisie(
-      tr(
-        `Trop de besoins (${besoins.length}) : ${MAX_BESOINS} au maximum.`,
-        `Too many requirements (${besoins.length}): ${MAX_BESOINS} at most.`,
-      ),
-    );
+    throw new ErreurSaisie(textes().tropBesoinsMaximum(besoins.length, MAX_BESOINS));
   }
   return besoins;
 }
@@ -104,12 +80,7 @@ export function parseBesoins(texte) {
  */
 export function prefixePourHotes(hotes, { autoriser31 = false } = {}) {
   if (!Number.isInteger(hotes) || hotes < 1 || hotes > MAX_HOTES) {
-    throw new ErreurSaisie(
-      tr(
-        `${hotes} n'est pas un nombre d'hôtes valide (entier de 1 à ${MAX_HOTES}).`,
-        `${hotes} is not a valid number of hosts (an integer from 1 to ${MAX_HOTES}).`,
-      ),
-    );
+    throw new ErreurSaisie(textes().nombreHotesValideEntier(hotes, MAX_HOTES));
   }
   if (autoriser31 && hotes <= 2) return 31;
   // Un bloc de 2^n adresses offre 2^n - 2 hôtes : on cherche le plus petit n tel que 2^n ≥ hotes + 2.
@@ -165,21 +136,13 @@ export function calculerVLSM(adresse, prefixe, besoins, options = {}) {
   const tropGrand = tries.find((b) => b.prefixe < prefixe);
   if (tropGrand) {
     throw new ErreurSaisie(
-      tr(
-        `« ${tropGrand.nom} » (${nombre(tropGrand.hotes)} hôtes) demande un /${tropGrand.prefixe}, plus grand que le réseau /${prefixe}.`,
-        `“${tropGrand.nom}” (${nombre(tropGrand.hotes)} hosts) needs a /${tropGrand.prefixe}, larger than the /${prefixe} network.`,
-      ),
+      textes().hotesDemandeGrandReseau(tropGrand.nom, nombre(tropGrand.hotes), tropGrand.prefixe, prefixe),
     );
   }
   const adressesAllouees = tries.reduce((somme, b) => somme + 2 ** (32 - b.prefixe), 0);
   if (adressesAllouees > adressesTotales) {
     throw new ErreurSaisie(
-      tr(
-        `Les besoins ne tiennent pas : il faut ${nombre(adressesAllouees)} adresses, ` +
-          `le réseau /${prefixe} n'en a que ${nombre(adressesTotales)}.`,
-        `The requirements do not fit: they need ${nombre(adressesAllouees)} addresses, ` +
-          `and the /${prefixe} network only has ${nombre(adressesTotales)}.`,
-      ),
+      textes().besoinsTiennentFautAdresses(nombre(adressesAllouees), prefixe, nombre(adressesTotales)),
     );
   }
 
@@ -237,14 +200,14 @@ export function decouperEnBlocs(debut, fin) {
 
 /** En-têtes des exports CSV et Markdown, dans la langue de la page. */
 const colonnes = () => [
-  tr('Nom', 'Name'),
-  tr('Hôtes demandés', 'Hosts needed'),
-  tr('Hôtes disponibles', 'Usable hosts'),
-  tr('Réseau', 'Network'),
-  tr('Masque', 'Subnet mask'),
-  tr('Premier hôte', 'First host'),
-  tr('Dernier hôte', 'Last host'),
-  tr('Diffusion', 'Broadcast'),
+  textes().nom,
+  textes().hotesDemandes,
+  textes().hotesDisponibles,
+  textes().reseau,
+  textes().masque,
+  textes().premierHote,
+  textes().dernierHote,
+  textes().diffusion,
 ];
 
 /**

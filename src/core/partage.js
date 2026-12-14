@@ -6,7 +6,7 @@
  * sont écrites : un lien reste court et ne contient que ce que l'utilisateur a changé.
  */
 
-import { tr } from '../i18n/index.js';
+import { textes } from '../i18n/partage.js';
 import { ErreurSaisie } from './ipv4/index.js';
 
 /**
@@ -51,9 +51,7 @@ export function ecrireEtat(valeurs, defauts) {
   }
   const texte = parametres.toString();
   if (texte.length > LONGUEUR_MAX) {
-    throw new ErreurSaisie(
-      tr('Saisie trop longue pour être partagée par un lien.', 'Input too long to be shared as a link.'),
-    );
+    throw new ErreurSaisie(textes().saisieTropLongueEtre);
   }
   return texte ? `?${texte}` : '';
 }

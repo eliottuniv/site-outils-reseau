@@ -11,7 +11,8 @@
  *   répétitions, années…), et l'on retient le minimum avec la force brute.
  */
 
-import { langue, nombre, tr } from '../i18n/index.js';
+import { langue, nombre } from '../i18n/index.js';
+import { textes } from '../i18n/mot-de-passe.js';
 import { MOTS_ACCENTUES } from './donnees/mots-accentues.js';
 import { MOTS_ANGLAIS } from './donnees/mots-anglais.js';
 import { MOTS } from './donnees/mots-francais.js';
@@ -108,8 +109,7 @@ export function jeuxDeCaracteres(options) {
     .map((famille) =>
       options.exclureAmbigus ? [...FAMILLES[famille]].filter((c) => !AMBIGUS.includes(c)).join('') : FAMILLES[famille],
     );
-  if (jeux.length === 0)
-    throw new ErreurSaisie(tr('Cochez au moins une famille de caractères.', 'Tick at least one character set.'));
+  if (jeux.length === 0) throw new ErreurSaisie(textes().cochezMoinsFamilleCaracteres);
   return jeux;
 }
 
@@ -119,12 +119,7 @@ export function jeuxDeCaracteres(options) {
  */
 function verifierLongueur(longueur) {
   if (!Number.isInteger(longueur) || longueur < LONGUEUR_MIN || longueur > LONGUEUR_MAX) {
-    throw new ErreurSaisie(
-      tr(
-        `La longueur doit être un nombre entier de ${LONGUEUR_MIN} à ${LONGUEUR_MAX} caractères.`,
-        `The length must be a whole number from ${LONGUEUR_MIN} to ${LONGUEUR_MAX} characters.`,
-      ),
-    );
+    throw new ErreurSaisie(textes().longueurDoitEtreNombre(LONGUEUR_MIN, LONGUEUR_MAX));
   }
 }
 
@@ -210,12 +205,7 @@ export function entropieMotDePasse(longueur, options) {
  */
 function verifierNbMots(nbMots) {
   if (!Number.isInteger(nbMots) || nbMots < NB_MOTS_MIN || nbMots > NB_MOTS_MAX) {
-    throw new ErreurSaisie(
-      tr(
-        `Le nombre de mots doit être un entier de ${NB_MOTS_MIN} à ${NB_MOTS_MAX}.`,
-        `The number of words must be a whole number from ${NB_MOTS_MIN} to ${NB_MOTS_MAX}.`,
-      ),
-    );
+    throw new ErreurSaisie(textes().nombreMotsDoitEtre(NB_MOTS_MIN, NB_MOTS_MAX));
   }
 }
 
@@ -265,12 +255,7 @@ export function entropiePhrase(nbMots, mots = motsPhrase()) {
  * mot de passe seul (délibération 2022-100) ; « Faible » en dessous de 50 bits, le minimum qu'elle
  * admet avec des mesures complémentaires (blocage après plusieurs échecs, par exemple).
  */
-export const NIVEAUX = Object.freeze([
-  { nom: 'Faible', en: 'Weak', min: 0 },
-  { nom: 'Moyen', en: 'Fair', min: 50 },
-  { nom: 'Fort', en: 'Strong', min: 80 },
-  { nom: 'Très fort', en: 'Very strong', min: 100 },
-]);
+export const NIVEAUX = Object.freeze([{ min: 0 }, { min: 50 }, { min: 80 }, { min: 100 }]);
 
 /**
  * Niveau de force correspondant à une entropie, nommé dans la langue de la page.
@@ -280,7 +265,7 @@ export const NIVEAUX = Object.freeze([
 export function niveauForce(bits) {
   let rang = 0;
   for (let i = 0; i < NIVEAUX.length; i++) if (bits >= NIVEAUX[i].min) rang = i;
-  return { nom: tr(NIVEAUX[rang].nom, NIVEAUX[rang].en), rang };
+  return { nom: textes().niveauxForce[rang], rang };
 }
 
 /**
@@ -321,7 +306,7 @@ const accorder = (n, fr, en) => `${nombre(n)} ${(langue() === 'en' ? en : fr)[n 
  * @param {number} secondes
  */
 export function formaterDuree(secondes) {
-  if (!(secondes >= 1)) return tr('moins d’une seconde', 'less than a second');
+  if (!(secondes >= 1)) return textes().moinsSeconde;
   if (secondes < MINUTE) return accorder(Math.floor(secondes), ['seconde', 'secondes'], ['second', 'seconds']);
   if (secondes < HEURE) return accorder(Math.floor(secondes / MINUTE), ['minute', 'minutes'], ['minute', 'minutes']);
   if (secondes < JOUR) return accorder(Math.floor(secondes / HEURE), ['heure', 'heures'], ['hour', 'hours']);
@@ -332,18 +317,11 @@ export function formaterDuree(secondes) {
   // Deux chiffres significatifs : « 4,2 millions », « 37 millions », « 120 millions ». L'unité est choisie
   // après l'arrondi : 999,6 millions s'arrondit à 1 000 et s'écrit donc « 1 milliard », pas « 1 000 millions ».
   const millions = Number((ans / 1e6).toPrecision(2));
-  if (millions < 1000)
-    return tr(
-      `${nombre(millions)} ${millions >= 2 ? 'millions' : 'million'} d’années`,
-      `${nombre(millions)} million years`,
-    );
+  if (millions < 1000) return textes().annees(nombre(millions), millions >= 2);
   // Au moins 1 : de 995 à 999 millions, ans / 1e9 vaut 0,995… et s'arrondirait à « 0,99 milliard ».
   const milliards = Math.max(1, Number((ans / 1e9).toPrecision(2)));
-  if (milliards >= 1000) return tr('plus de mille milliards d’années', 'more than a trillion years');
-  return tr(
-    `${nombre(milliards)} ${milliards >= 2 ? 'milliards' : 'milliard'} d’années`,
-    `${nombre(milliards)} billion years`,
-  );
+  if (milliards >= 1000) return textes().milleMilliardsAnnees;
+  return textes().annees2(nombre(milliards), milliards >= 2);
 }
 
 // --- Analyse d'un mot de passe saisi -----------------------------------------------------------

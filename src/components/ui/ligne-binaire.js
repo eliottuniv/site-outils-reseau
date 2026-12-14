@@ -4,7 +4,7 @@
  * sous-réseau et par les corrections de l'entraînement.
  */
 
-import { tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/composants.js';
 import { creer } from '../../pages/commun.js';
 
 /**
@@ -28,29 +28,20 @@ export function ligneChiffres(
   libelle,
   chiffres,
   coupure,
-  { groupe = 8, separateur = '.', unite = 'bits', nomSeparateur = tr('point', 'dot') } = {},
+  { groupe = 8, separateur = '.', unite = 'bits', nomSeparateur = textes().point } = {},
 ) {
   // role="img" : un paragraphe ne peut pas porter d'aria-label, une image si.
   const ligne = creer('div', { class: 'ligne-binaire', role: 'img' });
   // Chiffres séparés par des espaces : sinon « 11000000 » serait lu « onze millions ».
   const groupes = (chiffres.match(new RegExp(`.{1,${groupe}}`, 'g')) ?? []).map((g) => [...g].join(' '));
-  const [singulier, pluriel] = unite === 'bits' ? ['bit', 'bits'] : [tr('chiffre', 'digit'), tr('chiffres', 'digits')];
+  const [singulier, pluriel] = unite === 'bits' ? ['bit', 'bits'] : [textes().chiffre, textes().chiffres];
   let partieReseau = '';
-  if (coupure === 0)
-    partieReseau = tr(` Aucun ${singulier} ne forme la partie réseau.`, ` No ${singulier} is in the network part.`);
-  else if (coupure === 1)
-    partieReseau = tr(
-      ` Le premier ${singulier} forme la partie réseau.`,
-      ` The first ${singulier} is the network part.`,
-    );
-  else if (coupure !== null)
-    partieReseau = tr(
-      ` Les ${coupure} premiers ${pluriel} forment la partie réseau.`,
-      ` The first ${coupure} ${pluriel} are the network part.`,
-    );
+  if (coupure === 0) partieReseau = textes().aucunFormePartieReseau(singulier);
+  else if (coupure === 1) partieReseau = textes().premierFormePartieReseau(singulier);
+  else if (coupure !== null) partieReseau = textes().premiersFormentPartieReseau(coupure, pluriel);
   ligne.setAttribute(
     'aria-label',
-    `${libelle}${tr(' : ', ': ')}${groupes.join(`, ${nomSeparateur}, `)}.${partieReseau}`,
+    `${libelle}${textes().texte}${groupes.join(`, ${nomSeparateur}, `)}.${partieReseau}`,
   );
 
   ligne.append(creer('span', { class: 'libelle', 'aria-hidden': 'true' }, libelle));

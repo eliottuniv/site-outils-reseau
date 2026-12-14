@@ -1,15 +1,16 @@
 /**
  * Langue des textes produits par le code (résultats, erreurs, exports, corrections) : français ou anglais.
  *
- * Chaque texte est écrit dans les deux langues à l'endroit où il sert : `tr('Adresse réseau', 'Network
- * address')`. Les deux versions restent côte à côte, avec leurs propres accords et pluriels, et le choix se
- * fait à l'appel : un même module sert les pages françaises et les pages anglaises (/en/).
+ * Les textes sont rangés par domaine dans ce dossier (vlsm.js, ipv6.js, commun.js…) : un objet `fr`, un
+ * objet `en` de même forme, et leur accesseur `textes()`. Un texte qui insère des valeurs est une fonction
+ * (`textes().ligneInvalide(n)`), avec ses propres accords dans chaque langue. Un même module sert les pages
+ * françaises et les pages anglaises (/en/).
  *
  * La langue vient de l'attribut lang de la page (<html lang="en">), lu une fois au chargement : les pages
  * anglaises sont des fichiers distincts, il n'y a jamais de bascule sans rechargement. Sous Node (tests,
  * build), il n'y a pas de document : la langue est le français, sauf appel à definirLangue.
  *
- * Aucun texte traduit n'est calculé au chargement d'un module : tr est toujours appelée dans une fonction,
+ * Aucun texte traduit n'est lu au chargement d'un module : textes() est toujours appelée dans une fonction,
  * si bien que definirLangue suffit pour tester un module en anglais.
  */
 
@@ -36,11 +37,16 @@ export function definirLangue(nouvelle) {
 }
 
 /**
- * Texte dans la langue courante.
- * @param {string} fr
- * @param {string} en
+ * Dictionnaire d'un domaine : ses textes dans la langue de la page. La version anglaise est typée
+ * `typeof fr`, si bien que tsc refuse une clé manquante ou une signature différente.
+ * @template T
+ * @param {T} fr
+ * @param {T} en
+ * @returns {() => T} à appeler au moment d'afficher, jamais au chargement d'un module
  */
-export const tr = (fr, en) => (courante === 'en' ? en : fr);
+export const dictionnaire = (fr, en) => () => (courante === 'en' ? en : fr);
+
+/** Valeur insérée dans un texte (nombre déjà formaté, adresse, nom saisi…). @typedef {string | number | bigint} Valeur */
 
 /** Locale des nombres et des dates : espace fine et virgule en français, virgule et point en anglais. */
 export const locale = () => (courante === 'en' ? 'en-US' : 'fr-FR');
@@ -63,7 +69,6 @@ export const auPluriel = (n) => (courante === 'en' ? n !== 1 && n !== 1n : n > 1
 /**
  * Nombre suivi de son nom accordé : « 1 réseau », « 3 réseaux », « 0 networks ».
  * @param {number} n
- * @param {[string, string]} fr singulier et pluriel français
- * @param {[string, string]} en singulier et pluriel anglais
+ * @param {readonly string[]} formes singulier et pluriel, pris dans un dictionnaire
  */
-export const compte = (n, fr, en) => `${nombre(n)} ${(courante === 'en' ? en : fr)[auPluriel(n) ? 1 : 0]}`;
+export const compte = (n, formes) => `${nombre(n)} ${formes[auPluriel(n) ? 1 : 0]}`;

@@ -3,7 +3,7 @@
  * les wikis, les tickets et les comptes rendus. Logique pure, sans DOM.
  */
 
-import { tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/exports.js';
 
 /**
  * Cellule CSV : neutralise les formules (une cellule commençant par = + - @ serait exécutée par
@@ -20,7 +20,7 @@ function celluleCSV(valeur, separateur) {
  * Séparateur CSV attendu par les tableurs de la langue : le point-virgule en français (où la virgule est le
  * séparateur décimal), la virgule en anglais.
  */
-export const separateurCSV = () => tr(';', ',');
+export const separateurCSV = () => textes().texte;
 
 /**
  * Tableau CSV, au séparateur de la langue de la page.

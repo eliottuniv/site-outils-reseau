@@ -64,9 +64,12 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
   Le gabarit échappe tout ce qu'il écrit (`echapper`). Le SVG du schéma est construit puis sérialisé échappé.
 - Paramètres d'URL : lus par `partagerParURL` ou par `URLSearchParams` avec validation. `tests/liens.test.js`
   vérifie qu'un lien interne ne passe que des clés lues par la page visée, et que chaque cible et ancre existe.
-- Textes écrits par JavaScript : `tr('français', 'English')` de `src/i18n/index.js`, appelé à l'affichage, jamais au
-  chargement d'un module (la langue vient de `<html lang>`) ; `nombre()` et `compte()` pour les nombres et pluriels.
-  `tests/i18n.test.js` vérifie parité des routes, hreflang, JSON-LD et l'absence de français dans `/en/`.
+- Textes écrits par JavaScript : jamais en dur. Ils sont dans `src/i18n/<domaine>.js` (objet `fr`, objet `en` typé
+  `typeof fr`, accesseur `textes()`) ; un texte avec des valeurs est une fonction (`textes().ligneInvalide(n)`).
+  `textes()` s'appelle à l'affichage, jamais au chargement d'un module (la langue vient de `<html lang>`) ;
+  `nombre()` et `compte(n, textes().formes)` pour les nombres et pluriels. `tests/dictionnaires.test.js` vérifie
+  la parité des dictionnaires, `tests/i18n.test.js` celle des routes, hreflang, JSON-LD et l'absence de français
+  dans `/en/`.
 - Tests hors ligne : `fetch` simulé, aucun appel réseau réel. L'aléatoire testable est à graine (entraînement).
 - CSS : un composant qui fixe `display` doit laisser `[hidden]` efficace (`.x[hidden] { display: none; }` ou
   `:not([hidden])`) ; pas de `!important`, une spécificité plus forte à la place.

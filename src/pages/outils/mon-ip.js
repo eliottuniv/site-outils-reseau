@@ -9,7 +9,7 @@ import {
   recupererInfos,
   typeConnexion,
 } from '../../core/services/mon-ip.js';
-import { tr } from '../../i18n/index.js';
+import { textes } from '../../i18n/mon-ip.js';
 import { annoncer } from '../commun.js';
 
 const zone = element('resultat', HTMLElement);
@@ -32,20 +32,12 @@ const corps = element('infos', HTMLTableSectionElement);
  */
 const etat = { adresses: undefined, infos: undefined };
 
-const EN_COURS = tr('Recherche…', 'Looking up…');
-const INDISPONIBLE = tr('Indisponible', 'Unavailable');
+const EN_COURS = textes().recherche;
+const INDISPONIBLE = textes().indisponible;
 
 // Boutons « Copier » créés une fois : ils lisent l'adresse affichée au moment du clic.
-const copierIPv4 = boutonCopier(
-  () => etat.adresses?.ipv4 ?? '',
-  tr('Adresse IPv4 publique', 'Public IPv4 address'),
-  tr('Copier', 'Copy'),
-);
-const copierIPv6 = boutonCopier(
-  () => etat.adresses?.ipv6 ?? '',
-  tr('Adresse IPv6 publique', 'Public IPv6 address'),
-  tr('Copier', 'Copy'),
-);
+const copierIPv4 = boutonCopier(() => etat.adresses?.ipv4 ?? '', textes().adresseIpv4Publique, textes().copier);
+const copierIPv6 = boutonCopier(() => etat.adresses?.ipv6 ?? '', textes().adresseIpv6Publique, textes().copier);
 actionsIPv4.prepend(copierIPv4);
 actionsIPv6.append(copierIPv6);
 
@@ -57,7 +49,7 @@ actionsIPv6.append(copierIPv6);
  * @param {string} absente texte affiché quand l'adresse n'existe pas
  */
 function afficherAdresse(champ, copier, adresse, absente) {
-  champ.textContent = adresse === undefined ? tr('Détection…', 'Detecting…') : (adresse ?? absente);
+  champ.textContent = adresse === undefined ? textes().detection : (adresse ?? absente);
   champ.classList.toggle('chargement', adresse === undefined);
   champ.classList.toggle('absente', adresse === null);
   copier.hidden = !adresse;
@@ -73,51 +65,51 @@ function afficher() {
   const { adresses, infos } = etat;
   const ipv4 = adresses?.ipv4;
   const ipv6 = adresses?.ipv6;
-  const nonDetectee = tr('Non détectée', 'Not detected');
+  const nonDetectee = textes().nonDetectee;
   afficherAdresse(champIPv4, copierIPv4, adresses === undefined ? undefined : (ipv4 ?? null), nonDetectee);
   afficherAdresse(
     champIPv6,
     copierIPv6,
     adresses === undefined ? undefined : (ipv6 ?? null),
-    ipv4 ? tr('Non détectée (réseau IPv4 uniquement)', 'Not detected (IPv4-only network)') : nonDetectee,
+    ipv4 ? textes().nonDetecteeReseauIpv4 : nonDetectee,
   );
 
   const attente = infos === undefined;
   const analysee = infos?.ip ? `${infos.ip} (IPv${infos.version})` : null;
   afficherLignes(corps, [
     {
-      libelle: tr('Type d’adresse', 'Address type'),
+      libelle: textes().typeAdresse,
       valeur: adresses === undefined ? EN_COURS : typeConnexion(ipv4 ?? null, ipv6 ?? null),
       copiable: false,
       mono: false,
     },
     {
-      libelle: tr('Adresse analysée', 'Address looked up'),
+      libelle: textes().adresseAnalysee,
       valeur: valeur(analysee, attente),
       copiable: Boolean(analysee),
       mono: Boolean(analysee),
     },
     {
-      libelle: tr('Opérateur / FAI', 'Operator / ISP'),
+      libelle: textes().operateurFai,
       valeur: valeur(infos && formaterOperateur(infos), attente),
       copiable: false,
       mono: false,
     },
     { libelle: 'ASN', valeur: valeur(infos && formaterASN(infos.asn), attente), copiable: Boolean(infos?.asn) },
     {
-      libelle: tr('Localisation approximative', 'Approximate location'),
+      libelle: textes().localisationApproximative,
       valeur: valeur(infos && formaterLocalisation(infos), attente),
       copiable: false,
       mono: false,
     },
     {
-      libelle: tr('Fuseau horaire', 'Time zone'),
+      libelle: textes().fuseauHoraire,
       valeur: valeur(infos && formaterFuseau(infos), attente),
       copiable: false,
       mono: false,
     },
     {
-      libelle: tr('Navigateur (User-Agent)', 'Browser (User-Agent)'),
+      libelle: textes().navigateurUserAgent,
       valeur: navigator.userAgent || INDISPONIBLE,
       copiable: Boolean(navigator.userAgent),
       mono: true,
@@ -200,11 +192,13 @@ function terminer(signal, annoncerResultat) {
   const { adresses } = etat;
   annoncer(
     adresses
-      ? tr(
-          `Adresse IPv4 : ${adresses.ipv4 ?? 'non détectée'}. Adresse IPv6 : ${adresses.ipv6 ?? 'non détectée'}.`,
-          `IPv4 address: ${adresses.ipv4 ?? 'not detected'}. IPv6 address: ${adresses.ipv6 ?? 'not detected'}.`,
+      ? textes().adresseIpv4AdresseIpv6(
+          adresses.ipv4 ?? 'non détectée',
+          adresses.ipv6 ?? 'non détectée',
+          adresses.ipv4 ?? 'not detected',
+          adresses.ipv6 ?? 'not detected',
         )
-      : erreurAdresse.textContent || tr('Détection impossible.', 'Detection failed.'),
+      : erreurAdresse.textContent || textes().detectionImpossible,
   );
 }
 

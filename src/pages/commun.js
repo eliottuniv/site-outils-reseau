@@ -6,7 +6,7 @@
  */
 
 import '../styles/main.css';
-import { tr } from '../i18n/index.js';
+import { textes } from '../i18n/commun.js';
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -137,11 +137,9 @@ function brancherTheme(bouton) {
       : window.matchMedia('(prefers-color-scheme: dark)').matches;
   const actualiser = () => {
     // Le bouton est un interrupteur « thème sombre » : aria-pressed indique s'il est actif.
-    bouton.setAttribute('aria-label', tr('Thème sombre', 'Dark theme'));
+    bouton.setAttribute('aria-label', textes().themeSombre);
     bouton.setAttribute('aria-pressed', String(estSombre()));
-    bouton.title = estSombre()
-      ? tr('Passer au thème clair', 'Switch to light theme')
-      : tr('Passer au thème sombre', 'Switch to dark theme');
+    bouton.title = estSombre() ? textes().passerThemeClair : textes().passerThemeSombre;
   };
   const appliquer = (/** @type {string} */ theme) => {
     racine.dataset.theme = theme;

@@ -48,7 +48,7 @@ routes/outils/, guides/     outils et fiches de révision en français
 routes/en/                  version anglaise : index, tools/*, guides/*, pages d'information
 src/core/                   calculs purs, sans DOM, couverts par tests/ (ipv4/, ipv6/, vlsm, schema/…)
 src/core/services/          appels réseau (DNS, mon IP) ; src/core/exports/ : CSV, Markdown
-src/i18n/                   tr(fr, en), nombre(), compte() ; langue lue sur <html lang>
+src/i18n/                   dictionnaires de textes par domaine (fr, en typé typeof fr), nombre(), compte()
 src/catalogue/              fiches bilingues des outils, des fiches et des pages, table ROUTES
 src/components/ui/          composants : résultats, bouton « Copier », exemples, icônes, lignes binaires
 src/pages/                  un module par page (outils/, fiches/), commun.js : en-tête, thème, langue
@@ -58,7 +58,7 @@ scripts/                    image de partage, GIF de démo, contrat SEO
 ```
 Pour ajouter un outil : une page dans `routes/outils/` (avec `<header id="entete"></header>`, `<main id="contenu">` et `<footer id="pied"></footer>` vides), un module dans `src/core/` (avec ses tests), un module dans `src/pages/outils/` (qui appelle `partagerParURL` avant son premier calcul), puis une entrée dans `vite.config.js` (`pages` et `raccourcis`) et dans `FICHES_OUTILS` (`src/catalogue/index.js`, fiche `fr` et fiche `en` avec le chemin anglais, trois outils `lies` pour « Voir aussi »), et la page anglaise sous `routes/en/tools/` (mêmes identifiants, même script).
 
-Textes affichés par JavaScript : toujours `tr('français', 'English')` (`src/i18n/index.js`), appelé au moment de l'affichage et jamais au chargement d'un module ; la langue est lue sur `<html lang>`. Les nombres passent par `nombre()`, les pluriels par `compte()`. Les tests passent en anglais avec `definirLangue('en')`.
+Textes affichés par JavaScript : jamais en dur, toujours dans un dictionnaire de `src/i18n/` (`textes().cle`, ou `textes().cle(valeur)` pour un texte qui insère des valeurs), lu au moment de l'affichage et jamais au chargement d'un module ; la langue est lue sur `<html lang>`. Les nombres passent par `nombre()`, les pluriels par `compte()`. Les tests passent en anglais avec `definirLangue('en')`.
 
 Pour ajouter un guide (cours et exercices corrigés) : une page dans `routes/guides/` (mêmes emplacements vides, `<main id="contenu" class="page-info page-guide">`, une date `<p class="maj">… <time datetime="AAAA-MM-JJ">` et une FAQ), une entrée dans `pagesGuides` (`vite.config.js`) et dans `FICHES_GUIDES` (`src/catalogue/index.js`, avec les `outils` qu’il met en pratique), et sa traduction sous `routes/en/guides/`. Le guide apparaît alors sur l’accueil et dans le pied de page ; ses outils le citent sous « Voir aussi », et `build/seo.js` le décrit comme un `Article` (avec `FAQPage` et `BreadcrumbList`).
 
