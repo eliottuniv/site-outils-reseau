@@ -125,23 +125,36 @@ Lors d'une tâche de veille communautaire ou de diffusion pour `labo-reseau.fr` 
 
 ## Diffusion mobile autonome (Posts prêts à copier)
 
-Routine lancée par la tâche planifiée Windows `LaboReseau-PromoMobile` (mardi et vendredi à 12 h 30, dans ce dossier) :
+Routine lancée par la tâche planifiée Windows `LaboReseau-PromoMobile` (mardi et vendredi à 9 h 50, dans ce dossier) :
 `claude -p "Exécute la routine Diffusion mobile autonome de CLAUDE.md"`. Les règles de la section précédente
-s'appliquent : Claude rédige et m'envoie le texte, je le relis et le publie moi-même.
+s'appliquent : Claude n'ouvre jamais Reddit, il rédige un post et me l'envoie, je le relis et le publie moi-même.
 
-1. Lire le journal `../../obsidian/01-Projets/site-outils-reseau/posts-mobiles.md` ; choisir un sujet et un canal
-   différents des derniers envois.
-2. Rédiger un seul post court et utile avec les skills `/social`, `/community-marketing` et `/free-tools` : une astuce
-   VLSM ou IPv6, ou un cas d'usage concret d'un outil du site, pour LinkedIn ou un serveur Discord R&T. Le problème
-   d'abord, le lien ensuite, et seulement s'il prolonge l'astuce ; dire que le site est le mien ; jamais « sans pub »
-   (AdSense est en place) ; sur LinkedIn, lien en premier commentaire.
+1. Lire le journal `../../obsidian/01-Projets/site-outils-reseau/posts-mobiles.md`, puis alterner la langue d'un envoi
+   à l'autre et changer de sujet :
+   - en anglais pour r/ccna, r/networking ou r/ipv6 : fiche mémo, piège d'examen ou exercice résolu, liens vers `/en/` ;
+   - en français pour r/etudiants : même type de contenu, liens vers les pages françaises.
+2. Rédiger un seul post utile avec les skills `/social`, `/community-marketing` et `/free-tools`, adapté au subreddit
+   (r/networking renvoie les étudiants vers r/ccna : y proposer un sujet de terrain). Le problème résolu d'abord ; en
+   fin de post, une phrase qui dit que le site est le mien et un lien pré-rempli vers l'outil qui prolonge l'exemple.
+   Jamais « sans pub » (AdSense est en place). Mise en forme Reddit simple : paragraphes et listes, pas de tableau.
 3. Chiffres et exemples calculés avec `src/core/` (`node --input-type=module`), jamais de tête ; un lien pré-rempli ne
    passe que des clés lues par la page visée (`partagerParURL`).
-4. Envoyer le texte brut sans fichier temporaire, en une seule commande Git Bash, le post entre les deux `POST` :
+4. Composer la notification avec ces quatre champs, dans cet ordre, en moins de 4 000 octets (au-delà, ntfy envoie une
+   pièce jointe). Claude ne voit pas la liste des flairs : le flair reste une proposition à vérifier.
+
+   ```text
+   Subreddit : r/...
+   Titre : <titre accrocheur et utile>
+   Flair suggéré : <flair> (à vérifier)
+   Corps du post :
+   <texte complet prêt à coller>
+   ```
+
+5. Envoyer la notification sans fichier temporaire, en une seule commande Git Bash, entre les deux `POST` :
 
    ```bash
    /c/Windows/System32/curl.exe -s -o /dev/null -w "HTTP %{http_code}\n" -H "Title: Post prêt - labo-reseau.fr" --data-binary @- "https://ntfy.sh/$NTFY_TOPIC" <<'POST'
-   <texte du post>
+   <notification composée à l'étape 4>
    POST
    ```
 
@@ -149,8 +162,8 @@ s'appliquent : Claude rédige et m'envoie le texte, je le relis et le publie moi
    tels quels. Le `curl.exe` de Git Bash résout mal `ntfy.sh`.
    `-o /dev/null` masque la réponse, qui contient le sujet : `NTFY_TOPIC` vient de `.claude/settings.local.json` et ne
    s'affiche jamais. Attendu : `HTTP 200`.
-5. Ajouter au journal une ligne datée (canal, sujet, liens). Aucune publication, aucun envoi ailleurs que vers ntfy ;
-   si une étape est refusée faute de permission, s'arrêter sans contourner.
+6. Ajouter au journal une ligne datée (subreddit et langue, sujet, liens). Aucune publication, aucun envoi ailleurs
+   que vers ntfy ; si une étape est refusée faute de permission, s'arrêter sans contourner.
 
 ## Définition de « fini »
 
