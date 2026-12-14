@@ -109,6 +109,15 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
   avec `npm run contrat-seo:figer` après lecture des écarts.
 - Chiffres des corrigés et exemples : recalculés avec `src/core/`, jamais recopiés à la main.
 
+## Diffusion et interactions navigateur (Règle stricte)
+
+Lors d'une tâche de veille communautaire ou de diffusion pour `labo-reseau.fr` :
+
+- **Autorisé :** rechercher des discussions récentes et pertinentes (questions sur le découpage VLSM, les préfixes IPv6, les sous-réseaux ou les révisions réseau), rédiger une réponse utile qui résout d'abord le problème posé, ouvrir l'onglet dans le navigateur connecté et pré-remplir le champ de réponse.
+- **Interdiction absolue :** ne jamais cliquer sur un bouton d'envoi, de publication ou de validation (`Publier`, `Comment`, `Reply`, `Submit`, `Envoyer`), ne jamais poster en masse et ne jamais tenter de contourner un CAPTCHA ou une limite de fréquence.
+- **Validation obligatoire :** dès qu'un brouillon est prêt et pré-rempli à l'écran, s'arrêter immédiatement et déclencher la notification mobile (`ntfy.sh` / Remote Control) avec le lien de la page pour que je relise et clique moi-même sur « Publier ».
+- **Qualité éditoriale :** privilégier les skills `/community-marketing` et `/free-tools` ; ne mentionner `labo-reseau.fr` que lorsqu'il apporte une réponse directe à la question, sans ton publicitaire.
+
 ## Définition de « fini »
 
 1. `npm run check` et `npm run build` sans erreur ni avertissement, relancés après la dernière modification :
