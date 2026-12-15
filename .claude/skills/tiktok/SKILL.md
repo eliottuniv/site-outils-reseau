@@ -47,13 +47,35 @@ pour savoir ce qui a fait la différence.
      `TikTokClair`, car les autres gabarits jouent leur scène dans un ordre fixe : étapes à rôles, repères dans l'ordre
      de la nouvelle narration (une étape `solution` avant toute étape `probleme`).
    - Mêmes langue, voix, débit et appel à l'action ; 15 à 25 s ; peu de points dans la narration (edge-tts marque un
-     long silence à chaque fin de phrase) ; `publication` adaptée si le source en a une.
+     long silence à chaque fin de phrase).
+   - `publication` propre à chaque variante (`{ ...base.publication, fichier, description, commentaire }`) : une
+     description distincte de celle du source, qui reprend son accroche ou son angle. Le script la refuse identique, car
+     les statistiques de chaque version doivent rester séparables.
+   - Scénario déjà décliné : nouvelle série `<id>--<variante>-<n>.mjs` (`id` et `sortie` égaux au nom du fichier) et
+     `--serie <n>` aux commandes de l'étape 3.
 3. Dans `../tiktok-labo-reseau`, lancer `node scripts/variantes.mjs videos/<id>.mjs`. Il vérifie chaque consigne
    (accroche changée ou gardée, scène identique, ordre solution puis problème), puis génère `out/<id>--<variante>.mp4`.
    `--sans-rendu` ne fait que la vérification. Corriger tant qu'il refuse (consigne, voix off trop longue, accroche
    finie après 3 s).
-4. Contrôle visuel : quelques images de chaque vidéo (`ffmpeg -ss <s>`), zones sûres et chevauchements.
+4. Contrôle visuel : `node scripts/planche.mjs <sortie>` (dix images en mosaïque dans `out/planches/<sortie>.png`), puis
+   lire l'image : zones sûres, chevauchements, lisibilité. Corriger et régénérer au besoin.
 5. Envoi sur le téléphone seulement sur demande, ou si la demande vient du pont ntfy : chaque vidéo avec la commande
    de l'étape 4 de « Génération TikTok » (`Filename: <id>--<variante>.mp4`), puis une notification courte qui dit ce
    que chaque variante teste.
 6. Note de suivi : variantes produites et ce que chacune teste, pour comparer ensuite leurs statistiques.
+
+## Routine du soir (déclinaison automatique)
+
+`node scripts/routine-soir.mjs` (tâche `LaboReseau-TikTokStats`, 20 h) relève les statistiques avec
+`scripts/analyser-stats.mjs` (`stats-tiktok.json`). Si une vidéo gagne (vues à J+1 au moins 1,5 fois la moyenne d'au
+moins trois autres, ou meilleure version d'un test A/B terminé avec 20 % d'avance), elle lance Claude sans interface sur
+ce skill avec une consigne complète : variantes du gagnant, version dans l'autre langue (`<id>-en`, ou `<id>` sans
+`-en`) et ses variantes. Dans ce cas :
+
+- Suivre la consigne de la routine : elle l'emporte sur les étapes 5 et 6 (pas d'envoi, pas de note de suivi).
+- Écrire seulement dans `videos/` ; ne toucher ni à `file-tiktok.txt` ni au journal ; ne rien publier.
+- Version dans l'autre langue : voix `en-US-AndrewNeural` et liens `/en/` en anglais, `fr-FR-HenriNeural` et pages
+  françaises en français ; mêmes chiffres, importés du scénario source ou recalculés avec `src/core/`.
+- Finir par une ligne `PRET videos/<fichier>.mjs | <ce qu'elle teste>` par vidéo prête. La routine revérifie les
+  consignes, le rendu et un essai de publication, puis ajoute les vidéos retenues à la fin de la file et envoie le
+  bilan.

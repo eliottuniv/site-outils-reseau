@@ -209,7 +209,11 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
    republication) ; session expirée, CAPTCHA ou page changée : rien n'est publié et la vidéo part sur le téléphone.
    Routines quotidiennes `LaboReseau-TikTokViral` (9 h 50, `--file fr --publier`) et `LaboReseau-TikTokViral-EN`
    (14 h 30, `--file en`) : première vidéo de la langue dans `file-tiktok.txt` absente du journal, notifications seules
-   (publiée, échec, file vide). Une vidéo n'entre dans la file que validée par moi et après un `--essai` réussi.
+   (publiée, échec, file vide). Une vidéo n'entre dans la file que validée par moi et après un `--essai` réussi, ou
+   par la boucle du soir : `LaboReseau-TikTokStats` (20 h, `scripts/routine-soir.mjs`) relève les statistiques
+   (`stats-tiktok.json`) et, pour un sujet gagnant, fait écrire ses déclinaisons fr et en par Claude sans interface
+   (skill `/tiktok`, droits limités à `videos/` et `node`), les recontrôle (consignes, rendu, essai) et les ajoute à la
+   fin de la file, avec un bilan ntfy. Décidé le 2026-12-15 ; je retire une ligne de la file pour écarter une vidéo.
    Seule exception à l'interdiction de cliquer sur « Publier » (section Diffusion) : ce script, dans une tâche
    planifiée. Claude ne publie jamais depuis une session, ne contourne ni CAPTCHA ni détection d'automatisation, et
    ne relance pas une publication en échec après le clic (journal : vérifier le profil TikTok d'abord).
