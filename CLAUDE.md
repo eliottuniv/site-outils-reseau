@@ -199,10 +199,18 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
 
    Avec un champ `publication` dans le scénario, `node scripts/envoyer.mjs videos/<id>.mjs` enchaîne le rendu, l'envoi
    de la vidéo puis celui du texte à coller (description, hashtags, idée de son, commentaire à épingler) ; c'est la
-   commande d'une tâche planifiée Windows (`cmd /c … > out\envoi.log 2>&1`, dossier `../tiktok-labo-reseau`).
+   commande d'une tâche planifiée Windows ponctuelle, une par vidéo (`cmd /c … > out\envoi.log 2>&1`, dossier
+   `../tiktok-labo-reseau`).
 
-5. Aucune publication sur TikTok : je regarde la vidéo et la publie moi-même, avec le label « contenu généré par
-   l'IA » si la voix de synthèse l'exige.
+5. Publication : sans option, je regarde la vidéo et la publie moi-même, avec le label « contenu généré par l'IA » si
+   la voix de synthèse l'exige. Auto-publication décidée le 2026-12-15 : `envoyer.mjs … --publier` (`--essai` s'arrête
+   avant le clic) passe par `scripts/publier-tiktok.mjs` (tiktok.com, Edge piloté par `playwright-core`, profil
+   `%LOCALAPPDATA%\LaboReseau\profil-tiktok` où je me connecte moi-même avec `--connexion`). Il remplit légende,
+   hashtags et label IA, refuse de publier sans le label, note chaque clic dans `journal-tiktok.json` (jamais de
+   republication) ; session expirée, CAPTCHA ou page changée : rien n'est publié et la vidéo part sur le téléphone.
+   Seule exception à l'interdiction de cliquer sur « Publier » (section Diffusion) : ce script, dans une tâche
+   planifiée. Claude ne publie jamais depuis une session, ne contourne ni CAPTCHA ni détection d'automatisation, et
+   n'utilise `--publier` qu'après un `--essai` connecté dont j'ai validé la capture.
 
 ## Pilotage depuis le téléphone (pont ntfy)
 
