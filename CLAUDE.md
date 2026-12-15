@@ -185,6 +185,10 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
    refuse une pièce jointe de plus de 2 Mio (HTTP 413) : `out/video.mp4` est ce rendu, réencodé en deux passes s'il
    dépasse. Un scénario peut choisir sa composition et son fichier (`composition: 'TikTokViral'`, `sortie` ; modèle
    `videos/viral-ipv6.mjs` : défi chronométré, sous-titres dynamiques, effets sonores de `scripts/sons.mjs`).
+   `TikTokClair` (modèle `videos/clair-hex-ipv6.mjs`) : fond crème, fenêtres façon macOS, cartes, terminal et coches
+   animées, en étapes à rôle (problème, explication, solution). `finAccroche` fait refuser une accroche parlée finie
+   après 3 s. Skill `/tiktok` : gabarits et mode `variantes` (nouvelle accroche, nouvel angle, solution d'abord), qui
+   écrit trois scénarios puis lance `node scripts/variantes.mjs videos/<id>.mjs` (vérification et rendu).
 3. Contrôle : extraire quelques images (`ffmpeg -ss <s> -i out/video.mp4 -frames:v 1 <image>.png`) et vérifier que
    rien ne sort des zones sûres TikTok (`src/theme.ts`) ni ne se chevauche.
 4. Envoi sur le téléphone de `out/video.mp4` (2 Mio au plus ; ntfy.sh ne garde la pièce jointe que quelques heures) :
