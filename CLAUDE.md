@@ -199,6 +199,24 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
 5. Aucune publication sur TikTok : je regarde la vidéo et la publie moi-même, avec le label « contenu généré par
    l'IA » si la voix de synthèse l'exige.
 
+## Pilotage depuis le téléphone (pont ntfy)
+
+Le pont `../pont-ntfy` (tâche planifiée `LaboReseau-NtfyBridge`, détails dans son `README.md`) lance `claude -p` dans
+ce dossier pour chaque message publié sur `$NTFY_CMD_TOPIC` (variable utilisateur Windows), puis envoie la sortie sur
+`$NTFY_TOPIC`. Une demande venue du pont porte la consigne ajoutée « Cette demande arrive du téléphone par ntfy ». Ne
+jamais écrire la valeur d'un sujet ntfy dans un fichier suivi ni dans une notification.
+
+Quand je ne suis pas devant le PC (je l'ai dit dans la session) ou que la demande vient du pont, toutes les réponses
+et alertes vont sur `$NTFY_TOPIC`, courtes et lisibles sur mobile :
+
+- Demande venue du pont : il envoie lui-même la réponse finale, ne pas la renvoyer (doublon). `curl.exe` ne sert
+  qu'aux alertes en cours de tâche.
+- Session interactive : chaque réponse et chaque alerte partent aussi avec la commande de l'étape 5 de « Diffusion
+  mobile autonome », titre `Title: Claude - <objet>`.
+- Alerte : blocage, permission refusée, décision ou validation attendue, erreur, tâche longue terminée.
+- Format : la première ligne donne le résultat ou l'action attendue ; texte brut, phrases courtes ou tirets, ni
+  tableau ni bloc de code ; liens complets ; 1 000 octets au plus.
+
 ## Définition de « fini »
 
 1. `npm run check` et `npm run build` sans erreur ni avertissement, relancés après la dernière modification :
