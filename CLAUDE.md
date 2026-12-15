@@ -117,7 +117,7 @@ Lors d'une tâche de veille communautaire ou de diffusion pour `labo-reseau.fr` 
 - **Autorisé :** rechercher des discussions récentes et pertinentes (questions sur le découpage VLSM, les préfixes IPv6, les sous-réseaux ou les révisions réseau), rédiger une réponse utile qui résout d'abord le problème posé, ouvrir l'onglet dans le navigateur connecté et pré-remplir le champ de réponse.
 - **Interdiction absolue :** ne jamais cliquer sur un bouton d'envoi, de publication ou de validation (`Publier`, `Comment`, `Reply`, `Submit`, `Envoyer`), ne jamais poster en masse et ne jamais tenter de contourner un CAPTCHA ou une limite de fréquence.
 - **Validation obligatoire :** dès qu'un brouillon est prêt et pré-rempli à l'écran, s'arrêter immédiatement et déclencher la notification mobile (`ntfy.sh` / Remote Control) avec le lien de la page pour que je relise et clique moi-même sur « Publier ».
-- **Qualité éditoriale :** privilégier les skills `/community-marketing` et `/free-tools` ; ne mentionner `labo-reseau.fr` que lorsqu'il apporte une réponse directe à la question, sans ton publicitaire.
+- **Qualité éditoriale :** `/human-reddit` pour tout texte Reddit, puis les skills `/community-marketing` et `/free-tools` ; ne mentionner `labo-reseau.fr` que lorsqu'il apporte une réponse directe à la question, sans ton publicitaire.
 - **Reddit, liens fournis à la main :** Claude n'accède pas à Reddit (Claude in Chrome refuse `reddit.com` et la recherche
   web ne renvoie aucun fil Reddit, constaté le 2026-12-14). Je fournis l'URL et le texte de chaque question ; Claude
   calcule le corrigé avec `src/core/`, écrit les brouillons dans un fichier local hors du dépôt, puis envoie la
@@ -134,10 +134,11 @@ s'appliquent : Claude n'ouvre jamais Reddit, il rédige un post et me l'envoie, 
    à l'autre et changer de sujet :
    - en anglais pour r/ccna, r/networking ou r/ipv6 : fiche mémo, piège d'examen ou exercice résolu, liens vers `/en/` ;
    - en français pour r/etudiants : même type de contenu, liens vers les pages françaises.
-2. Rédiger un seul post utile avec les skills `/social`, `/community-marketing` et `/free-tools`, adapté au subreddit
-   (r/networking renvoie les étudiants vers r/ccna : y proposer un sujet de terrain). Le problème résolu d'abord ; en
-   fin de post, une phrase qui dit que le site est le mien et un lien pré-rempli vers l'outil qui prolonge l'exemple.
-   Jamais « sans pub » (AdSense est en place). Mise en forme Reddit simple : paragraphes et listes, pas de tableau.
+2. Rédiger un seul post utile avec le skill `/human-reddit` (ses règles l'emportent : ton d'étudiant, ni liste ni
+   gras ni tiret cadratin, vérificateur `verifier.mjs`), puis `/community-marketing` et `/free-tools`, adapté au
+   subreddit (r/networking renvoie les étudiants vers r/ccna : y proposer un sujet de terrain). Le problème résolu
+   d'abord ; en fin de post, une phrase qui dit que l'outil est le mien et un seul lien discret vers l'outil qui
+   prolonge l'exemple. Jamais « sans pub » (AdSense est en place).
 3. Chiffres et exemples calculés avec `src/core/` (`node --input-type=module`), jamais de tête ; un lien pré-rempli ne
    passe que des clés lues par la page visée (`partagerParURL`).
 4. Composer la notification avec ces quatre champs, dans cet ordre, en moins de 4 000 octets (au-delà, ntfy envoie une
