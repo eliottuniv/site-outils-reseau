@@ -1,6 +1,12 @@
 // Vérifie un brouillon Reddit lu sur l'entrée standard : titre, ligne vide, corps.
-// Usage : node .claude/skills/human-reddit/verifier.mjs < brouillon.txt
+// Usage : node .claude/skills/human-reddit/verifier.mjs [--sans-lien | --commentaire] < brouillon.txt
+//   --sans-lien   post sans aucun lien (subreddit qui supprime l'autopromotion)
+//   --commentaire réponse sans titre, 1 à 3 lignes, un lien
 import { readFileSync } from 'node:fs';
+
+const commentaire = process.argv.includes('--commentaire');
+const liensAttendus = process.argv.includes('--sans-lien') ? 0 : 1;
+const [lignesMin, lignesMax] = commentaire ? [1, 3] : [4, 6];
 
 const INTERDITS = [
   'game-changer', 'game changer', 'delve', 'seamless', 'elevate', 'streamline', "whether you're", 'leverage',
@@ -13,8 +19,10 @@ const INTERDITS = [
 ];
 
 const texte = readFileSync(0, 'utf8').replace(/\r/g, '').replace(/[’‘]/g, "'").trim();
-const [titre = '', ...reste] = texte.split('\n');
-const corps = reste.filter((ligne) => ligne.trim());
+const lignes = texte.split('\n');
+const titre = commentaire ? '' : lignes[0];
+const corps = (commentaire ? lignes : lignes.slice(1)).filter((ligne) => ligne.trim());
+const liens = (texte.match(/\S*labo-reseau\.fr\S*|https?:\/\/\S+|www\.\S+/g) ?? []).length;
 const minuscules = texte.toLowerCase();
 const echapper = (mot) => mot.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -26,8 +34,11 @@ const problemes = [
   [/\*\*|__|^#|`|^\|/m.test(texte), 'mise en forme Markdown (gras, titre, code, tableau)'],
   [/\bit'?s not\b[^.]*\bit'?s\b/.test(minuscules), "construction « it's not X, it's Y »"],
   [titre.split(/\s+/).filter((mot) => /^\p{Lu}/u.test(mot)).length > 3, 'titre avec trop de majuscules'],
-  [corps.length < 4 || corps.length > 6, `${corps.length} lignes de corps (4 à 6 attendues)`],
-  [(texte.match(/labo-reseau\.fr/g) ?? []).length !== 1, 'il faut exactement un lien vers labo-reseau.fr'],
+  [
+    corps.length < lignesMin || corps.length > lignesMax,
+    `${corps.length} lignes de corps (${lignesMin} à ${lignesMax} attendues)`,
+  ],
+  [liens !== liensAttendus, `${liens} lien(s), ${liensAttendus} attendu(s)`],
   ...INTERDITS.map((mot) => [new RegExp(`(^|[^\\p{L}])${echapper(mot)}`, 'u').test(minuscules), `mot interdit : ${mot}`]),
 ]
   .filter(([trouve]) => trouve)

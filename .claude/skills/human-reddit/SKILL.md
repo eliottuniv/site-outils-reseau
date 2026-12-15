@@ -14,7 +14,8 @@ supprimé. Un étudiant qui raconte une galère précise et partage en passant l
 2. Partir d'une galère de TP ou de révision précise (subnetting, VLSM, IPv6) : une erreur concrète, pas un cours.
    Rester sur une erreur que tout étudiant fait et que l'auteur du site peut assumer. Ne jamais inventer un fait
    vérifiable (note, examen raté, employeur). Signaler l'anecdote dans la réponse de chat, jamais dans le post, pour
-   qu'il l'ajuste à son vécu.
+   qu'il l'ajuste à son vécu. Sur r/networking (des professionnels, qui renvoient les étudiants vers r/ccna) : une
+   erreur de plan d'adressage ou d'exploitation en labo réseau, pas une galère d'examen.
 3. Calculer chaque adresse et chaque nombre avec `src/core/` (`node --input-type=module`), jamais de tête.
 
 ## Forme
@@ -47,6 +48,9 @@ supprimé. Un étudiant qui raconte une galère précise et partage en passant l
 
 - Un seul lien, en fin de post, en adresse nue (`labo-reseau.fr/en/` ou une page d'outil), sans paramètre de suivi ;
   un lien pré-rempli ne passe que des clés lues par la page visée.
+- Subreddit qui supprime les liens d'autopromotion (r/networking) : aucun lien dans le post. Préparer à part un
+  commentaire d'une à trois lignes, avec le lien et la mention que l'outil est le sien, à coller seulement si
+  quelqu'un demande un outil.
 - Toujours dire que l'outil est le sien, sans emphase : « made a small calculator for myself », « j'ai fait un petit
   site pour moi ». Jamais se présenter comme un utilisateur neutre qui l'aurait « trouvé ».
 - Ne citer le site que s'il prolonge vraiment la galère racontée.
@@ -61,7 +65,8 @@ node .claude/skills/human-reddit/verifier.mjs < brouillon.txt
 ```
 
 Il signale les tirets longs, emoji, « ! », listes, gras, mots interdits, titre en majuscules, nombre de lignes et de
-liens ; tant qu'il ne répond pas `OK`, corriger. Relire ensuite : une phrase qui pourrait sortir d'une brochure est
+liens ; tant qu'il ne répond pas `OK`, corriger. Options : `--sans-lien` pour un post sans lien, `--commentaire` pour
+une réponse sans titre (1 à 3 lignes, un lien). Relire ensuite : une phrase qui pourrait sortir d'une brochure est
 réécrite plus plate.
 
 ## Envoi
