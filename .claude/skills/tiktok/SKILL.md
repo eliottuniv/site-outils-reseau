@@ -26,7 +26,30 @@ dans `../tiktok-labo-reseau` (fichiers décrits dans son `README.md`).
   `videos/clair-hex-ipv6.mjs`, qui exporte aussi ses valeurs (`calculs`) pour les variantes.
 
 Tout scénario indique `finAccroche`, le dernier mot de l'accroche parlée : `generer.mjs` refuse la vidéo s'il finit
-après 3 s.
+après 3 s et avertit au-delà de 2 s.
+
+## Accroche, légende et couverture (toutes les vidéos)
+- **Accroche dans les 2 premières secondes** : le texte d'accroche est à l'écran dès la première image et la phrase dite
+  finit avant 2 s (`finAccroche`). Une seule idée, concrète : chiffre piège, erreur montrée comme juste, défi, POV,
+  conséquence (« ton TP est faux »). Pas d'introduction, pas de « Salut », pas de nom de site.
+- **Légende** : `publication.description` finit par une question courte (80 caractères au plus) qui appelle un
+  commentaire (« Tu aurais pris quel préfixe ? », « Which one would you compress? »). `node scripts/file-tiktok.mjs` et
+  `scripts/variantes.mjs` la refusent sans question. Les hashtags restent dans `publication.hashtags`, sans `#` dans la
+  description : `publier-tiktok.mjs` les tape un à un pour qu'ils soient actifs.
+- **Couverture** : l'image à 1,5 s (titre surligné affiché) ; `couverture: <secondes>` dans le scénario pour une autre.
+
+## Types [VUE] et [SITE] (alternance stricte)
+Chaque ligne de `file-tiktok.txt` porte une étiquette ; dans chaque langue, les routines et `--lot` alternent une
+vidéo [VUE] et une vidéo [SITE] (`scripts/file-tiktok.mjs`). L'étiquette doit correspondre au contenu :
+- **[VUE]** : faire des vues sur le thème réseau, sans le site. Piège CCNA, défi chrono, anecdote de panne réelle et
+  vérifiable (boucle de commutation, DHCP en double, MTU, câble croisé…). Pas de champ `interface` (aucune capture), et
+  « labo-reseau » n'apparaît ni dans la narration, ni dans la description, ni dans `cta` (par exemple
+  `cta: { titre: 'Abonne-toi', sousTitre: 'Un piège réseau par jour' }`). Gabarits `TikTokViral` ou `TikTokClair`.
+- **[SITE]** : montre un calculateur de labo-reseau.fr (champ `interface` avec un lien pré-rempli), appel à l'action
+  vers le site.
+Une variante garde le type de son scénario source. Après une modification de la file, lancer
+`node scripts/file-tiktok.mjs` : il signale étiquette contraire au contenu, question manquante, doublon et alternance
+rompue (manque de vidéos d'un type dans une langue).
 
 ## Mode « variantes »
 
@@ -49,8 +72,9 @@ pour savoir ce qui a fait la différence.
    - Mêmes langue, voix, débit et appel à l'action ; 15 à 25 s ; peu de points dans la narration (edge-tts marque un
      long silence à chaque fin de phrase).
    - `publication` propre à chaque variante (`{ ...base.publication, fichier, description, commentaire }`) : une
-     description distincte de celle du source, qui reprend son accroche ou son angle. Le script la refuse identique, car
-     les statistiques de chaque version doivent rester séparables.
+     description distincte de celle du source, qui reprend son accroche ou son angle et finit par une question courte.
+     Le script la refuse identique ou sans question, car les statistiques de chaque version doivent rester séparables.
+   - Même type [VUE] ou [SITE] que le source : pas de capture ni de mention du site dans une variante d'une vidéo [VUE].
    - Scénario déjà décliné : nouvelle série `<id>--<variante>-<n>.mjs` (`id` et `sortie` égaux au nom du fichier) et
      `--serie <n>` aux commandes de l'étape 3.
 3. Dans `../tiktok-labo-reseau`, lancer `node scripts/variantes.mjs videos/<id>.mjs`. Il vérifie chaque consigne
@@ -77,5 +101,6 @@ ce skill avec une consigne complète : variantes du gagnant, version dans l'autr
 - Version dans l'autre langue : voix `en-US-AndrewNeural` et liens `/en/` en anglais, `fr-FR-HenriNeural` et pages
   françaises en français ; mêmes chiffres, importés du scénario source ou recalculés avec `src/core/`.
 - Finir par une ligne `PRET videos/<fichier>.mjs | <ce qu'elle teste>` par vidéo prête. La routine revérifie les
-  consignes, le rendu et un essai de publication, puis ajoute les vidéos retenues à la fin de la file et envoie le
+  consignes, le rendu et un essai de publication, puis ajoute les vidéos retenues à la fin de la file (étiquette
+  [VUE] ou [SITE] déduite du contenu) et envoie le
   bilan.

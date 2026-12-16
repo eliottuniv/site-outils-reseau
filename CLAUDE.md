@@ -217,6 +217,13 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
    Seule exception à l'interdiction de cliquer sur « Publier » (section Diffusion) : ce script, dans une tâche
    planifiée. Claude ne publie jamais depuis une session, ne contourne ni CAPTCHA ni détection d'automatisation, et
    ne relance pas une publication en échec après le clic (journal : vérifier le profil TikTok d'abord).
+   Depuis le 2026-12-16 : la file alterne [VUE] (piège, défi, panne, sans le site) et [SITE] (calculateur) dans chaque
+   langue (`node scripts/file-tiktok.mjs` contrôle) ; chaque légende finit par une question ; les hashtags sont tapés un
+   à un pour être actifs et la couverture prise à 1,5 s. Publication PC éteint : `envoyer.mjs --lot [1-6]
+   --programmer` programme sur TikTok les prochains créneaux libres (fr 9 h 50, en 14 h 30), notés `programmee` dans
+   le journal ; la routine d'un jour déjà programmé ne publie rien. **C'est moi qui lance `--lot --programmer`** (ou
+   `publier-tiktok.mjs … --programmer`) : Claude s'en tient à `--essai`. L'autorisation de programmation demandée par
+   TikTok a été donnée le 2026-12-16 ; le script ne l'accepte jamais seul.
 
 ## Pilotage depuis le téléphone (pont ntfy)
 
