@@ -10,7 +10,7 @@ supprimé. Un étudiant qui raconte une galère précise et partage en passant l
 
 ## Avant d'écrire
 
-1. Lire `../../obsidian/01-Projets/site-outils-reseau/posts-mobiles.md` et prendre un sujet absent des derniers posts.
+1. Lire `../../obsidian/02 - Projets/site-outils-reseau/posts-mobiles.md` et prendre un sujet absent des derniers posts.
 2. Partir d'une galère de TP ou de révision précise (subnetting, VLSM, IPv6) : une erreur concrète, pas un cours.
    Rester sur une erreur que tout étudiant fait et que l'auteur du site peut assumer. Ne jamais inventer un fait
    vérifiable (note, examen raté, employeur). Signaler l'anecdote dans la réponse de chat, jamais dans le post, pour

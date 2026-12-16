@@ -7,7 +7,7 @@ d'adressage, entraînement et guides, tous calculés dans le navigateur. Chaque 
 
 ## Avant de coder
 
-- Lire toutes les notes de `../../obsidian/01-Projets/site-outils-reseau/` : cahier des charges, suivi, diffusion.
+- Lire toutes les notes de `../../obsidian/02 - Projets/site-outils-reseau/` : cahier des charges, suivi, diffusion.
 - Lire `README.md` : outils, organisation, ajout d'un outil ou d'un guide.
 
 ## Commandes
@@ -130,7 +130,7 @@ Routine lancée par la tâche planifiée Windows `LaboReseau-PromoMobile` (mardi
 `claude -p "Exécute la routine Diffusion mobile autonome de CLAUDE.md"`. Les règles de la section précédente
 s'appliquent : Claude n'ouvre jamais Reddit, il rédige un post et me l'envoie, je le relis et le publie moi-même.
 
-1. Lire le journal `../../obsidian/01-Projets/site-outils-reseau/posts-mobiles.md`, puis alterner la langue d'un envoi
+1. Lire le journal `../../obsidian/02 - Projets/site-outils-reseau/posts-mobiles.md`, puis alterner la langue d'un envoi
    à l'autre et changer de sujet :
    - en anglais pour r/ccna, r/networking ou r/ipv6 : fiche mémo, piège d'examen ou exercice résolu, liens vers `/en/` ;
    - en français pour r/etudiants : même type de contenu, liens vers les pages françaises.
