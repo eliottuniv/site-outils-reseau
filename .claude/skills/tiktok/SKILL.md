@@ -69,7 +69,8 @@ pour savoir ce qui a fait la différence.
    - `<id>--inverse.mjs` : la solution d'abord, puis le piège et pourquoi ; l'accroche donne la réponse. Toujours en
      `TikTokClair`, car les autres gabarits jouent leur scène dans un ordre fixe : étapes à rôles, repères dans l'ordre
      de la nouvelle narration (une étape `solution` avant toute étape `probleme`).
-   - Mêmes langue, voix, débit et appel à l'action ; 15 à 25 s ; peu de points dans la narration (edge-tts marque un
+   - Mêmes langue, voix et appel à l'action ; débit du source, relevé seulement si la voix déborde (`debit` propre à la
+     variante, +15 % au plus sauf accroche au-delà de 3 s) ; 15 à 25 s ; peu de points dans la narration (edge-tts marque un
      long silence à chaque fin de phrase).
    - `publication` propre à chaque variante (`{ ...base.publication, fichier, description, commentaire }`) : une
      description distincte de celle du source, qui reprend son accroche ou son angle et finit par une question courte.
@@ -98,8 +99,8 @@ ce skill avec une consigne complète : variantes du gagnant, version dans l'autr
 
 - Suivre la consigne de la routine : elle l'emporte sur les étapes 5 et 6 (pas d'envoi, pas de note de suivi).
 - Écrire seulement dans `videos/` ; ne toucher ni à `file-tiktok.txt` ni au journal ; ne rien publier.
-- Version dans l'autre langue : voix `en-US-AndrewNeural` et liens `/en/` en anglais, `fr-FR-HenriNeural` et pages
-  françaises en français ; mêmes chiffres, importés du scénario source ou recalculés avec `src/core/`.
+- Version dans l'autre langue : voix `en-US-BrianMultilingualNeural` dans les deux langues, débit `+10%` et liens `/en/`
+  en anglais, débit `+8%` et pages françaises en français ; mêmes chiffres, importés du scénario source ou recalculés avec `src/core/`.
 - Finir par une ligne `PRET videos/<fichier>.mjs | <ce qu'elle teste>` par vidéo prête. La routine revérifie les
   consignes, le rendu et un essai de publication, puis ajoute les vidéos retenues à la fin de la file (étiquette
   [VUE] ou [SITE] déduite du contenu) et envoie le

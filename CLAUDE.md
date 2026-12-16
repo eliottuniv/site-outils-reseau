@@ -174,14 +174,17 @@ projet Remotion séparé de ce dépôt (son `README.md` détaille les fichiers).
 shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Python 3.12 et `edge-tts`.
 
 1. Script court : un scénario `videos/<id>.mjs` sur le modèle de `videos/piege-27.mjs`. Chiffres importés de
-   `src/core/` du site, jamais écrits à la main ; narration lue par `fr-FR-HenriNeural` (français) ou
-   `en-US-AndrewNeural` (anglais, liens `/en/`), « slash 27 » à l'oral pour « /27 » à l'écran ; accroche de 2 s (texte
+   `src/core/` du site, jamais écrits à la main ; narration lue par `en-US-BrianMultilingualNeural` dans les deux
+   langues (débit `+8%` en français, `+10%` en anglais avec liens `/en/` ; voix choisie le 2026-12-16 : le service edge-tts
+   ne sert plus qu'Yves et Yvette en fr-FR, quelle que soit la voix demandée ; relever le débit d'un scénario jusqu'à
+   +15 % seulement si la voix déborde de la vidéo), « slash 27 » à l'oral pour « /27 » à l'écran ; accroche de 2 s (texte
    entre astérisques en orange) ; scène `blocs` (capacité d'un préfixe) ou `lignes` (plan VLSM, IPv6, CIDR) ; repères
    calés sur des mots de la voix off ; page du site à capturer, avec un lien pré-rempli qui ne passe que des clés lues
    par la page ; appel à l'action vers labo-reseau.fr. Jamais « sans pub ».
 2. Audio puis rendu : `node scripts/generer.mjs videos/<id>.mjs` enchaîne la voix off edge-tts et le minutage des mots
    (`scripts/voix.py`), la capture mobile de la page (`scripts/capture.mjs`, Edge headless), les props, puis
-   `npx remotion render` vers `out/video-hq.mp4`. Il refuse une voix off plus longue que la vidéo. ntfy.sh sans compte
+   `npx remotion render` vers `out/video-hq.mp4`, dont le son est ramené à -14 LUFS (c'est le fichier publié). Il
+   refuse une voix off plus longue que la vidéo ; `--sans-rendu` ne fait que la voix off et ces contrôles. ntfy.sh sans compte
    refuse une pièce jointe de plus de 2 Mio (HTTP 413) : `out/video.mp4` est ce rendu, réencodé en deux passes s'il
    dépasse. Un scénario peut choisir sa composition et son fichier (`composition: 'TikTokViral'`, `sortie` ; modèle
    `videos/viral-ipv6.mjs` : défi chronométré, sous-titres dynamiques, effets sonores de `scripts/sons.mjs`).
