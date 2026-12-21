@@ -91,6 +91,67 @@ hôtes     = 2^(32 − n) − 2</pre>
           </li>
         </ol>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Une liaison entre deux routeurs : 10.0.0.5/30</h4>
+            <p>
+              Un /30 ne laisse que 2 bits d’hôte, soit 4 adresses : le réseau <code>10.0.0.4</code>, deux hôtes
+              <code>10.0.0.5</code> et <code>10.0.0.6</code>, et la diffusion <code>10.0.0.7</code>. C’est le
+              format classique des liaisons série ou des interconnexions entre routeurs, où il n’y a jamais que deux
+              équipements.
+            </p>
+            <p>
+              Avec un /31 (masque <code>255.255.255.254</code>), la RFC 3021 récupère les deux adresses perdues :
+              <code>10.0.0.6</code> et <code>10.0.0.7</code> sont toutes deux utilisables, sans adresse de diffusion.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Un grand réseau d’entreprise : 172.16.45.10/21</h4>
+            <p>
+              Le masque <code>255.255.248.0</code> coupe dans le troisième octet : les blocs avancent de 8 en 8
+              (0, 8, 16… 40, 48). 45 tombe dans le bloc qui commence à 40 : le réseau est
+              <code>172.16.40.0/21</code> et la diffusion <code>172.16.47.255</code>.
+            </p>
+            <p>
+              On obtient 2 048 adresses et 2 046 hôtes, de <code>172.16.40.1</code> à <code>172.16.47.254</code> :
+              l’adresse <code>172.16.44.0</code>, qui ressemble à une adresse réseau, est ici un hôte valide.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Prendre l’adresse saisie pour l’adresse réseau.</strong> <code>192.168.1.0/23</code> n’est pas
+            un réseau : le /23 commence à <code>192.168.0.0</code> et va jusqu’à <code>192.168.1.255</code>.
+          </li>
+          <li>
+            <strong>Oublier de retirer 2 adresses.</strong> Un /26 compte 64 adresses mais seulement 62 hôtes ;
+            pour 64 machines, il faut un /25.
+          </li>
+          <li>
+            <strong>Confondre masque et wildcard.</strong> Une ACL Cisco attend <code>0.0.0.63</code>, pas
+            <code>255.255.255.192</code> : avec le masque à la place du wildcard, la règle ne filtre pas ce que l’on
+            croit.
+          </li>
+          <li>
+            <strong>Placer la passerelle hors du sous-réseau.</strong> Le PC et sa passerelle doivent partager la
+            même adresse réseau ; l’outil d’<a href="/outils/appartenance.html">appartenance</a> le vérifie en une
+            ligne.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Le guide <a href="/guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html">Comprendre la notation CIDR</a>
+          reprend le calcul bit par bit avec des exercices corrigés. Pour répartir un réseau entre plusieurs services
+          de tailles différentes, passez au <a href="/outils/vlsm.html">découpage VLSM</a> ; pour vous entraîner sur
+          des adresses tirées au hasard, l’<a href="/outils/entrainement.html">entraînement</a> corrige chaque
+          réponse. Les plages privées et réservées sont détaillées dans le guide
+          <a href="/guides/adresses-ip-privees-et-reservees.html">Adresses IP privées et réservées</a>.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">
@@ -123,6 +184,27 @@ hôtes     = 2^(32 − n) − 2</pre>
                 <code>172.16.0.0/12</code> et <code>192.168.0.0/16</code>. Elles ne sont pas routées sur Internet :
                 une box ou un pare-feu les traduit (NAT) vers une adresse publique. La plage
                 <code>100.64.0.0/10</code> (RFC 6598) joue le même rôle chez les opérateurs (CGNAT).
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Quel préfixe choisir pour 50 machines ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Il faut le plus petit bloc dont le nombre d’hôtes (2^(32 − n) − 2) atteint 50 : un /27 n’en offre que
+                30, un /26 en offre 62. Le bon choix est donc <code>/26</code> (masque <code>255.255.255.192</code>),
+                en gardant une marge de 12 adresses pour la passerelle, une imprimante ou de futurs postes.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment savoir si deux adresses sont dans le même sous-réseau ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Appliquez le même masque aux deux adresses (ET logique) et comparez les résultats. Avec un /26,
+                <code>192.168.1.70</code> donne <code>192.168.1.64</code> et <code>192.168.1.62</code> donne
+                <code>192.168.1.0</code> : ce sont deux réseaux différents, et ces machines ne se joignent qu’au
+                travers d’un routeur.
               </p>
             </div>
           </details>

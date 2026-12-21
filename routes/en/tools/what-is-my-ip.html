@@ -95,6 +95,67 @@
           </li>
         </ol>
 
+        <h3>Worked cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>A port that will not open: the router is behind CGNAT</h4>
+            <p>
+              You forward a game server port on your router, but nobody can connect. In the router interface, the WAN
+              address is <code>100.72.13.5</code>, while this page shows a different address.
+            </p>
+            <p>
+              <code>100.72.13.5</code> belongs to <code>100.64.0.0/10</code>, which runs from <code>100.64.0.0</code>
+              to <code>100.127.255.255</code>: that is the CGNAT range. The public address is shared with other
+              customers and no inbound IPv4 connection reaches the router. Solutions: use IPv6, or ask the provider
+              for a dedicated public IPv4 address.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Allowing your home on a firewall</h4>
+            <p>
+              To reach a company server, the administrator asks for your public address. Give the IPv4 address shown
+              here, not the <code>192.168.1.23</code> address from <code>ipconfig</code>, which only exists in your
+              home.
+            </p>
+            <p>
+              With a dynamic IP, the rule will stop working the next time the address changes. In IPv6, the device
+              address changes often (temporary addresses): allow the home <code>/64</code> or <code>/56</code>
+              prefix instead, which providers usually keep longer.
+            </p>
+          </article>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Confusing local and public addresses.</strong> An address in <code>192.168.</code>,
+            <code>10.</code> or <code>172.16.</code> to <code>172.31.</code> is private: it means nothing outside your
+            network.
+          </li>
+          <li>
+            <strong>Thinking a VPN changes the router address.</strong> It hides it from the sites you visit, which
+            see the VPN server address; the router address stays the same.
+          </li>
+          <li>
+            <strong>Forgetting IPv6.</strong> A firewall rule or filter written for IPv4 only lets through, or
+            blocks, all the IPv6 traffic of the same machine.
+          </li>
+          <li>
+            <strong>Trusting geolocation.</strong> The city a site displays is an estimate, often the location of
+            provider equipment.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          Private, CGNAT, loopback and documentation ranges are detailed in
+          <a href="/en/guides/private-and-reserved-ip-addresses.html">Private and reserved IP addresses</a>. To check
+          whether an address belongs to a range, paste it into the
+          <a href="/en/tools/ip-in-subnet-overlap.html">IP in subnet</a> tool; to read your IPv6 address and its
+          prefix, use the <a href="/en/tools/ipv6-calculator.html">IPv6 calculator</a>. The
+          <a href="/en/tools/dns-lookup.html">DNS lookup</a> shows which addresses a domain name publishes.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">

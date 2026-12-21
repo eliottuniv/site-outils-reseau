@@ -132,6 +132,65 @@ préfixe = 32 − log2(taille)</pre>
           </li>
         </ol>
 
+        <h3>Cas pratique : un lycée en 10.20.0.0/23</h3>
+        <p>
+          Cinq besoins : 200 postes élèves, 60 postes enseignants, 12 imprimantes et deux liaisons vers les routeurs
+          du rectorat. Triés du plus grand au plus petit, ils donnent :
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Élèves, 200 hôtes.</strong> Un /25 n’en offre que 126 : il faut un /24,
+            <code>10.20.0.0/24</code>, hôtes <code>10.20.0.1</code> à <code>10.20.0.254</code>.
+          </li>
+          <li>
+            <strong>Enseignants, 60 hôtes.</strong> Un /26 (62 hôtes) suffit tout juste :
+            <code>10.20.1.0/26</code>.
+          </li>
+          <li>
+            <strong>Imprimantes, 12 hôtes.</strong> Un /28 offre 14 hôtes : <code>10.20.1.64/28</code>.
+          </li>
+          <li>
+            <strong>Liaisons, 2 hôtes chacune.</strong> Deux /30 : <code>10.20.1.80/30</code> et
+            <code>10.20.1.84/30</code>.
+          </li>
+          <li>
+            <strong>Bilan.</strong> 344 adresses sur 512 sont allouées ; il reste <code>10.20.1.88/29</code>,
+            <code>10.20.1.96/27</code> et <code>10.20.1.128/25</code> pour un futur réseau Wi-Fi ou la téléphonie.
+          </li>
+        </ol>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Placer les petits réseaux d’abord.</strong> Un /30 posé en tête décale tout le reste : le /24
+            suivant ne peut plus commencer sur une frontière de 256 et l’espace se fragmente.
+          </li>
+          <li>
+            <strong>Viser le nombre d’hôtes au plus juste.</strong> 62 hôtes tiennent dans un /26, 63 demandent un
+            /25 : un seul poste de plus double la taille du bloc. Prévoyez la croissance dès le départ.
+          </li>
+          <li>
+            <strong>Oublier les adresses des équipements.</strong> Passerelle, interface de gestion du switch, borne
+            Wi-Fi : chacune consomme une adresse du sous-réseau.
+          </li>
+          <li>
+            <strong>Prendre un /30 pour 4 machines.</strong> Un /30 compte 4 adresses mais seulement 2 hôtes ; pour
+            4 hôtes, il faut un /29.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Le guide <a href="/guides/calculer-masque-vlsm-etape-par-etape.html">Calculer un masque VLSM étape par
+            étape</a
+          >
+          détaille la méthode sur un réseau d’entreprise. Une fois le plan établi, le
+          <a href="/outils/schema-reseau.html">schéma réseau</a> l’importe pour dessiner la topologie et générer la
+          configuration Cisco, et l’<a href="/outils/agregation.html">agrégation de routes</a> calcule le résumé à
+          annoncer vers le cœur de réseau. Pour vérifier un bloc isolé, utilisez le
+          <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a>.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">
@@ -162,6 +221,28 @@ préfixe = 32 − log2(taille)</pre>
                 deux utilisables, sans adresse réseau ni de diffusion. On économise ainsi la moitié des adresses
                 par rapport à un /30, à condition que les deux équipements le prennent en charge. Dans cet outil,
                 cochez l’option « Utiliser des /31 » pour l’activer.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Que faire si les besoins dépassent le réseau de départ ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Le découpage échoue dès qu’un bloc ne trouve plus de place. Deux solutions : partir d’un préfixe plus
+                court (un /23 au lieu d’un /24 double l’espace), ou réduire les besoins, par exemple en séparant le
+                Wi-Fi invités dans son propre réseau. L’outil indique combien d’adresses il faudrait au total, ou quel
+                besoin dépasse à lui seul le réseau de départ.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>VLSM et sous-réseaux de taille fixe, quelle différence ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Avec un masque fixe (FLSM), tous les sous-réseaux ont la même taille : pour 200 hôtes et une liaison
+                de 2 routeurs, on gaspillerait un /24 entier pour la liaison. Le VLSM donne à chaque réseau le bloc
+                juste suffisant, ce qui suppose un protocole de routage sans classe (OSPF, EIGRP, RIPv2) qui transmet
+                le masque.
               </p>
             </div>
           </details>

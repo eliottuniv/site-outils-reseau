@@ -123,6 +123,58 @@ si A est un multiple de 2^(33 − n)</pre>
           </li>
         </ol>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Huit réseaux qui se résument parfaitement</h4>
+            <p>
+              Un site utilise <code>172.20.16.0/24</code> à <code>172.20.23.0/24</code>. 16 est un multiple de 8
+              et il y a exactement 8 réseaux : le résumé exact tient en un seul bloc, <code>172.20.16.0/21</code>,
+              sans aucune adresse en trop.
+            </p>
+            <p>Le routeur du site n’annonce plus qu’une route au lieu de huit vers le cœur de réseau.</p>
+          </article>
+          <article class="guide-carte">
+            <h4>Six réseaux seulement : le prix du raccourci</h4>
+            <p>
+              Si le site n’a que <code>172.20.16.0/24</code> à <code>172.20.21.0/24</code>, le résumé exact compte
+              deux blocs : <code>172.20.16.0/22</code> et <code>172.20.20.0/23</code>.
+            </p>
+            <p>
+              Le super-réseau <code>172.20.16.0/21</code> reste possible, mais il couvre en trop
+              <code>172.20.22.0/23</code>, soit 512 adresses. Si ce bloc est utilisé ailleurs, le trafic qui lui est
+              destiné partira vers le mauvais site.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Résumer des réseaux non alignés.</strong> <code>10.1.1.0/24</code> et <code>10.1.2.0/24</code>
+            sont contigus, mais le /23 qui les contiendrait devrait commencer à un multiple de 2 dans le troisième
+            octet.
+          </li>
+          <li>
+            <strong>Annoncer un super-réseau sans route de rejet.</strong> Le routeur qui annonce le résumé doit
+            jeter les paquets destinés aux adresses couvertes en trop (route vers <code>Null0</code>), sinon ils
+            risquent de boucler.
+          </li>
+          <li>
+            <strong>Résumer des réseaux répartis sur plusieurs sites.</strong> Un résumé n’a de sens que si tous
+            les réseaux qu’il couvre se trouvent derrière le même routeur.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Un bon plan d’adressage rend l’agrégation possible dès le départ : le
+          <a href="/outils/vlsm.html">découpage VLSM</a> place les blocs de façon contiguë, et le guide
+          <a href="/guides/calculer-masque-vlsm-etape-par-etape.html">Calculer un masque VLSM étape par étape</a>
+          montre comment. Pour vérifier qu’une adresse tombe bien dans le résumé, utilisez l’outil
+          d’<a href="/outils/appartenance.html">appartenance et de chevauchement</a>.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">
@@ -153,6 +205,26 @@ si A est un multiple de 2^(33 − n)</pre>
                 Sur le routeur en bordure de la zone à résumer. Sur un routeur Cisco : <code>area 1 range</code>
                 sur un routeur de bordure OSPF, <code>ip summary-address eigrp</code> sur une interface EIGRP,
                 <code>aggregate-address</code> en BGP. Une route statique vers le résumé fonctionne aussi.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>À quoi sert une route vers Null0 avec un résumé ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Elle rejette les paquets destinés à une partie du résumé qui n’existe pas réellement. Sans elle, le
+                routeur qui annonce le résumé renverrait ce trafic vers sa route par défaut, d’où des boucles. Sur
+                Cisco IOS, OSPF et EIGRP créent cette route de rejet automatiquement quand on configure un résumé.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Le résumé de routes accélère-t-il vraiment le réseau ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Il réduit la taille des tables de routage et le nombre de mises à jour : quand un réseau d’un site
+                tombe, le résumé ne change pas et le reste du réseau n’a rien à recalculer. Le gain se voit surtout
+                sur les grands réseaux OSPF ou BGP, beaucoup moins sur un petit réseau de quelques routeurs.
               </p>
             </div>
           </details>

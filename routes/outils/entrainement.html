@@ -177,6 +177,62 @@
           <a href="/guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html">comprendre la notation CIDR</a>.
         </p>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Un masque dans le troisième octet : 172.20.77.130/21</h4>
+            <p>
+              L’octet utile est le troisième (248) : les blocs font 256 − 248 = 8. 77 tombe dans le bloc 72 à 79. Le
+              réseau est <code>172.20.72.0</code> et la diffusion <code>172.20.79.255</code>.
+            </p>
+            <p>
+              Les hôtes vont de <code>172.20.72.1</code> à <code>172.20.79.254</code> : 2 048 adresses, 2 046 hôtes.
+              Le quatrième octet de l’adresse (130) ne joue aucun rôle dans le calcul.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Le piège de l’adresse de réseau : 192.168.5.200/29</h4>
+            <p>
+              Avec <code>/29</code>, les blocs font 8. 200 est un multiple de 8 : <code>192.168.5.200</code> est
+              l’adresse du réseau lui-même, et ne peut pas être attribuée à une machine.
+            </p>
+            <p>
+              Le bloc va jusqu’à la diffusion <code>192.168.5.207</code> ; les 6 hôtes vont de
+              <code>192.168.5.201</code> à <code>192.168.5.206</code>. Le niveau Examen R&amp;T pose exactement ce
+              type de question.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Calculer sur le mauvais octet.</strong> Avec un <code>/21</code>, le découpage se fait dans le
+            troisième octet ; le quatrième va de 0 à 255 dans chaque bloc.
+          </li>
+          <li>
+            <strong>Accepter un masque non contigu.</strong> <code>255.255.255.208</code> n’existe pas : 208 s’écrit
+            <code>11010000</code>, avec un 0 entre deux 1.
+          </li>
+          <li>
+            <strong>Compter les hôtes sans retirer 2.</strong> Un <code>/27</code> a 32 adresses mais 30 hôtes.
+          </li>
+          <li>
+            <strong>Répondre trop vite.</strong> Une série chronométrée récompense la méthode : posez le bloc, puis
+            le réseau, puis la diffusion, toujours dans cet ordre.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Chaque type de question a son outil de vérification : le
+          <a href="/outils/convertisseur.html">convertisseur binaire</a> pour les masques, le
+          <a href="/outils/vlsm.html">calculateur VLSM</a> pour les plans d’adressage et le
+          <a href="/outils/ipv6.html">calculateur IPv6</a> pour la compression des adresses. Le guide
+          <a href="/guides/calculer-masque-vlsm-etape-par-etape.html">Calculer un masque VLSM étape par étape</a>
+          prépare aux exercices de découpage les plus longs.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">

@@ -1132,6 +1132,22 @@
                     "@type": "Answer",
                     "text": "As an integer, an address range becomes a plain interval: comparing, sorting or storing addresses in a database gets very easy. Beware of signed 32-bit integers: addresses from 128.0.0.0 upward exceed 2,147,483,647 and turn negative."
                   }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How do I convert an octet to binary in my head?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Subtract the weights one by one, from 128 down to 1, and write 1 each time the subtraction works. For 172: 172 − 128 = 44 (1), 64 does not fit (0), 44 − 32 = 12 (1), 16 does not fit (0), 12 − 8 = 4 (1), 4 − 4 = 0 (1), then 0 and 0. The result is 10101100."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How do I write the mask of a /21 prefix in decimal?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Split 21 into octets: 8 + 8 + 5. The first two octets are 255; the third has 5 bits set, so 128 + 64 + 32 + 16 + 8 = 248; the last is 0. The mask is therefore 255.255.248.0, which the converter also shows in binary."
+                  }
                 }
               ]
             },
@@ -1374,6 +1390,22 @@
                     "@type": "Answer",
                     "text": "Yes, in the list it counts as a /32: a block of a single address. An address that is not the network address of its block, such as 10.0.20.5/24, is moved to 10.0.20.0/24 and the tool tells you so."
                   }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Can two CIDR blocks partly overlap?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "No. A CIDR block always starts on a multiple of its size: two blocks are either disjoint, or one lies entirely inside the other. That is why the tool only reports two relations, \"contains\" and \"identical\"."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How do I spot an address conflict before opening a VPN?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Paste into the list the remote site's networks and those of your machines (home network, Docker, virtual machines), one per line. Every pair reported is a potential conflict: renumber the least used network before going live rather than afterwards."
+                  }
                 }
               ]
             },
@@ -1486,6 +1518,22 @@
                   "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "A link-local address (fe80::/10) exists on every interface and never crosses a router. A ULA (fc00::/7, in practice fd00::/8) is meant for internal networks, like private IPv4 addresses. A global address (2000::/3) is routable on the Internet."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How many /64 subnets does a /48 contain?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "64 − 48 = 16 bits are left to number the subnets, so 2^16 = 65,536 /64 networks. A /56, often given to home users, contains 2^8 = 256. The \"Split a prefix\" part of the tool lists and numbers these subnets."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Does an EUI-64 address reveal the MAC address?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Yes: the interface identifier is derived from the MAC, which becomes visible and follows the device from one network to another. That is why recent systems use stable random identifiers (RFC 7217) and temporary addresses (RFC 8981). EUI-64 is still common on routers and hand-configured equipment."
                   }
                 }
               ]
@@ -1858,6 +1906,22 @@
                     "@type": "Answer",
                     "text": "On the router at the edge of the area to summarize. On a Cisco router: area 1 range on an OSPF area border router, ip summary-address eigrp on an EIGRP interface, aggregate-address in BGP. A static route to the summary works too."
                   }
+                },
+                {
+                  "@type": "Question",
+                  "name": "What is a route to Null0 for, with a summary?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "It discards packets for a part of the summary that does not actually exist. Without it, the router advertising the summary would send that traffic to its default route, causing loops. On Cisco IOS, OSPF and EIGRP create this discard route automatically when a summary is configured."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Does route summarization really speed up the network?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "It shrinks routing tables and the number of updates: when one network at a site goes down, the summary does not change and the rest of the network has nothing to recompute. The gain shows mostly on large OSPF or BGP networks, much less on a small network with a few routers."
+                  }
                 }
               ]
             },
@@ -1970,6 +2034,22 @@
                   "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "RFC 1918 reserves three ranges for internal networks: 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16. They are not routed on the Internet: a home router or a firewall translates them (NAT) to a public address. The 100.64.0.0/10 range (RFC 6598) plays the same role inside carrier networks (CGNAT)."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Which prefix should I pick for 50 machines?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "You need the smallest block whose host count (2^(32 − n) − 2) reaches 50: a /27 only offers 30, a /26 offers 62. The right choice is therefore /26 (mask 255.255.255.192), which leaves a margin of 12 addresses for the gateway, a printer or future machines."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "How do I know whether two addresses are in the same subnet?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Apply the same mask to both addresses (bitwise AND) and compare the results. With a /26, 192.168.1.70 gives 192.168.1.64 and 192.168.1.62 gives 192.168.1.0: these are two different networks, and the machines can only reach each other through a router."
                   }
                 }
               ]
@@ -2212,6 +2292,22 @@
                   "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "On a point-to-point link between two routers, RFC 3021 allows a /31: 2 addresses, both usable, with no network or broadcast address. That saves half the addresses compared with a /30, as long as both devices support it. In this tool, tick the “Use /31 subnets” option to enable it."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "What if the needs do not fit in the starting network?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "The split fails as soon as a block no longer finds room. Two solutions: start from a shorter prefix (a /23 instead of a /24 doubles the space), or reduce the needs, for example by moving guest Wi-Fi to its own network. The tool shows how many addresses would be needed in total, or which need alone exceeds the starting network."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "What is the difference between VLSM and fixed-size subnets?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "With a fixed mask (FLSM), every subnet has the same size: for 200 hosts and a 2-router link, a whole /24 would be wasted on the link. VLSM gives each network the block it actually needs, which requires a classless routing protocol (OSPF, EIGRP, RIPv2) that carries the mask."
                   }
                 }
               ]
@@ -3079,6 +3175,22 @@
                     "@type": "Answer",
                     "text": "Sur le routeur en bordure de la zone à résumer. Sur un routeur Cisco : area 1 range sur un routeur de bordure OSPF, ip summary-address eigrp sur une interface EIGRP, aggregate-address en BGP. Une route statique vers le résumé fonctionne aussi."
                   }
+                },
+                {
+                  "@type": "Question",
+                  "name": "À quoi sert une route vers Null0 avec un résumé ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Elle rejette les paquets destinés à une partie du résumé qui n’existe pas réellement. Sans elle, le routeur qui annonce le résumé renverrait ce trafic vers sa route par défaut, d’où des boucles. Sur Cisco IOS, OSPF et EIGRP créent cette route de rejet automatiquement quand on configure un résumé."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Le résumé de routes accélère-t-il vraiment le réseau ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Il réduit la taille des tables de routage et le nombre de mises à jour : quand un réseau d’un site tombe, le résumé ne change pas et le reste du réseau n’a rien à recalculer. Le gain se voit surtout sur les grands réseaux OSPF ou BGP, beaucoup moins sur un petit réseau de quelques routeurs."
+                  }
                 }
               ]
             },
@@ -3192,6 +3304,22 @@
                     "@type": "Answer",
                     "text": "Oui, dans la liste elle vaut un /32 : un bloc d’une seule adresse. Une adresse qui n’est pas l’adresse réseau de son bloc, comme 10.0.20.5/24, est ramenée à 10.0.20.0/24 et l’outil le signale."
                   }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Deux blocs CIDR peuvent-ils se chevaucher en partie ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Non. Un bloc CIDR commence toujours sur un multiple de sa taille : deux blocs sont donc soit disjoints, soit l’un est entièrement inclus dans l’autre. C’est pourquoi l’outil ne rapporte que deux relations, « contient » et « identique »."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Comment repérer un conflit d’adresses avant d’ouvrir un VPN ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Collez dans la liste les réseaux du site distant et ceux de vos postes (réseau domestique, Docker, machines virtuelles), un par ligne. Toute paire signalée est un conflit potentiel : renumérotez le réseau le moins utilisé avant la mise en service plutôt qu’après."
+                  }
                 }
               ]
             },
@@ -3304,6 +3432,22 @@
                   "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "Sous forme d’entier, une plage d’adresses devient un simple intervalle : on compare, trie ou stocke les adresses en base de données très facilement. Attention aux entiers signés de 32 bits : les adresses à partir de 128.0.0.0 dépassent 2 147 483 647 et deviennent négatives."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Comment convertir un octet en binaire de tête ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Retirez les poids un à un, de 128 à 1, et notez 1 à chaque soustraction possible. Pour 172 : 172 − 128 = 44 (1), 64 ne passe pas (0), 44 − 32 = 12 (1), 16 ne passe pas (0), 12 − 8 = 4 (1), 4 − 4 = 0 (1), puis 0 et 0. On obtient 10101100."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Comment écrire le masque d’un préfixe /21 en décimal ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Découpez 21 en octets : 8 + 8 + 5. Les deux premiers octets valent 255 ; le troisième a 5 bits à 1, soit 128 + 64 + 32 + 16 + 8 = 248 ; le dernier vaut 0. Le masque est donc 255.255.248.0, ce que le convertisseur affiche aussi en binaire."
                   }
                 }
               ]
@@ -3805,6 +3949,22 @@
                     "@type": "Answer",
                     "text": "Une adresse lien local (fe80::/10) existe sur chaque interface et ne franchit jamais un routeur. Une ULA (fc00::/7, en pratique fd00::/8) sert aux réseaux internes, comme les adresses privées IPv4. Une adresse globale (2000::/3) est routable sur Internet."
                   }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Combien de sous-réseaux /64 contient un /48 ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Il reste 64 − 48 = 16 bits pour numéroter les sous-réseaux, soit 2^16 = 65 536 réseaux /64. Un /56, souvent attribué aux particuliers, en contient 2^8 = 256. La partie « Découper un préfixe » de l’outil liste et numérote ces sous-réseaux."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Une adresse EUI-64 révèle-t-elle l’adresse MAC ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Oui : l’identifiant d’interface se déduit de la MAC, qui devient visible et suit l’appareil d’un réseau à l’autre. C’est pourquoi les systèmes récents utilisent des identifiants aléatoires stables (RFC 7217) et des adresses temporaires (RFC 8981). L’EUI-64 reste courant sur les routeurs et les équipements configurés à la main."
+                  }
                 }
               ]
             },
@@ -4176,6 +4336,22 @@
                     "@type": "Answer",
                     "text": "La RFC 1918 réserve trois plages aux réseaux internes : 10.0.0.0/8, 172.16.0.0/12 et 192.168.0.0/16. Elles ne sont pas routées sur Internet : une box ou un pare-feu les traduit (NAT) vers une adresse publique. La plage 100.64.0.0/10 (RFC 6598) joue le même rôle chez les opérateurs (CGNAT)."
                   }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Quel préfixe choisir pour 50 machines ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Il faut le plus petit bloc dont le nombre d’hôtes (2^(32 − n) − 2) atteint 50 : un /27 n’en offre que 30, un /26 en offre 62. Le bon choix est donc /26 (masque 255.255.255.192), en gardant une marge de 12 adresses pour la passerelle, une imprimante ou de futurs postes."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Comment savoir si deux adresses sont dans le même sous-réseau ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Appliquez le même masque aux deux adresses (ET logique) et comparez les résultats. Avec un /26, 192.168.1.70 donne 192.168.1.64 et 192.168.1.62 donne 192.168.1.0 : ce sont deux réseaux différents, et ces machines ne se joignent qu’au travers d’un routeur."
+                  }
                 }
               ]
             },
@@ -4288,6 +4464,22 @@
                   "acceptedAnswer": {
                     "@type": "Answer",
                     "text": "Sur une liaison point à point entre deux routeurs, la RFC 3021 permet un /31 : 2 adresses, toutes deux utilisables, sans adresse réseau ni de diffusion. On économise ainsi la moitié des adresses par rapport à un /30, à condition que les deux équipements le prennent en charge. Dans cet outil, cochez l’option « Utiliser des /31 » pour l’activer."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "Que faire si les besoins dépassent le réseau de départ ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Le découpage échoue dès qu’un bloc ne trouve plus de place. Deux solutions : partir d’un préfixe plus court (un /23 au lieu d’un /24 double l’espace), ou réduire les besoins, par exemple en séparant le Wi-Fi invités dans son propre réseau. L’outil indique combien d’adresses il faudrait au total, ou quel besoin dépasse à lui seul le réseau de départ."
+                  }
+                },
+                {
+                  "@type": "Question",
+                  "name": "VLSM et sous-réseaux de taille fixe, quelle différence ?",
+                  "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": "Avec un masque fixe (FLSM), tous les sous-réseaux ont la même taille : pour 200 hôtes et une liaison de 2 routeurs, on gaspillerait un /24 entier pour la liaison. Le VLSM donne à chaque réseau le bloc juste suffisant, ce qui suppose un protocole de routage sans classe (OSPF, EIGRP, RIPv2) qui transmet le masque."
                   }
                 }
               ]

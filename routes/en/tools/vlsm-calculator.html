@@ -131,6 +131,61 @@ prefix = 32 − log2(size)</pre>
           </li>
         </ol>
 
+        <h3>Worked case: a school on 10.20.0.0/23</h3>
+        <p>
+          Five needs: 200 student PCs, 60 staff PCs, 12 printers and two links to the upstream routers. Sorted from
+          largest to smallest, they give:
+        </p>
+        <ol class="etapes">
+          <li>
+            <strong>Students, 200 hosts.</strong> A /25 only offers 126: a /24 is needed,
+            <code>10.20.0.0/24</code>, hosts <code>10.20.0.1</code> to <code>10.20.0.254</code>.
+          </li>
+          <li>
+            <strong>Staff, 60 hosts.</strong> A /26 (62 hosts) is just enough: <code>10.20.1.0/26</code>.
+          </li>
+          <li>
+            <strong>Printers, 12 hosts.</strong> A /28 offers 14 hosts: <code>10.20.1.64/28</code>.
+          </li>
+          <li>
+            <strong>Links, 2 hosts each.</strong> Two /30s: <code>10.20.1.80/30</code> and
+            <code>10.20.1.84/30</code>.
+          </li>
+          <li>
+            <strong>Result.</strong> 344 of 512 addresses are allocated; <code>10.20.1.88/29</code>,
+            <code>10.20.1.96/27</code> and <code>10.20.1.128/25</code> remain for a future Wi-Fi network or VoIP.
+          </li>
+        </ol>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Placing small networks first.</strong> A /30 at the start shifts everything else: the next /24
+            can no longer start on a 256 boundary and the space gets fragmented.
+          </li>
+          <li>
+            <strong>Sizing too tightly.</strong> 62 hosts fit in a /26, 63 need a /25: one extra machine doubles the
+            block. Plan for growth from the start.
+          </li>
+          <li>
+            <strong>Forgetting device addresses.</strong> Gateway, switch management interface, Wi-Fi access point:
+            each one uses an address in the subnet.
+          </li>
+          <li>
+            <strong>Using a /30 for 4 machines.</strong> A /30 has 4 addresses but only 2 hosts; 4 hosts need a /29.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          The guide <a href="/en/guides/vlsm-subnetting-step-by-step.html">VLSM subnetting step by step</a> details
+          the method on a company network. Once the plan is ready, the
+          <a href="/en/tools/network-diagram.html">network diagram</a> imports it to draw the topology and generate
+          the Cisco configuration, and <a href="/en/tools/route-summarization.html">route summarization</a> computes
+          the summary to advertise towards the core. To check a single block, use the
+          <a href="/en/tools/subnet-calculator.html">subnet calculator</a>.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">
@@ -160,6 +215,27 @@ prefix = 32 − log2(size)</pre>
                 On a point-to-point link between two routers, RFC 3021 allows a /31: 2 addresses, both usable, with
                 no network or broadcast address. That saves half the addresses compared with a /30, as long as both
                 devices support it. In this tool, tick the “Use /31 subnets” option to enable it.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What if the needs do not fit in the starting network?</summary>
+            <div class="faq-reponse">
+              <p>
+                The split fails as soon as a block no longer finds room. Two solutions: start from a shorter prefix
+                (a /23 instead of a /24 doubles the space), or reduce the needs, for example by moving guest Wi-Fi to
+                its own network. The tool shows how many addresses would be needed in total, or which need alone
+                exceeds the starting network.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is the difference between VLSM and fixed-size subnets?</summary>
+            <div class="faq-reponse">
+              <p>
+                With a fixed mask (FLSM), every subnet has the same size: for 200 hosts and a 2-router link, a whole
+                /24 would be wasted on the link. VLSM gives each network the block it actually needs, which requires a
+                classless routing protocol (OSPF, EIGRP, RIPv2) that carries the mask.
               </p>
             </div>
           </details>

@@ -123,6 +123,56 @@ if A is a multiple of 2^(33 − n)</pre>
           </li>
         </ol>
 
+        <h3>Worked cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Eight networks that summarize perfectly</h4>
+            <p>
+              A site uses <code>172.20.16.0/24</code> to <code>172.20.23.0/24</code>. 16 is a multiple of 8 and there
+              are exactly 8 networks: the exact summary is a single block, <code>172.20.16.0/21</code>, with no extra
+              addresses.
+            </p>
+            <p>The site router now advertises one route instead of eight towards the core.</p>
+          </article>
+          <article class="guide-carte">
+            <h4>Only six networks: the cost of the shortcut</h4>
+            <p>
+              If the site only has <code>172.20.16.0/24</code> to <code>172.20.21.0/24</code>, the exact summary is two
+              blocks: <code>172.20.16.0/22</code> and <code>172.20.20.0/23</code>.
+            </p>
+            <p>
+              The supernet <code>172.20.16.0/21</code> is still possible, but it also covers
+              <code>172.20.22.0/23</code>, or 512 extra addresses. If that block is used elsewhere, traffic meant for it
+              will go to the wrong site.
+            </p>
+          </article>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Summarizing unaligned networks.</strong> <code>10.1.1.0/24</code> and <code>10.1.2.0/24</code>
+            are contiguous, but a /23 holding them would have to start on a multiple of 2 in the third octet.
+          </li>
+          <li>
+            <strong>Advertising a supernet without a discard route.</strong> The router advertising the summary must
+            drop packets for the extra addresses (route to <code>Null0</code>), otherwise they may loop.
+          </li>
+          <li>
+            <strong>Summarizing networks spread over several sites.</strong> A summary only makes sense if every
+            network it covers sits behind the same router.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          A good addressing plan makes summarization possible from the start: the
+          <a href="/en/tools/vlsm-calculator.html">VLSM calculator</a> places blocks contiguously, and the guide
+          <a href="/en/guides/vlsm-subnetting-step-by-step.html">VLSM subnetting step by step</a> shows how. To check
+          that an address falls inside the summary, use the
+          <a href="/en/tools/ip-in-subnet-overlap.html">IP in subnet and overlap</a> tool.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">
@@ -153,6 +203,26 @@ if A is a multiple of 2^(33 − n)</pre>
                 On the router at the edge of the area to summarize. On a Cisco router: <code>area 1 range</code> on
                 an OSPF area border router, <code>ip summary-address eigrp</code> on an EIGRP interface,
                 <code>aggregate-address</code> in BGP. A static route to the summary works too.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>What is a route to Null0 for, with a summary?</summary>
+            <div class="faq-reponse">
+              <p>
+                It discards packets for a part of the summary that does not actually exist. Without it, the router
+                advertising the summary would send that traffic to its default route, causing loops. On Cisco IOS,
+                OSPF and EIGRP create this discard route automatically when a summary is configured.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Does route summarization really speed up the network?</summary>
+            <div class="faq-reponse">
+              <p>
+                It shrinks routing tables and the number of updates: when one network at a site goes down, the
+                summary does not change and the rest of the network has nothing to recompute. The gain shows mostly
+                on large OSPF or BGP networks, much less on a small network with a few routers.
               </p>
             </div>
           </details>

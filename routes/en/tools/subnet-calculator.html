@@ -91,6 +91,67 @@ hosts     = 2^(32 − n) − 2</pre>
           </li>
         </ol>
 
+        <h3>Worked cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>A link between two routers: 10.0.0.5/30</h4>
+            <p>
+              A /30 leaves only 2 host bits, so 4 addresses: the network <code>10.0.0.4</code>, two hosts
+              <code>10.0.0.5</code> and <code>10.0.0.6</code>, and the broadcast <code>10.0.0.7</code>. It is the
+              classic size for serial links and router interconnections, where there are only ever two devices.
+            </p>
+            <p>
+              With a /31 (mask <code>255.255.255.254</code>), RFC 3021 recovers the two lost addresses:
+              <code>10.0.0.6</code> and <code>10.0.0.7</code> are both usable, with no broadcast address.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>A large company network: 172.16.45.10/21</h4>
+            <p>
+              The mask <code>255.255.248.0</code> cuts into the third octet: blocks move in steps of 8 (0, 8, 16…
+              40, 48). 45 falls in the block that starts at 40: the network is <code>172.16.40.0/21</code> and the
+              broadcast <code>172.16.47.255</code>.
+            </p>
+            <p>
+              That gives 2,048 addresses and 2,046 hosts, from <code>172.16.40.1</code> to
+              <code>172.16.47.254</code>: the address <code>172.16.44.0</code>, which looks like a network address,
+              is a valid host here.
+            </p>
+          </article>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Taking the address you typed for the network address.</strong> <code>192.168.1.0/23</code> is
+            not a network: the /23 starts at <code>192.168.0.0</code> and runs to <code>192.168.1.255</code>.
+          </li>
+          <li>
+            <strong>Forgetting to subtract 2 addresses.</strong> A /26 has 64 addresses but only 62 hosts; for 64
+            machines you need a /25.
+          </li>
+          <li>
+            <strong>Mixing up mask and wildcard.</strong> A Cisco ACL expects <code>0.0.0.63</code>, not
+            <code>255.255.255.192</code>: with the mask in place of the wildcard, the rule does not match what you
+            think.
+          </li>
+          <li>
+            <strong>Putting the gateway outside the subnet.</strong> The PC and its gateway must share the same
+            network address; the <a href="/en/tools/ip-in-subnet-overlap.html">IP in subnet</a> tool checks it in
+            one line.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          The guide <a href="/en/guides/cidr-notation-explained.html">CIDR notation explained</a> walks through the
+          calculation bit by bit with solved exercises. To split a network between departments of different sizes,
+          move on to the <a href="/en/tools/vlsm-calculator.html">VLSM calculator</a>; to practise on random
+          addresses, <a href="/en/tools/subnetting-practice.html">subnetting practice</a> checks every answer.
+          Private and reserved ranges are covered in
+          <a href="/en/guides/private-and-reserved-ip-addresses.html">Private and reserved IP addresses</a>.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">
@@ -123,6 +184,27 @@ hosts     = 2^(32 − n) − 2</pre>
                 <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code>. They are not routed on the Internet: a
                 home router or a firewall translates them (NAT) to a public address. The
                 <code>100.64.0.0/10</code> range (RFC 6598) plays the same role inside carrier networks (CGNAT).
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Which prefix should I pick for 50 machines?</summary>
+            <div class="faq-reponse">
+              <p>
+                You need the smallest block whose host count (2^(32 − n) − 2) reaches 50: a /27 only offers 30, a
+                /26 offers 62. The right choice is therefore <code>/26</code> (mask <code>255.255.255.192</code>),
+                which leaves a margin of 12 addresses for the gateway, a printer or future machines.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>How do I know whether two addresses are in the same subnet?</summary>
+            <div class="faq-reponse">
+              <p>
+                Apply the same mask to both addresses (bitwise AND) and compare the results. With a /26,
+                <code>192.168.1.70</code> gives <code>192.168.1.64</code> and <code>192.168.1.62</code> gives
+                <code>192.168.1.0</code>: these are two different networks, and the machines can only reach each
+                other through a router.
               </p>
             </div>
           </details>

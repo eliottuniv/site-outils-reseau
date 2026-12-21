@@ -317,7 +317,7 @@ describe('pages du site', () => {
     }
   });
   it('ont chacune trois à cinq questions fréquentes, sauf les pages d’information', () => {
-    expect(metas.map((m) => m.faq.length)).toEqual([3, 3, 3, 3, 3, 3, 3, 5, 5, 5, 5, 5, 3, 3, 5, 5, 0, 0, 0, 0]);
+    expect(metas.map((m) => m.faq.length)).toEqual([3, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 3, 3, 5, 5, 0, 0, 0, 0]);
     for (const { faq } of metas) {
       for (const { question, reponse } of faq) {
         expect(question).toMatch(/\?$/);

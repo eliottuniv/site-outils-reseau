@@ -145,6 +145,62 @@
           </li>
         </ol>
 
+        <h3>Worked cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>A site plan: 2001:db8:abcd::/48</h4>
+            <p>
+              Providers often assign a /48 to a company. Split into /64s, it offers 2^16 = 65,536 local networks:
+              <code>2001:db8:abcd::/64</code>, <code>2001:db8:abcd:1::/64</code>, <code>2001:db8:abcd:2::/64</code>,
+              and so on in the fourth group.
+            </p>
+            <p>
+              Many administrators reuse the VLAN number there: VLAN 10 becomes <code>2001:db8:abcd:10::/64</code>.
+              It reads well, even though 10 is hexadecimal here (subnet number 16).
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Two runs of zeros of the same length</h4>
+            <p>
+              In <code>2001:0db8:0000:0000:0001:0000:0000:0001</code>, groups 3-4 and 6-7 are zero. RFC 5952 requires
+              compressing the first run on a tie: <code>2001:db8::1:0:0:1</code>.
+            </p>
+            <p>
+              A single zero group is never replaced by <code>::</code>: <code>2001:db8:0:1:1:1:1:1</code> stays as
+              it is.
+            </p>
+          </article>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Writing two "::".</strong> The address becomes ambiguous and every system rejects it.
+          </li>
+          <li>
+            <strong>Forgetting zeros when expanding.</strong> Each group has 4 digits: <code>db8</code> reads
+            <code>0db8</code>, and <code>2001:db8::1</code> expands to
+            <code>2001:0db8:0000:0000:0000:0000:0000:0001</code>.
+          </li>
+          <li>
+            <strong>Giving a LAN a prefix longer than /64.</strong> A /120 "to save space" breaks SLAAC
+            autoconfiguration: in IPv6, space is not scarce.
+          </li>
+          <li>
+            <strong>Comparing addresses written differently.</strong> <code>2001:DB8::1</code> and
+            <code>2001:0db8:0:0::1</code> are the same machine: always compare the compressed forms.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          Reserved IPv6 ranges (link-local, ULA, multicast, documentation) are described in
+          <a href="/en/guides/private-and-reserved-ip-addresses.html">Private and reserved IP addresses</a>. To
+          review how prefixes work in IPv4, the <a href="/en/tools/subnet-calculator.html">subnet calculator</a> and
+          the <a href="/en/tools/converter.html">binary and hex converter</a> detail every bit;
+          <a href="/en/tools/subnetting-practice.html">subnetting practice</a> also has solved IPv6 exercises.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">
@@ -174,6 +230,26 @@
                 A link-local address (<code>fe80::/10</code>) exists on every interface and never crosses a router.
                 A ULA (<code>fc00::/7</code>, in practice <code>fd00::/8</code>) is meant for internal networks, like
                 private IPv4 addresses. A global address (<code>2000::/3</code>) is routable on the Internet.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>How many /64 subnets does a /48 contain?</summary>
+            <div class="faq-reponse">
+              <p>
+                64 − 48 = 16 bits are left to number the subnets, so 2^16 = 65,536 /64 networks. A /56, often given
+                to home users, contains 2^8 = 256. The "Split a prefix" part of the tool lists and numbers these
+                subnets.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Does an EUI-64 address reveal the MAC address?</summary>
+            <div class="faq-reponse">
+              <p>
+                Yes: the interface identifier is derived from the MAC, which becomes visible and follows the device
+                from one network to another. That is why recent systems use stable random identifiers (RFC 7217) and
+                temporary addresses (RFC 8981). EUI-64 is still common on routers and hand-configured equipment.
               </p>
             </div>
           </details>

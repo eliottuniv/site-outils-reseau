@@ -96,6 +96,67 @@
           </li>
         </ol>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Impossible d’ouvrir un port : la box est derrière un CGNAT</h4>
+            <p>
+              Vous ouvrez le port d’un serveur de jeu sur la box, mais personne ne s’y connecte. Dans l’interface de
+              la box, l’adresse WAN vaut <code>100.72.13.5</code>, alors que cette page affiche une autre adresse.
+            </p>
+            <p>
+              <code>100.72.13.5</code> appartient à <code>100.64.0.0/10</code>, qui va de <code>100.64.0.0</code> à
+              <code>100.127.255.255</code> : c’est la plage du CGNAT. L’adresse publique est partagée avec d’autres
+              abonnés et aucune connexion entrante IPv4 n’atteint la box. Solutions : passer par IPv6, ou demander
+              à l’opérateur une IPv4 publique dédiée (souvent appelée « IP fullstack »).
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Autoriser son domicile sur un pare-feu</h4>
+            <p>
+              Pour joindre un serveur d’entreprise, l’administrateur demande votre adresse publique. Donnez l’IPv4
+              affichée ici, pas l’adresse <code>192.168.1.23</code> de <code>ipconfig</code>, qui n’existe que chez
+              vous.
+            </p>
+            <p>
+              Avec une IP dynamique, la règle cessera de fonctionner au prochain changement d’adresse. En IPv6,
+              l’adresse de l’appareil change souvent (adresses temporaires) : on autorise plutôt le préfixe
+              <code>/64</code> ou <code>/56</code> du domicile, que l’opérateur garde en général plus longtemps.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Confondre adresse locale et adresse publique.</strong> Une adresse en <code>192.168.</code>,
+            <code>10.</code> ou <code>172.16.</code> à <code>172.31.</code> est privée : elle ne sert à rien hors de
+            votre réseau.
+          </li>
+          <li>
+            <strong>Croire qu’un VPN change l’adresse de la box.</strong> Il la masque aux sites visités, qui voient
+            l’adresse du serveur VPN ; l’adresse de la box reste la même.
+          </li>
+          <li>
+            <strong>Oublier l’IPv6.</strong> Une règle de pare-feu ou un filtrage écrit seulement pour l’IPv4 laisse
+            passer, ou bloque, tout le trafic IPv6 de la même machine.
+          </li>
+          <li>
+            <strong>Se fier à la géolocalisation.</strong> La ville affichée par un site est une estimation, souvent
+            celle d’un équipement de l’opérateur.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Les plages privées, CGNAT, loopback et de documentation sont détaillées dans le guide
+          <a href="/guides/adresses-ip-privees-et-reservees.html">Adresses IP privées et réservées</a>. Pour savoir
+          si une adresse appartient à une plage, collez-la dans l’outil
+          d’<a href="/outils/appartenance.html">appartenance</a> ; pour lire votre adresse IPv6 et son préfixe,
+          utilisez le <a href="/outils/ipv6.html">calculateur IPv6</a>. La
+          <a href="/outils/dns-lookup.html">recherche DNS</a> montre quelles adresses un nom de domaine publie.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">

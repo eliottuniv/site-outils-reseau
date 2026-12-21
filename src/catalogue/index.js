@@ -551,6 +551,21 @@ export const guides = (langue) => VUES[langue].guides;
 /** Pages d'information d'une langue, liées depuis le pied de page. @param {Langue} langue */
 export const pagesInfo = (langue) => VUES[langue].info;
 
+/**
+ * Conditions d'utilisation : section des mentions légales, liée à part dans le pied de page pour être trouvée sans
+ * être une route (ni hreflang ni sitemap). @type {Record<Langue, PageInfo>}
+ */
+export const CONDITIONS = {
+  fr: { chemin: 'mentions-legales.html#titre-cgu', titre: 'Conditions d’utilisation' },
+  en: { chemin: 'en/legal-notice.html#titre-cgu', titre: 'Terms of use' },
+};
+
+/** Liens de la colonne « Informations » du pied : les pages d'information, conditions après les mentions. @param {Langue} langue */
+export const liensPiedInfo = (langue) =>
+  pagesInfo(langue).flatMap((p) =>
+    p.chemin === CONDITIONS[langue].chemin.split('#')[0] ? [p, CONDITIONS[langue]] : [p],
+  );
+
 /** Outils, guides et pages d'information en français (langue par défaut). */
 export const OUTILS = outils('fr');
 export const GUIDES = guides('fr');

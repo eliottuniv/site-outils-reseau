@@ -7,12 +7,12 @@ import {
   equivalent,
   guides,
   langueDe,
+  liensPiedInfo,
   NOMS_SITE,
   outilDe,
   outils,
   PIEDS_HORS_LIGNE,
   PIEDS_LOCAL,
-  pagesInfo,
 } from '../catalogue/index.js';
 import { iconeHTML } from '../components/ui/icones.js';
 import { textes } from '../i18n/gabarit.js';
@@ -56,7 +56,7 @@ export function pied(courant, base, { annee, domaine }) {
       `<p>${echapper(outil?.externe ?? PIEDS_LOCAL[langue])}</p><p>${echapper(PIEDS_HORS_LIGNE[langue])}</p></div>`,
     colonne(t.outilsReseau, t.navOutils, outils(langue), courant, base),
     colonne(t.fiches, t.navGuides, guides(langue), courant, base),
-    colonne(t.infos, t.navInfo, pagesInfo(langue), courant, base),
+    colonne(t.infos, t.navInfo, liensPiedInfo(langue), courant, base),
     '</div>',
     `<p class="signature">© ${annee} ${echapper(NOMS_SITE[langue])} · ${echapper(domaine)} · ` +
       `<a href="${echapper(versionAutre)}" hreflang="${autre}" lang="${autre}" data-langue="${autre}">${t.autreVersion}</a></p>`,

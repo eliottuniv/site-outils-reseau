@@ -109,6 +109,64 @@
           </li>
         </ol>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Une adresse de classe B : 172.16.45.10</h4>
+            <p>
+              172 = 128 + 32 + 8 + 4, soit <code>10101100</code> ; 16 = <code>00010000</code> ;
+              45 = 32 + 8 + 4 + 1, soit <code>00101101</code> ; 10 = <code>00001010</code>.
+            </p>
+            <p>
+              Par groupes de 4 bits, on lit <code>AC</code>, <code>10</code>, <code>2D</code> et <code>0A</code> :
+              l’adresse vaut <code>0xAC102D0A</code>, et l’entier correspondant est <code>2886741258</code>.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Un masque qui coupe le troisième octet : /21</h4>
+            <p>
+              21 bits à 1 = deux octets pleins (16 bits) puis 5 bits dans le troisième : <code>11111000</code> = 248,
+              soit <code>F8</code> en hexadécimal. Le masque est <code>255.255.248.0</code>.
+            </p>
+            <p>
+              Son wildcard vaut <code>0.0.7.255</code> (255 − 248 = 7) et le bloc compte 2^11 = 2 048 adresses : les
+              réseaux avancent de 8 en 8 dans le troisième octet.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Oublier les zéros de tête.</strong> Un octet a toujours 8 bits : 10 s’écrit
+            <code>00001010</code>, pas <code>1010</code>. Sans eux, les bits glissent et le masque appliqué est faux.
+          </li>
+          <li>
+            <strong>Inverser les poids.</strong> Le bit de gauche vaut 128 et celui de droite 1 :
+            <code>11000000</code> vaut 192, pas 3.
+          </li>
+          <li>
+            <strong>Confondre préfixe et nombre d’hôtes.</strong> <code>/24</code> désigne 24 bits de réseau ; le
+            nombre d’hôtes se calcule avec les 8 bits restants (254).
+          </li>
+          <li>
+            <strong>Écrire un masque non contigu.</strong> <code>255.255.0.255</code> n’existe pas : une fois qu’un
+            bit vaut 0, tous les suivants valent 0.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Ces conversions servent directement au <a href="/outils/sous-reseau.html">calcul de sous-réseau</a>, qui
+          affiche la partie réseau et la partie hôte en binaire, et à l’<a href="/outils/ipv6.html">outil IPv6</a>,
+          où chaque groupe compte 4 chiffres hexadécimaux. Le guide
+          <a href="/guides/comprendre-notation-cidr-et-sous-reseaux-ipv4.html">Comprendre la notation CIDR</a>
+          explique pourquoi les blocs avancent par puissances de 2, et l’<a href="/outils/entrainement.html"
+            >entraînement</a
+          >
+          propose des exercices corrigés pour automatiser ces conversions.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">
@@ -137,6 +195,26 @@
                 Sous forme d’entier, une plage d’adresses devient un simple intervalle : on compare, trie ou stocke
                 les adresses en base de données très facilement. Attention aux entiers signés de 32 bits : les
                 adresses à partir de <code>128.0.0.0</code> dépassent 2 147 483 647 et deviennent négatives.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment convertir un octet en binaire de tête ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Retirez les poids un à un, de 128 à 1, et notez 1 à chaque soustraction possible. Pour 172 :
+                172 − 128 = 44 (1), 64 ne passe pas (0), 44 − 32 = 12 (1), 16 ne passe pas (0), 12 − 8 = 4 (1),
+                4 − 4 = 0 (1), puis 0 et 0. On obtient <code>10101100</code>.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment écrire le masque d’un préfixe /21 en décimal ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Découpez 21 en octets : 8 + 8 + 5. Les deux premiers octets valent 255 ; le troisième a 5 bits à 1,
+                soit 128 + 64 + 32 + 16 + 8 = 248 ; le dernier vaut 0. Le masque est donc
+                <code>255.255.248.0</code>, ce que le convertisseur affiche aussi en binaire.
               </p>
             </div>
           </details>

@@ -109,6 +109,64 @@
           </li>
         </ol>
 
+        <h3>Worked cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>A class B address: 172.16.45.10</h4>
+            <p>
+              172 = 128 + 32 + 8 + 4, so <code>10101100</code>; 16 = <code>00010000</code>; 45 = 32 + 8 + 4 + 1, so
+              <code>00101101</code>; 10 = <code>00001010</code>.
+            </p>
+            <p>
+              In groups of 4 bits, this reads <code>AC</code>, <code>10</code>, <code>2D</code> and
+              <code>0A</code>: the address is <code>0xAC102D0A</code>, and the matching integer is
+              <code>2886741258</code>.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>A mask that cuts the third octet: /21</h4>
+            <p>
+              21 bits set = two full octets (16 bits) then 5 bits in the third one: <code>11111000</code> = 248, or
+              <code>F8</code> in hexadecimal. The mask is <code>255.255.248.0</code>.
+            </p>
+            <p>
+              Its wildcard is <code>0.0.7.255</code> (255 − 248 = 7) and the block holds 2^11 = 2,048 addresses:
+              networks move in steps of 8 in the third octet.
+            </p>
+          </article>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Dropping leading zeros.</strong> An octet always has 8 bits: 10 is written
+            <code>00001010</code>, not <code>1010</code>. Without them, the bits shift and the mask you apply is
+            wrong.
+          </li>
+          <li>
+            <strong>Reversing the weights.</strong> The leftmost bit is worth 128 and the rightmost 1:
+            <code>11000000</code> is 192, not 3.
+          </li>
+          <li>
+            <strong>Confusing prefix and host count.</strong> <code>/24</code> means 24 network bits; the number of
+            hosts comes from the 8 remaining bits (254).
+          </li>
+          <li>
+            <strong>Writing a non-contiguous mask.</strong> <code>255.255.0.255</code> does not exist: once a bit is
+            0, all the following bits are 0.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          These conversions feed straight into the <a href="/en/tools/subnet-calculator.html">subnet calculator</a>,
+          which shows the network and host parts in binary, and the
+          <a href="/en/tools/ipv6-calculator.html">IPv6 calculator</a>, where each group holds 4 hexadecimal
+          digits. The guide <a href="/en/guides/cidr-notation-explained.html">CIDR notation explained</a> shows why
+          blocks grow in powers of 2, and <a href="/en/tools/subnetting-practice.html">subnetting practice</a>
+          offers solved exercises to make these conversions automatic.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">
@@ -137,6 +195,26 @@
                 As an integer, an address range becomes a plain interval: comparing, sorting or storing addresses
                 in a database gets very easy. Beware of signed 32-bit integers: addresses from
                 <code>128.0.0.0</code> upward exceed 2,147,483,647 and turn negative.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>How do I convert an octet to binary in my head?</summary>
+            <div class="faq-reponse">
+              <p>
+                Subtract the weights one by one, from 128 down to 1, and write 1 each time the subtraction works. For
+                172: 172 − 128 = 44 (1), 64 does not fit (0), 44 − 32 = 12 (1), 16 does not fit (0), 12 − 8 = 4 (1),
+                4 − 4 = 0 (1), then 0 and 0. The result is <code>10101100</code>.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>How do I write the mask of a /21 prefix in decimal?</summary>
+            <div class="faq-reponse">
+              <p>
+                Split 21 into octets: 8 + 8 + 5. The first two octets are 255; the third has 5 bits set, so
+                128 + 64 + 32 + 16 + 8 = 248; the last is 0. The mask is therefore <code>255.255.248.0</code>, which
+                the converter also shows in binary.
               </p>
             </div>
           </details>

@@ -178,6 +178,61 @@
           <a href="/en/guides/cidr-notation-explained.html">understanding CIDR notation</a>.
         </p>
 
+        <h3>Worked cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>A mask in the third octet: 172.20.77.130/21</h4>
+            <p>
+              The useful octet is the third one (248): blocks are 256 − 248 = 8 wide. 77 falls in the 72 to 79 block.
+              The network is <code>172.20.72.0</code> and the broadcast <code>172.20.79.255</code>.
+            </p>
+            <p>
+              Hosts run from <code>172.20.72.1</code> to <code>172.20.79.254</code>: 2,048 addresses, 2,046 hosts.
+              The fourth octet of the address (130) plays no part in the calculation.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>The network address trap: 192.168.5.200/29</h4>
+            <p>
+              With a <code>/29</code>, blocks are 8 wide. 200 is a multiple of 8: <code>192.168.5.200</code> is the
+              network address itself, and cannot be assigned to a machine.
+            </p>
+            <p>
+              The block runs to the broadcast <code>192.168.5.207</code>; the 6 hosts run from
+              <code>192.168.5.201</code> to <code>192.168.5.206</code>. The Exam level asks exactly this kind of
+              question.
+            </p>
+          </article>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Working on the wrong octet.</strong> With a <code>/21</code>, the split happens in the third
+            octet; the fourth runs from 0 to 255 in each block.
+          </li>
+          <li>
+            <strong>Accepting a non-contiguous mask.</strong> <code>255.255.255.208</code> does not exist: 208 is
+            <code>11010000</code>, with a 0 between two 1s.
+          </li>
+          <li>
+            <strong>Counting hosts without subtracting 2.</strong> A <code>/27</code> has 32 addresses but 30 hosts.
+          </li>
+          <li>
+            <strong>Answering too fast.</strong> A timed series rewards method: find the block, then the network,
+            then the broadcast, always in that order.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          Each type of question has a tool to check it: the <a href="/en/tools/converter.html">binary converter</a>
+          for masks, the <a href="/en/tools/vlsm-calculator.html">VLSM calculator</a> for addressing plans and the
+          <a href="/en/tools/ipv6-calculator.html">IPv6 calculator</a> for address compression. The guide
+          <a href="/en/guides/vlsm-subnetting-step-by-step.html">VLSM subnetting step by step</a> prepares you for the
+          longest splitting exercises.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">

@@ -145,6 +145,64 @@
           </li>
         </ol>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Le plan d’un site : 2001:db8:abcd::/48</h4>
+            <p>
+              Un opérateur attribue souvent un /48 à une entreprise. Découpé en /64, il offre 2^16 = 65 536 réseaux
+              locaux : <code>2001:db8:abcd::/64</code>, <code>2001:db8:abcd:1::/64</code>,
+              <code>2001:db8:abcd:2::/64</code>, et ainsi de suite dans le quatrième groupe.
+            </p>
+            <p>
+              Beaucoup d’administrateurs y reprennent le numéro de VLAN : le VLAN 10 devient
+              <code>2001:db8:abcd:10::/64</code>. C’est lisible, même si 10 est ici de l’hexadécimal (le sous-réseau
+              de rang 16).
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Deux suites de zéros de même longueur</h4>
+            <p>
+              Dans <code>2001:0db8:0000:0000:0001:0000:0000:0001</code>, les groupes 3-4 et 6-7 sont nuls. La RFC 5952
+              impose de compresser la première suite en cas d’égalité : <code>2001:db8::1:0:0:1</code>.
+            </p>
+            <p>
+              Un seul groupe nul n’est jamais remplacé par <code>::</code> : <code>2001:db8:0:1:1:1:1:1</code> reste
+              tel quel.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Écrire deux « :: ».</strong> L’adresse devient ambiguë et tous les systèmes la refusent.
+          </li>
+          <li>
+            <strong>Oublier les zéros à l’expansion.</strong> Chaque groupe compte 4 chiffres : <code>db8</code> se
+            lit <code>0db8</code>, et <code>2001:db8::1</code> s’étend en
+            <code>2001:0db8:0000:0000:0000:0000:0000:0001</code>.
+          </li>
+          <li>
+            <strong>Donner un préfixe plus long que /64 à un LAN.</strong> Un /120 « pour économiser » casse
+            l’autoconfiguration SLAAC : en IPv6, l’espace ne manque pas.
+          </li>
+          <li>
+            <strong>Comparer des adresses écrites différemment.</strong> <code>2001:DB8::1</code> et
+            <code>2001:0db8:0:0::1</code> désignent la même machine : comparez toujours les formes compressées.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Les plages IPv6 réservées (lien local, ULA, multicast, documentation) sont décrites dans le guide
+          <a href="/guides/adresses-ip-privees-et-reservees.html">Adresses IP privées et réservées</a>. Pour
+          revoir la logique des préfixes en IPv4, le
+          <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a> et le
+          <a href="/outils/convertisseur.html">convertisseur binaire et hexadécimal</a> détaillent chaque bit ;
+          l’<a href="/outils/entrainement.html">entraînement</a> propose aussi des exercices IPv6 corrigés.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">
@@ -175,6 +233,27 @@
                 routeur. Une ULA (<code>fc00::/7</code>, en pratique <code>fd00::/8</code>) sert aux réseaux
                 internes, comme les adresses privées IPv4. Une adresse globale (<code>2000::/3</code>) est routable
                 sur Internet.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Combien de sous-réseaux /64 contient un /48 ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Il reste 64 − 48 = 16 bits pour numéroter les sous-réseaux, soit 2^16 = 65 536 réseaux /64. Un /56,
+                souvent attribué aux particuliers, en contient 2^8 = 256. La partie « Découper un préfixe » de l’outil
+                liste et numérote ces sous-réseaux.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Une adresse EUI-64 révèle-t-elle l’adresse MAC ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Oui : l’identifiant d’interface se déduit de la MAC, qui devient visible et suit l’appareil d’un
+                réseau à l’autre. C’est pourquoi les systèmes récents utilisent des identifiants aléatoires stables
+                (RFC 7217) et des adresses temporaires (RFC 8981). L’EUI-64 reste courant sur les routeurs et les
+                équipements configurés à la main.
               </p>
             </div>
           </details>

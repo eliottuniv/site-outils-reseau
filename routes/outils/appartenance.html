@@ -122,6 +122,64 @@ A/a ⊇ B/b  ⇔  a ≤ b et (B ET masque/a) = A</pre>
           </li>
         </ol>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Le VPN qui ne joint pas le serveur</h4>
+            <p>
+              À la maison, la box distribue <code>192.168.1.0/24</code> ; le VPN de l’entreprise annonce
+              <code>192.168.0.0/16</code>. Le serveur <code>192.168.1.20</code> appartient aux deux réseaux, et la
+              correspondance la plus longue désigne le <code>/24</code> : le trafic part vers la box au lieu du
+              tunnel.
+            </p>
+            <p>
+              L’outil signale le chevauchement (<code>192.168.0.0/16</code> contient <code>192.168.1.0/24</code>).
+              Solution : renuméroter le réseau domestique, par exemple en <code>192.168.77.0/24</code>, ou faire
+              annoncer par le VPN une route plus précise.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Docker sur un réseau d’entreprise</h4>
+            <p>
+              Docker crée par défaut le pont <code>172.17.0.0/16</code>. Si l’entreprise utilise
+              <code>172.16.0.0/12</code>, qui va de <code>172.16.0.0</code> à <code>172.31.255.255</code>, le
+              réseau de Docker est inclus dans celui de l’entreprise : les machines de 172.17 deviennent
+              injoignables depuis le poste.
+            </p>
+            <p>
+              Collez les deux réseaux dans la liste : l’outil affiche la paire « contient ». Une ligne en double,
+              comme <code>10.10.0.0/24</code> saisi deux fois, est signalée comme identique.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Juger à l’œil sur les premiers octets.</strong> <code>10.0.20.130</code> et
+            <code>10.0.20.100</code> semblent voisins, mais en /25 ils sont dans deux réseaux différents (128 à
+            255 et 0 à 127).
+          </li>
+          <li>
+            <strong>Ignorer la route la plus précise.</strong> Un routeur ne choisit pas le premier réseau de sa
+            table, mais celui qui a le préfixe le plus long.
+          </li>
+          <li>
+            <strong>Réutiliser une plage privée « au hasard ».</strong> Les plages RFC 1918 se retrouvent dans
+            chaque entreprise, box et outil : avant de fusionner deux réseaux ou d’ouvrir un VPN, vérifiez les
+            chevauchements.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Le guide <a href="/guides/adresses-ip-privees-et-reservees.html">Adresses IP privées et réservées</a>
+          explique pourquoi les mêmes plages reviennent partout. Pour fusionner des réseaux contigus en une seule
+          route, passez à l’<a href="/outils/agregation.html">agrégation de routes</a> ; pour voir les bornes d’un
+          bloc, le <a href="/outils/sous-reseau.html">calculateur de sous-réseau</a> affiche son adresse réseau et
+          sa diffusion.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">
@@ -152,6 +210,26 @@ A/a ⊇ B/b  ⇔  a ≤ b et (B ET masque/a) = A</pre>
                 Oui, dans la liste elle vaut un <code>/32</code> : un bloc d’une seule adresse. Une adresse qui n’est
                 pas l’adresse réseau de son bloc, comme <code>10.0.20.5/24</code>, est ramenée à
                 <code>10.0.20.0/24</code> et l’outil le signale.
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Deux blocs CIDR peuvent-ils se chevaucher en partie ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Non. Un bloc CIDR commence toujours sur un multiple de sa taille : deux blocs sont donc soit
+                disjoints, soit l’un est entièrement inclus dans l’autre. C’est pourquoi l’outil ne rapporte que deux
+                relations, « contient » et « identique ».
+              </p>
+            </div>
+          </details>
+          <details class="faq-question">
+            <summary>Comment repérer un conflit d’adresses avant d’ouvrir un VPN ?</summary>
+            <div class="faq-reponse">
+              <p>
+                Collez dans la liste les réseaux du site distant et ceux de vos postes (réseau domestique, Docker,
+                machines virtuelles), un par ligne. Toute paire signalée est un conflit potentiel : renumérotez le
+                réseau le moins utilisé avant la mise en service plutôt qu’après.
               </p>
             </div>
           </details>

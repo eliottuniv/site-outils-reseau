@@ -140,6 +140,14 @@ describe('pied', () => {
     expect(html).toContain('<a href="/contact.html" aria-current="page">Contact</a>');
     expect(html).toContain('© 2026 Outils réseau · exemple.fr');
   });
+  it('lie les conditions d’utilisation juste après les mentions légales, dans les deux langues', () => {
+    expect(pied('/contact.html', '/', OPTIONS)).toContain(
+      '<a href="/mentions-legales.html">Mentions légales</a></li><li><a href="/mentions-legales.html#titre-cgu">Conditions d’utilisation</a>',
+    );
+    expect(pied('/en/contact.html', '/', OPTIONS)).toContain(
+      '<a href="/en/legal-notice.html">Legal notice</a></li><li><a href="/en/legal-notice.html#titre-cgu">Terms of use</a>',
+    );
+  });
   it('lie chaque outil et chaque guide dans des colonnes dédiées', () => {
     const html = pied(`/${GUIDES[1].chemin}`, '/', OPTIONS);
     expect(html.match(/<nav class="pied-colonne"/g)).toHaveLength(3);
