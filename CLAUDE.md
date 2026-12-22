@@ -208,7 +208,7 @@ shell date d'avant l'installation, `$LOCALAPPDATA/Microsoft/WinGet/Links/`), Pyt
 5. Publication : sans option, je regarde la vidéo et la publie moi-même, avec le label « contenu généré par l'IA » si
    la voix de synthèse l'exige. Auto-publication décidée le 2026-12-15 : `envoyer.mjs … --publier` (`--essai` s'arrête
    avant le clic) passe par `scripts/publier-tiktok.mjs` (tiktok.com, Edge piloté par `playwright-core`, profil
-   `%LOCALAPPDATA%\LaboReseau\profil-tiktok` où je me connecte moi-même avec `--connexion`). Il remplit légende,
+   dédié, gardé hors du dépôt, où je me connecte moi-même avec `--connexion`). Il remplit légende,
    hashtags et label IA, refuse de publier sans le label, note chaque clic dans `journal-tiktok.json` (jamais de
    republication) ; session expirée, CAPTCHA ou page changée : rien n'est publié et la vidéo part sur le téléphone.
    Routines quotidiennes `LaboReseau-TikTokViral` (9 h 50, `--file fr --publier`) et `LaboReseau-TikTokViral-EN`

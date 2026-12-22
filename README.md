@@ -71,3 +71,9 @@ Chaque push sur `main` lance `.github/workflows/deploy.yml` : vérifications, bu
 (Settings → Pages → Source : **GitHub Actions**).
 
 Le site est servi à la racine de https://labo-reseau.fr/ (domaine personnalisé déclaré par `public/CNAME`) : l'adresse est la constante `SITE` de `vite.config.js`, dont l'option `base` (`/`) est déduite.
+
+## Licence
+
+Le code est sous licence [MIT](LICENSE). Les textes, guides, illustrations et icônes du site restent la propriété de
+l'éditeur (voir les [mentions légales](https://labo-reseau.fr/mentions-legales.html)) ; les polices de `public/fonts/`
+gardent leur licence OFL.
