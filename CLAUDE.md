@@ -102,7 +102,8 @@ DevTools, comme `scripts/demo-vlsm.js`. Ne fermer que les processus qu'on a lanc
 
 ## SEO
 
-- Titre ≤ 70 caractères, description de 100 à 170, uniques : testés par `tests/seo.test.js`.
+- Titre de 50 à 65 caractères, description de 120 à 160, uniques : testés par `tests/seo.test.js` et
+  `tests/i18n.test.js` (bornes `LONGUEURS` de `tests/pages.js`) ; la 404, non indexée, garde un titre court.
 - Le JSON-LD reprend le texte visible : `FAQPage` = les `details.faq-question` de la page ; guides = `Article` daté.
 - Chaque page est reliée depuis la navigation (menus « Outils réseau », « Fiches de révision » et « Informations »),
   l'accueil (vitrine, fiches, grille comparative), les « Voir aussi » et le pied de page. Le sitemap est produit au

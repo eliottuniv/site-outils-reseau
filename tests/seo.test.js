@@ -13,7 +13,7 @@ import {
   urlPage,
 } from '../build/seo.js';
 import { baliseTete, COULEURS_THEME, EDITEUR_ADSENSE } from '../src/layouts/tete.js';
-import { lirePage } from './pages.js';
+import { LONGUEURS, lirePage } from './pages.js';
 
 const SITE = 'https://exemple.github.io/site/';
 const IMAGE = { url: `${SITE}og.png`, largeur: 1200, hauteur: 630, alt: 'Aperçu' };
@@ -311,9 +311,10 @@ describe('pages du site', () => {
     expect(new Set(metas.map((m) => m.titre)).size).toBe(chemins.length);
     expect(new Set(metas.map((m) => m.description)).size).toBe(chemins.length);
     for (const { titre, description } of metas) {
-      expect(titre.length).toBeLessThanOrEqual(70);
-      expect(description.length).toBeGreaterThanOrEqual(100);
-      expect(description.length).toBeLessThanOrEqual(170);
+      expect(titre.length, titre).toBeGreaterThanOrEqual(LONGUEURS.titre.min);
+      expect(titre.length, titre).toBeLessThanOrEqual(LONGUEURS.titre.max);
+      expect(description.length, description).toBeGreaterThanOrEqual(LONGUEURS.description.min);
+      expect(description.length, description).toBeLessThanOrEqual(LONGUEURS.description.max);
     }
   });
   it('ont chacune trois à cinq questions fréquentes, sauf les pages d’information', () => {
@@ -334,8 +335,8 @@ describe('pages du site', () => {
     expect(config).toContain("const pageErreur = { 404: '404.html' }");
     const erreur = lireMeta(lirePage('404.html'));
     expect(metas.map((m) => m.titre)).not.toContain(erreur.titre);
-    expect(erreur.description.length).toBeGreaterThanOrEqual(100);
-    expect(erreur.description.length).toBeLessThanOrEqual(170);
+    expect(erreur.description.length).toBeGreaterThanOrEqual(LONGUEURS.description.min);
+    expect(erreur.description.length).toBeLessThanOrEqual(LONGUEURS.description.max);
   });
   it('affichent la date de mise à jour de chaque guide', () => {
     for (const [i, chemin] of chemins.entries()) {

@@ -38,7 +38,7 @@ import { formaterTTL, lireSaisie, messageErreurDNS, traduireStatut } from '../sr
 import { calculerVLSM, parseBesoins, versCSV } from '../src/core/vlsm.js';
 import { definirLangue, langue } from '../src/i18n/index.js';
 import { selecteurLangue } from '../src/layouts/entete.js';
-import { cheminPage, lirePage } from './pages.js';
+import { cheminPage, LONGUEURS, lirePage } from './pages.js';
 
 const racine = resolve(import.meta.dirname, '..');
 const lire = (/** @type {string} */ chemin) => readFileSync(resolve(racine, chemin), 'utf8');
@@ -145,9 +145,10 @@ describe('référencement multilingue', () => {
     expect(new Set(metas.map((m) => m.titre)).size).toBe(40);
     expect(new Set(metas.map((m) => m.description)).size).toBe(40);
     for (const { chemin, titre, description } of metas) {
-      expect(titre.length, chemin).toBeLessThanOrEqual(70);
-      expect(description.length, chemin).toBeGreaterThanOrEqual(100);
-      expect(description.length, chemin).toBeLessThanOrEqual(170);
+      expect(titre.length, chemin).toBeGreaterThanOrEqual(LONGUEURS.titre.min);
+      expect(titre.length, chemin).toBeLessThanOrEqual(LONGUEURS.titre.max);
+      expect(description.length, chemin).toBeGreaterThanOrEqual(LONGUEURS.description.min);
+      expect(description.length, chemin).toBeLessThanOrEqual(LONGUEURS.description.max);
     }
   });
   it('pose autant de questions fréquentes en anglais qu’en français', () => {
