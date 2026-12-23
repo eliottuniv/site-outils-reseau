@@ -263,5 +263,9 @@
     .resultats.tableau-types-dns td {
       padding: 0.55rem 0.6rem;
     }
+
+    .resultats.tableau-types-dns td.mono {
+      min-width: calc(12ch + 1.2rem);
+    }
   }
 }

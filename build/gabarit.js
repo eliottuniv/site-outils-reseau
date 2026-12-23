@@ -24,8 +24,10 @@ import {
 } from '../src/layouts/accueil.js';
 import { avisSansJS, filAriane, voirAussi, voirAussiGuide } from '../src/layouts/contenu.js';
 import { entete } from '../src/layouts/entete.js';
+import { fiabilite } from '../src/layouts/fiabilite.js';
 import { echapper, estCourant } from '../src/layouts/html.js';
 import { pied } from '../src/layouts/pied.js';
+import { reserverPlaces } from '../src/layouts/reserves.js';
 import { baliseTete } from '../src/layouts/tete.js';
 
 /** @typedef {import('../src/layouts/accueil.js').Mesures} Mesures */
@@ -91,7 +93,8 @@ export function appliquerGabarit(html, courant, { base, annee, domaine, mesures 
     resultat = resultat
       .replace('<main id="contenu">', `<main id="contenu" class="outil outil-${outil.coque}">`)
       .replace('</h1>', `</h1>\n      ${avisSansJS(langue)}`)
-      .replace('</main>', `  ${voirAussi(outil, base)}\n    </main>`);
+      .replace('</main>', `  ${fiabilite(outil.chemin, base, langue)}\n      ${voirAussi(outil, base)}\n    </main>`);
+    resultat = reserverPlaces(resultat, courant, langue);
   }
   if (guide) resultat = resultat.replace('</main>', `  ${voirAussiGuide(guide, base)}\n    </main>`);
   return resultat;

@@ -213,6 +213,108 @@
           </li>
         </ol>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Changer d’hébergeur sans coupure</h4>
+            <p>
+              L’enregistrement <strong>A</strong> de <code>www.exemple.fr</code> a un TTL de 86 400 s, soit
+              24 heures. L’avant-veille, abaissez-le à 300 s : au bout de 24 heures, plus aucun cache ne garde
+              l’ancienne durée. Le jour venu, changez l’adresse : les résolveurs suivent en 5 minutes.
+            </p>
+            <p>
+              Vérifiez aussi l’enregistrement <strong>AAAA</strong>. S’il pointe encore vers l’ancien serveur, les
+              visiteurs en IPv6 y restent, et le site semble ne marcher « que chez certains ».
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Les e-mails du domaine finissent en indésirables</h4>
+            <p>
+              Recherchez les <strong>TXT</strong> du domaine : une seule ligne doit commencer par
+              <code>v=spf1</code>. Avec deux, le contrôle SPF se termine en erreur (<em>permerror</em>), même si
+              chacune est correcte. Il échoue aussi au-delà de 10 mécanismes qui demandent une recherche DNS
+              (<code>include</code>, <code>a</code>, <code>mx</code>…).
+            </p>
+            <p>
+              Contrôlez ensuite <code>_dmarc.exemple.fr</code>, puis la clé DKIM au nom indiqué par le sélecteur
+              <code>s=</code> d’un message reçu.
+            </p>
+          </article>
+        </div>
+
+        <h3>Mémo : la même requête en ligne de commande</h3>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-memo">
+            <caption class="visuellement-cache">Commandes de recherche DNS sous Windows, Linux et macOS</caption>
+            <thead>
+              <tr>
+                <th scope="col">Besoin</th>
+                <th scope="col">Commande</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Serveurs de messagerie, invite Windows</th>
+                <td class="mono">nslookup -type=MX exemple.fr 1.1.1.1</td>
+              </tr>
+              <tr>
+                <th scope="row">La même en PowerShell</th>
+                <td class="mono">Resolve-DnsName exemple.fr -Type MX -Server 1.1.1.1</td>
+              </tr>
+              <tr>
+                <th scope="row">La même sous Linux ou macOS</th>
+                <td class="mono">dig @1.1.1.1 exemple.fr MX +short</td>
+              </tr>
+              <tr>
+                <th scope="row">Suivre la résolution depuis la racine</th>
+                <td class="mono">dig +trace exemple.fr</td>
+              </tr>
+              <tr>
+                <th scope="row">Nom associé à une adresse</th>
+                <td class="mono">dig -x 1.1.1.1 +short</td>
+              </tr>
+              <tr>
+                <th scope="row">Vider le cache de Windows</th>
+                <td class="mono">ipconfig /flushdns</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Mettre un CNAME à la racine du domaine.</strong> <code>exemple.fr</code> porte déjà un SOA et des
+            NS, qu’un CNAME n’a pas le droit de côtoyer : utilisez A et AAAA, ou l’alias propre à votre hébergeur DNS.
+          </li>
+          <li>
+            <strong>Donner une adresse IP ou un alias à un MX.</strong> La valeur doit être un nom qui possède
+            lui-même un enregistrement A ou AAAA, jamais un CNAME (RFC 2181).
+          </li>
+          <li>
+            <strong>Oublier le point final dans un fichier de zone.</strong> <code>mx1.exemple.fr</code> sans point
+            est complété par le nom de la zone et devient <code>mx1.exemple.fr.exemple.fr</code>.
+          </li>
+          <li>
+            <strong>Tester avec <code>ping</code>.</strong> Il passe par le fichier <code>hosts</code> et le cache du
+            système : interrogez directement un résolveur, ici ou avec <code>nslookup</code>.
+          </li>
+          <li>
+            <strong>Confondre « pas de réponse » et « nom inexistant ».</strong> Un NOERROR vide signifie que le nom
+            existe sans ce type d’enregistrement : cherchez un autre type avant de conclure à une panne.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Le DNS utilise les ports 53 (UDP et TCP), 853 (DNS-over-TLS) et 443 (DNS-over-HTTPS) : le guide
+          <a href="/guides/ports-tcp-udp-essentiels.html">Ports TCP et UDP essentiels</a> les replace parmi les autres
+          services. Pour créer un nom inverse IPv6, le <a href="/outils/ipv6.html">calculateur IPv6</a> écrit
+          l’adresse en <code>ip6.arpa</code>. Et si un nom renvoie une adresse en <code>10.</code> ou en
+          <code>192.168.</code>, elle n’est joignable que depuis le réseau interne : voyez
+          <a href="/guides/adresses-ip-privees-et-reservees.html">Adresses IP privées et réservées</a>.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">

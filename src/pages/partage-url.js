@@ -151,5 +151,8 @@ function ajouterBoutonPartage(url, aide, texte) {
   bouton.setAttribute('aria-describedby', 'aide-partage');
   const zone = creer('div', { class: 'partage' });
   zone.append(bouton, creer('span', { class: 'aide', id: 'aide-partage' }, aide));
-  titre.after(zone);
+  // Le build a réservé la place du bloc sous le titre (src/layouts/reserves.js) : la page ne bouge pas.
+  const reserve = document.querySelector('.partage[data-reserve]');
+  if (reserve) reserve.replaceWith(zone);
+  else titre.after(zone);
 }

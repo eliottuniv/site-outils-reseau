@@ -54,6 +54,12 @@
     box-shadow: 0 0 0 1px var(--accent);
   }
 
+  /* Fond déjà teinté : la pastille perd le sien, sinon le texte tombe à 4,37:1 en thème clair. */
+  .niveau:has(input:checked) .niveau-plages {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+
   .niveau:has(input:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 3px;

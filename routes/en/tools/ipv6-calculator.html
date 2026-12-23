@@ -172,6 +172,61 @@
           </article>
         </div>
 
+        <h3>Cheat sheet: which prefix for which use?</h3>
+        <p>
+          A local network takes a /64; everything else is counted in available /64s. The size you are given varies from
+          one provider to another: check your contract.
+        </p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-memo">
+            <caption class="visuellement-cache">Common IPv6 prefix lengths, number of /64 networks and usual purpose</caption>
+            <thead>
+              <tr>
+                <th scope="col">Prefix</th>
+                <th scope="col" class="nombre">/64 networks</th>
+                <th scope="col">Common use</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="mono">/32</th>
+                <td class="mono nombre">4,294,967,296</td>
+                <td>A whole Internet provider</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">/48</th>
+                <td class="mono nombre">65,536</td>
+                <td>A company site</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">/56</th>
+                <td class="mono nombre">256</td>
+                <td>A small site or a home router</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">/60</th>
+                <td class="mono nombre">16</td>
+                <td>A home router, or an internal delegation</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">/64</th>
+                <td class="mono nombre">1</td>
+                <td>A local network, a VLAN</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">/127</th>
+                <td class="mono nombre">–</td>
+                <td>A link between two routers (RFC 6164)</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">/128</th>
+                <td class="mono nombre">–</td>
+                <td>A single address: loopback, host route</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <h3>Common mistakes</h3>
         <ul>
           <li>

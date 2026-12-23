@@ -215,6 +215,111 @@ Servers 20</textarea>
           <li>Use the same gateway convention on every network: always .1, or always .254.</li>
         </ul>
 
+        <h3>Practical cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Four VLANs in a single /24</h4>
+            <p>
+              A small business only has <code>192.168.50.0/24</code> for 90 workstations, 50 phones, 25 guests and
+              10 management devices. One /24 per VLAN is out of the question: split it from the largest need to the
+              smallest.
+            </p>
+            <p>
+              Workstations take <code>192.168.50.0/25</code> (126 hosts), phones <code>192.168.50.128/26</code> (62),
+              guests <code>192.168.50.192/27</code> (30) and management <code>192.168.50.224/28</code> (14). That
+              leaves 16 free addresses starting at <code>192.168.50.240</code>.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>The host reaches its gateway, but not the other VLAN</h4>
+            <p>
+              A PC in VLAN 10 gets a reply from <code>192.168.10.1</code> but nothing from
+              <code>192.168.20.50</code>. Its port, its VLAN and the trunk for VLAN 10 therefore work: the fault is
+              further along.
+            </p>
+            <p>
+              Check, in this order, the gateway of the destination host (the reply has to find its way back), the
+              VLAN 20 interface, the presence of VLAN 20 on the trunk, any ACL, and finally the host firewall, which
+              often ignores pings coming from another network.
+            </p>
+          </article>
+        </div>
+
+        <h3>Cheat sheet: checking the setup on a Cisco device</h3>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-memo">
+            <caption class="visuellement-cache">Cisco IOS commands to check VLANs and routing, and what they should show</caption>
+            <thead>
+              <tr>
+                <th scope="col">Command</th>
+                <th scope="col">What you should see</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="mono">show vlan brief</th>
+                <td>Every VLAN created and active, with its access ports. Trunk ports are not listed here: that is expected.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show interfaces trunk</th>
+                <td>The port towards the router, with all your VLANs in the allowed list.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show ip interface brief</th>
+                <td>Each subinterface or SVI “up” and “up”, with the gateway address from the plan.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show ip route</th>
+                <td>One “C” (directly connected) route per VLAN network, plus the default route.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show interfaces status</th>
+                <td>On the switch: the access VLAN of each host port, and “trunk” on the uplink.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Forgetting <code>no shutdown</code> on the physical port.</strong> Subinterfaces follow the state
+            of the port that carries them: if it is down, no VLAN is routed.
+          </li>
+          <li>
+            <strong>Trusting the subinterface number.</strong> Only <code>encapsulation dot1Q</code> matters: an
+            interface <code>G0/0/1.20</code> configured with <code>dot1Q 30</code> belongs to VLAN 30.
+          </li>
+          <li>
+            <strong>Forgetting <code>ip routing</code> on a layer 3 switch.</strong> Every host then reaches its
+            gateway, but nothing passes from one VLAN to another.
+          </li>
+          <li>
+            <strong>Expecting an SVI to come up without an active port.</strong> <code>interface Vlan20</code> only
+            comes up if VLAN 20 exists and at least one port in that VLAN, access or trunk, is itself up.
+          </li>
+          <li>
+            <strong>Overwriting the allowed list of a trunk.</strong> <code>switchport trunk allowed vlan 40</code>
+            replaces the whole list and cuts off the other VLANs; to add one, write
+            <code>switchport trunk allowed vlan add 40</code>.
+          </li>
+          <li>
+            <strong>Leaving a different native VLAN at each end.</strong> Untagged frames then change VLAN as they
+            cross the link: the value must be the same on both sides.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          Before drawing, make sure no network overlaps another with the
+          <a href="/en/tools/ip-in-subnet-overlap.html">IP in subnet and overlap checker</a>, especially if a remote
+          site is connected over a VPN. The guide
+          <a href="/en/guides/vlsm-subnetting-step-by-step.html">VLSM subnetting step by step</a> explains the split
+          used in the first case, and <a href="/en/guides/common-tcp-udp-ports.html">Common TCP and UDP ports</a>
+          helps you write the ACLs between VLANs. To advertise all the VLANs of a site as a single route, use
+          <a href="/en/tools/route-summarization.html">route summarization</a>.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">

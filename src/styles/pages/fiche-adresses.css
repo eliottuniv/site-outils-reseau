@@ -158,18 +158,4 @@
   .test-adresse .aide {
     margin: 0.6rem 0 0;
   }
-
-  /* Intitulés des deux blocs de cartes de l'accueil. */
-  .titre-une {
-    margin: 2.5rem 0 0;
-    font-size: 0.85rem;
-    font-weight: 650;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--texte-doux);
-  }
-
-  .titre-une + .cartes {
-    margin-top: 0.9rem;
-  }
 }

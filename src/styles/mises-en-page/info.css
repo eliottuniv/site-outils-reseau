@@ -2,7 +2,7 @@
 
 @layer mises-en-page {
   .page-info {
-    max-width: 75ch;
+    max-width: 46em;
   }
 
   .page-info section {
@@ -30,7 +30,7 @@
 
   .page-guide > :is(p, h1),
   .page-guide section > :is(p, ul, ol, h2, h3) {
-    max-width: 75ch;
+    max-width: 46em;
   }
 
   .page-guide .tableau-defilant {

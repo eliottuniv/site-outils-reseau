@@ -193,7 +193,11 @@ describe('cartes et voir aussi', () => {
 
 describe('appliquerGabarit', () => {
   it('remplit l’en-tête, le pied, le fil d’Ariane, le titre et « Voir aussi » d’un outil', () => {
-    const html = appliquerGabarit(page('<h1>Découpage VLSM</h1><p>Texte</p>'), '/outils/vlsm.html', OPTIONS);
+    const html = appliquerGabarit(
+      page('<h1>Découpage VLSM</h1><form id="formulaire"></form>'),
+      '/outils/vlsm.html',
+      OPTIONS,
+    );
     expect(html).toContain('<nav id="navigation"');
     expect(html).toContain('class="pied-grille"');
     expect(html).toContain(filAriane('Découpage VLSM', '/'));
@@ -218,7 +222,11 @@ describe('appliquerGabarit', () => {
     expect(html).not.toContain('<noscript>');
   });
   it('dispose les outils à résultat compact côte à côte avec leur saisie', () => {
-    const html = appliquerGabarit(page('<h1>Calculateur</h1>'), '/outils/sous-reseau.html', OPTIONS);
+    const html = appliquerGabarit(
+      page('<h1>Calculateur</h1><form id="formulaire"></form>'),
+      '/outils/sous-reseau.html',
+      OPTIONS,
+    );
     expect(html).toContain('<main id="contenu" class="outil outil-cote">');
   });
   it('remplit les zones de l’accueil : chiffres, vitrine calculée, aperçu, fiches et comparatif', () => {

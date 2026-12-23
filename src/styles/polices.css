@@ -1,6 +1,57 @@
 /* Polices auto-hébergées (public/fonts, licence SIL OFL 1.1) : fontes variables, un fichier par
    sous-ensemble de caractères sert toutes les graisses. */
 
+/* Polices de secours : une police du système, mise à l'échelle de Mona Sans ou de JetBrains Mono (chasse
+   moyenne, hauteurs), affichée le temps du téléchargement. Le texte occupe la même place : rien ne bouge.
+   Pour la même raison, les largeurs de lecture sont en em, pas en ch (largeur du « 0 » de la police). */
+@font-face {
+  font-family: "Mona Sans secours Arial";
+  font-weight: 100 449;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 103.6%;
+  ascent-override: 105.2%;
+  descent-override: 30.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Mona Sans secours Arial";
+  font-weight: 450 599;
+  src: local("Arial"), local("ArialMT");
+  size-adjust: 107%;
+  ascent-override: 101.9%;
+  descent-override: 29.9%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Mona Sans secours Arial";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  size-adjust: 101%;
+  ascent-override: 107.9%;
+  descent-override: 31.7%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Mona Sans secours Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 104.6%;
+  ascent-override: 104.2%;
+  descent-override: 30.6%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "JetBrains Mono secours";
+  src: local("Consolas");
+  size-adjust: 109.1%;
+  ascent-override: 93.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
 @font-face {
   font-family: "Mona Sans";
   font-style: normal;

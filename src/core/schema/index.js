@@ -1745,5 +1745,9 @@ const MODELES_EN = [
   },
 ];
 
-/** Modèles proposés en un clic, dans la langue de la page ; le premier est la saisie par défaut. */
-export const modeles = () => (langue() === 'en' ? MODELES_EN : MODELES_FR);
+/**
+ * Modèles proposés en un clic, dans la langue de la page ou la langue demandée ; le premier est la saisie par
+ * défaut.
+ * @param {import('../../i18n/index.js').Langue} [l]
+ */
+export const modeles = (l = langue()) => (l === 'en' ? MODELES_EN : MODELES_FR);

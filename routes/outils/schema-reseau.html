@@ -217,6 +217,112 @@ Serveurs 20</textarea>
           <li>Gardez la même convention de passerelle sur tous les réseaux : toujours .1, ou toujours .254.</li>
         </ul>
 
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Quatre VLAN dans un seul /24</h4>
+            <p>
+              Une PME ne dispose que de <code>192.168.50.0/24</code> pour 90 postes, 50 téléphones, 25 invités et
+              10 équipements de gestion. Un /24 par VLAN est exclu : on découpe du plus grand besoin au plus petit.
+            </p>
+            <p>
+              Les postes prennent <code>192.168.50.0/25</code> (126 hôtes), les téléphones
+              <code>192.168.50.128/26</code> (62), les invités <code>192.168.50.192/27</code> (30) et la gestion
+              <code>192.168.50.224/28</code> (14). Il reste 16 adresses libres à partir de
+              <code>192.168.50.240</code>.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Le poste joint sa passerelle, mais pas l’autre VLAN</h4>
+            <p>
+              Un PC du VLAN 10 obtient une réponse de <code>192.168.10.1</code>, mais rien de
+              <code>192.168.20.50</code>. Son port, son VLAN et le trunk du VLAN 10 fonctionnent donc : la panne est
+              plus loin.
+            </p>
+            <p>
+              Contrôlez dans l’ordre la passerelle du poste d’arrivée (la réponse doit aussi pouvoir revenir),
+              l’interface du VLAN 20, la présence du VLAN 20 sur le trunk, une éventuelle ACL, puis le pare-feu du
+              poste, qui ignore souvent les pings venus d’un autre réseau.
+            </p>
+          </article>
+        </div>
+
+        <h3>Mémo : vérifier le montage sur un équipement Cisco</h3>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-memo">
+            <caption class="visuellement-cache">Commandes Cisco IOS de vérification des VLAN et du routage, et ce qu’elles doivent montrer</caption>
+            <thead>
+              <tr>
+                <th scope="col">Commande</th>
+                <th scope="col">Ce que vous devez voir</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="mono">show vlan brief</th>
+                <td>Chaque VLAN créé et actif, avec ses ports d’accès. Les ports en trunk n’y figurent pas : c’est normal.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show interfaces trunk</th>
+                <td>Le port vers le routeur, et tous vos VLAN dans la liste autorisée.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show ip interface brief</th>
+                <td>Chaque sous-interface ou SVI « up » et « up », avec l’adresse de passerelle prévue au plan.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show ip route</th>
+                <td>Une route « C » (directement connectée) par réseau de VLAN, plus la route par défaut.</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">show interfaces status</th>
+                <td>Sur le commutateur : le VLAN d’accès de chaque port de poste, et « trunk » sur le lien montant.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Oublier <code>no shutdown</code> sur le port physique.</strong> Les sous-interfaces suivent
+            l’état du port qui les porte : s’il est éteint, aucun VLAN n’est routé.
+          </li>
+          <li>
+            <strong>Se fier au numéro de la sous-interface.</strong> Seul compte <code>encapsulation dot1Q</code> :
+            une interface <code>G0/0/1.20</code> configurée en <code>dot1Q 30</code> appartient au VLAN 30.
+          </li>
+          <li>
+            <strong>Oublier <code>ip routing</code> sur un commutateur de niveau 3.</strong> Chaque poste joint alors
+            sa passerelle, mais rien ne passe d’un VLAN à l’autre.
+          </li>
+          <li>
+            <strong>Attendre une SVI active sans port actif.</strong> Une <code>interface Vlan20</code> ne monte que
+            si le VLAN 20 existe et qu’au moins un port de ce VLAN, d’accès ou en trunk, est lui-même actif.
+          </li>
+          <li>
+            <strong>Écraser la liste d’un trunk.</strong> <code>switchport trunk allowed vlan 40</code> remplace
+            toute la liste et coupe les autres VLAN ; pour en ajouter un, écrivez
+            <code>switchport trunk allowed vlan add 40</code>.
+          </li>
+          <li>
+            <strong>Laisser un VLAN natif différent aux deux bouts.</strong> Les trames sans étiquette changent alors
+            de VLAN en traversant le lien : la valeur doit être identique des deux côtés.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Avant de dessiner, vérifiez qu’aucun réseau n’en recouvre un autre avec l’outil d’<a
+            href="/outils/appartenance.html"
+            >appartenance et chevauchement</a
+          >, surtout si un site distant est relié par VPN. Le guide
+          <a href="/guides/calculer-masque-vlsm-etape-par-etape.html">Calculer un plan VLSM pas à pas</a> détaille le
+          découpage utilisé dans le premier cas, et <a href="/guides/ports-tcp-udp-essentiels.html">Ports TCP et UDP
+          essentiels</a> aide à écrire les ACL entre VLAN. Pour annoncer tous les VLAN d’un site en une seule route,
+          passez par l’<a href="/outils/agregation.html">agrégation de routes</a>.
+        </p>
+
         <h3>Questions fréquentes</h3>
         <div class="faq">
           <details class="faq-question">

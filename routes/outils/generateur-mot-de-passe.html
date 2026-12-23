@@ -189,7 +189,7 @@
         </p>
         <ol class="etapes">
           <li>
-            <strong>8 caractères : 50 bits.</strong> Trouvé en 2 heures environ : suffisant seulement si le service
+            <strong>8 caractères : 50,5 bits.</strong> Trouvé en 2 heures environ : suffisant seulement si le service
             bloque les essais répétés.
           </li>
           <li>
@@ -203,6 +203,109 @@
             défaut du générateur.
           </li>
         </ol>
+
+        <h3>Mémo : mot de passe ou phrase, à robustesse comparable</h3>
+        <p>
+          Calculé avec les réglages de cette page : 87 caractères possibles, et une liste de 1 206 mots pour les
+          phrases. La durée est celle, en moyenne, d’une attaque à cent milliards d’essais par seconde.
+        </p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-memo">
+            <caption class="visuellement-cache">Entropie et durée moyenne d’attaque selon le nombre de caractères ou de mots tirés au hasard</caption>
+            <thead>
+              <tr>
+                <th scope="col">Caractères</th>
+                <th scope="col">Mots</th>
+                <th scope="col">Durée de l’attaque</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">8 (50,5 bits)</th>
+                <td>5 (51 bits)</td>
+                <td>2 à 4 heures</td>
+              </tr>
+              <tr>
+                <th scope="row">10 (64 bits)</th>
+                <td>6 (61 bits)</td>
+                <td>6 mois à 2 ans et demi</td>
+              </tr>
+              <tr>
+                <th scope="row">11 (70 bits)</th>
+                <td>7 (72 bits)</td>
+                <td>230 à 590 ans</td>
+              </tr>
+              <tr>
+                <th scope="row">13 (83 bits)</th>
+                <td>8 (82 bits)</td>
+                <td>plus de 700 000 ans</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Cas pratiques</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>La clé Wi-Fi d’une petite entreprise</h4>
+            <p>
+              Une clé WPA2 personnelle compte de 8 à 63 caractères. Un voisin qui capture la connexion d’un appareil
+              peut ensuite essayer des clés chez lui, sans que la borne ne bloque quoi que ce soit : le seuil de
+              50 bits ne suffit donc pas ici.
+            </p>
+            <p>
+              Visez 80 bits : 13 caractères tirés au hasard, ou 8 mots, plus faciles à dicter. Comme tout le monde
+              partage la même clé, changez-la au départ d’un salarié et donnez un réseau séparé aux invités.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Le mot de passe d’un routeur ou d’un commutateur Cisco</h4>
+            <p>
+              <code>enable password</code>, même avec <code>service password-encryption</code>, reste lisible : le
+              « type 7 » se décode en une seconde. <code>enable secret</code> stocke au contraire une empreinte.
+            </p>
+            <p>
+              La NSA conseille le type 8 (PBKDF2 et SHA-256) sur les versions d’IOS qui le proposent :
+              <code>enable algorithm-type sha256 secret</code>, suivi du mot de passe. Et l’accès à distance se fait
+              en SSH, jamais en Telnet, qui transmet tout en clair.
+            </p>
+          </article>
+        </div>
+
+        <h3>Erreurs fréquentes</h3>
+        <ul>
+          <li>
+            <strong>Remplacer des lettres par des symboles.</strong> <code>P@ssw0rd</code> réunit les quatre
+            familles, mais l’analyseur de cette page ne lui accorde qu’environ 8 bits : il figure dans tous les
+            dictionnaires d’attaque.
+          </li>
+          <li>
+            <strong>Miser sur la complexité plutôt que sur la longueur.</strong> 16 lettres minuscules tirées au
+            hasard valent 75 bits, bien plus que 8 caractères des quatre familles (50,5 bits).
+          </li>
+          <li>
+            <strong>Choisir soi-même ses mots « au hasard ».</strong> L’entropie affichée ne vaut que pour un
+            tirage : des paroles de chanson, une citation ou les prénoms des enfants se devinent.
+          </li>
+          <li>
+            <strong>Réutiliser un bon mot de passe.</strong> Une seule fuite suffit : les attaquants essaient aussitôt
+            le couple adresse et mot de passe sur les autres services.
+          </li>
+          <li>
+            <strong>Envoyer l’identifiant et le mot de passe dans le même message.</strong> Transmettez-les par deux
+            canaux différents, et faites changer le mot de passe à la première connexion.
+          </li>
+        </ul>
+
+        <h3>Pour aller plus loin</h3>
+        <p>
+          Un mot de passe solide ne protège pas un service exposé sans raison. Le guide
+          <a href="/guides/ports-tcp-udp-essentiels.html">Ports TCP et UDP essentiels</a> distingue les protocoles
+          chiffrés des autres (SSH plutôt que Telnet, HTTPS plutôt que HTTP). Pour isoler l’administration des
+          équipements et le Wi-Fi invité, dessinez vos VLAN avec le
+          <a href="/outils/schema-reseau.html">schéma réseau</a> ; et pour n’autoriser que votre adresse sur un
+          pare-feu, relevez-la avec <a href="/outils/mon-ip.html">Mon adresse IP publique</a>.
+        </p>
 
         <h3>Questions fréquentes</h3>
         <div class="faq">

@@ -136,6 +136,93 @@
           </article>
         </div>
 
+        <h3>Cheat sheet: the possible values of a mask octet</h3>
+        <p>
+          The 1 bits of a mask always follow each other: apart from 0, a mask octet only has eight possible values. The
+          step is the gap between two neighbouring networks, in the octet that the mask cuts.
+        </p>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-memo tableau-serre">
+            <caption class="visuellement-cache">Eight values of a mask octet: binary, hexadecimal, wildcard, matching prefixes and step between networks</caption>
+            <thead>
+              <tr>
+                <th scope="col">Octet</th>
+                <th scope="col">Binary</th>
+                <th scope="col">Hex</th>
+                <th scope="col" class="nombre">Wildcard</th>
+                <th scope="col">Prefixes</th>
+                <th scope="col" class="nombre">Step</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" class="mono">128</th>
+                <td class="mono">10000000</td>
+                <td class="mono">80</td>
+                <td class="mono nombre">127</td>
+                <td class="mono">/9, /17, /25</td>
+                <td class="mono nombre">128</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">192</th>
+                <td class="mono">11000000</td>
+                <td class="mono">C0</td>
+                <td class="mono nombre">63</td>
+                <td class="mono">/10, /18, /26</td>
+                <td class="mono nombre">64</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">224</th>
+                <td class="mono">11100000</td>
+                <td class="mono">E0</td>
+                <td class="mono nombre">31</td>
+                <td class="mono">/11, /19, /27</td>
+                <td class="mono nombre">32</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">240</th>
+                <td class="mono">11110000</td>
+                <td class="mono">F0</td>
+                <td class="mono nombre">15</td>
+                <td class="mono">/12, /20, /28</td>
+                <td class="mono nombre">16</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">248</th>
+                <td class="mono">11111000</td>
+                <td class="mono">F8</td>
+                <td class="mono nombre">7</td>
+                <td class="mono">/13, /21, /29</td>
+                <td class="mono nombre">8</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">252</th>
+                <td class="mono">11111100</td>
+                <td class="mono">FC</td>
+                <td class="mono nombre">3</td>
+                <td class="mono">/14, /22, /30</td>
+                <td class="mono nombre">4</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">254</th>
+                <td class="mono">11111110</td>
+                <td class="mono">FE</td>
+                <td class="mono nombre">1</td>
+                <td class="mono">/15, /23, /31</td>
+                <td class="mono nombre">2</td>
+              </tr>
+              <tr>
+                <th scope="row" class="mono">255</th>
+                <td class="mono">11111111</td>
+                <td class="mono">FF</td>
+                <td class="mono nombre">0</td>
+                <td class="mono">/16, /24, /32</td>
+                <td class="mono nombre">1</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <h3>Common mistakes</h3>
         <ul>
           <li>

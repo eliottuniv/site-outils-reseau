@@ -12,6 +12,30 @@
     margin-top: 0;
   }
 
+  /* « Fiabilité et sources » : auteur, tests et textes de référence d'un outil. */
+  .fiabilite {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    font-size: 0.9375rem;
+    border-top: 1px solid var(--ligne);
+  }
+
+  .fiabilite h2 {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  .fiabilite :is(p, li) {
+    max-width: 46em;
+    line-height: 1.6;
+    color: var(--texte-doux);
+  }
+
+  .fiabilite ul {
+    margin: 0.75rem 0 0;
+    padding-left: 1.2rem;
+  }
+
   /* Guides cités sous les cartes de « Voir aussi » (outils et guides). */
   .guides-lies {
     margin: 1.25rem 0 0;
@@ -19,7 +43,7 @@
   }
 
   .guides-lies li {
-    max-width: 75ch;
+    max-width: 46em;
     line-height: 1.6;
     color: var(--texte-doux);
   }
@@ -36,7 +60,7 @@
 
   .guide p,
   .guide li {
-    max-width: 75ch;
+    max-width: 46em;
     line-height: 1.65;
   }
 
@@ -54,6 +78,10 @@
 
   .guide-carte h3 {
     margin-top: 0;
+  }
+
+  .guide-carte h4 {
+    margin: 0 0 0.5rem;
   }
 
   .guide-carte p {

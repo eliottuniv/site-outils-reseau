@@ -52,5 +52,8 @@ export function ajouterExemples(formulaire, exemples, synchroniserURL, intitule 
     });
     zone.append(bouton);
   }
-  formulaire.prepend(zone);
+  // Le build a réservé la place de la rangée (src/layouts/reserves.js) : le formulaire ne bouge pas.
+  const reserve = formulaire.querySelector('.exemples[data-reserve]');
+  if (reserve) reserve.replaceWith(zone);
+  else formulaire.prepend(zone);
 }

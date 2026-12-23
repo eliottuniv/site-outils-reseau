@@ -1,4 +1,4 @@
-/* Pages d'outil : fil d'Ariane, titre, chapeau, puis la coque. « outil-cote » : saisie à gauche (collante),
+/* Pages d'outil : fil d'Ariane, titre, chapeau, puis la coque. « outil-cote » : saisie à gauche,
    résultat à droite, pour un résultat compact. « outil-empilee » : saisie puis résultat pleine largeur,
    pour un tableau large (VLSM, appartenance, DNS…). Le guide et « Voir aussi » suivent en pleine largeur. */
 
@@ -64,8 +64,18 @@
     margin: 0;
   }
 
-  #resultat > h2:first-child,
-  .resultat-titre {
+  /* Place réservée au build pour un bloc ajouté par JavaScript (src/layouts/reserves.js). */
+  [data-reserve] {
+    visibility: hidden;
+  }
+
+  @media (scripting: none) {
+    [data-reserve] {
+      display: none;
+    }
+  }
+
+  #resultat > h2:first-child {
     margin-top: 0;
   }
 
@@ -77,6 +87,13 @@
   /* Résultat d'un outil empilé : séparé de la saisie par l'espace, pas par un cadre. */
   .outil-empilee > #resultat {
     margin-top: 2.5rem;
+  }
+
+  @media (width < 60rem) {
+    .outil-cote > #resultat,
+    .outil-cote > [id^="resultat-"] {
+      margin-top: 2rem;
+    }
   }
 
   @media (width >= 60rem) {
@@ -93,8 +110,6 @@
 
     .outil-cote > .saisie {
       grid-column: 1;
-      position: sticky;
-      top: 5rem;
     }
 
     .outil-cote > #resultat,

@@ -54,8 +54,8 @@
     --marge: clamp(1rem, 4vw, 2rem);
 
     /* Typographie : Mona Sans pour l'interface, JetBrains Mono pour les données. */
-    --police: "Mona Sans", system-ui, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, sans-serif;
-    --police-mono: "JetBrains Mono", "Cascadia Mono", "SF Mono", ui-monospace, Consolas, monospace;
+    --police: "Mona Sans", "Mona Sans secours Arial", "Mona Sans secours Roboto", system-ui, sans-serif;
+    --police-mono: "JetBrains Mono", "JetBrains Mono secours", "SF Mono", ui-monospace, monospace;
 
     /* Mouvement : courbes fortes, durées courtes ; une sortie est plus rapide qu'une entrée. */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);

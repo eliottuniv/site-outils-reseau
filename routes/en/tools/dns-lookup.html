@@ -212,6 +212,108 @@
           </li>
         </ol>
 
+        <h3>Practical cases</h3>
+        <div class="guide-grille">
+          <article class="guide-carte">
+            <h4>Moving to a new host without downtime</h4>
+            <p>
+              The <strong>A</strong> record of <code>www.example.com</code> has a TTL of 86,400 s, that is 24 hours.
+              Two days before the move, lower it to 300 s: after 24 hours, no cache holds the old lifetime any more. On
+              the day, change the address: resolvers follow within 5 minutes.
+            </p>
+            <p>
+              Check the <strong>AAAA</strong> record too. If it still points to the old server, IPv6 visitors stay
+              there, and the site seems to work “only for some people”.
+            </p>
+          </article>
+          <article class="guide-carte">
+            <h4>Mail from the domain ends up in spam</h4>
+            <p>
+              Look up the <strong>TXT</strong> records of the domain: only one line may start with
+              <code>v=spf1</code>. With two of them, the SPF check ends in an error (<em>permerror</em>), even if each
+              one is correct. It also fails beyond 10 mechanisms that require a DNS lookup (<code>include</code>,
+              <code>a</code>, <code>mx</code>…).
+            </p>
+            <p>
+              Then check <code>_dmarc.example.com</code>, and the DKIM key under the name given by the
+              <code>s=</code> selector of a message you received.
+            </p>
+          </article>
+        </div>
+
+        <h3>Cheat sheet: the same query on the command line</h3>
+        <div class="tableau-defilant">
+          <table class="resultats tableau-memo">
+            <caption class="visuellement-cache">DNS lookup commands on Windows, Linux and macOS</caption>
+            <thead>
+              <tr>
+                <th scope="col">Goal</th>
+                <th scope="col">Command</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Mail servers, Windows command prompt</th>
+                <td class="mono">nslookup -type=MX example.com 1.1.1.1</td>
+              </tr>
+              <tr>
+                <th scope="row">The same in PowerShell</th>
+                <td class="mono">Resolve-DnsName example.com -Type MX -Server 1.1.1.1</td>
+              </tr>
+              <tr>
+                <th scope="row">The same on Linux or macOS</th>
+                <td class="mono">dig @1.1.1.1 example.com MX +short</td>
+              </tr>
+              <tr>
+                <th scope="row">Follow the lookup from the root</th>
+                <td class="mono">dig +trace example.com</td>
+              </tr>
+              <tr>
+                <th scope="row">Name associated with an address</th>
+                <td class="mono">dig -x 1.1.1.1 +short</td>
+              </tr>
+              <tr>
+                <th scope="row">Clear the Windows cache</th>
+                <td class="mono">ipconfig /flushdns</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Common mistakes</h3>
+        <ul>
+          <li>
+            <strong>Putting a CNAME at the apex of the domain.</strong> <code>example.com</code> already holds an SOA
+            and NS records, which a CNAME may not sit next to: use A and AAAA, or your DNS provider’s own alias type.
+          </li>
+          <li>
+            <strong>Giving an MX an IP address or an alias.</strong> Its value must be a name that has an A or AAAA
+            record of its own, never a CNAME (RFC 2181).
+          </li>
+          <li>
+            <strong>Forgetting the trailing dot in a zone file.</strong> Without it, <code>mx1.example.com</code> is
+            completed with the zone name and becomes <code>mx1.example.com.example.com</code>.
+          </li>
+          <li>
+            <strong>Testing with <code>ping</code>.</strong> It goes through the <code>hosts</code> file and the system
+            cache: query a resolver directly, here or with <code>nslookup</code>.
+          </li>
+          <li>
+            <strong>Mixing up “no answer” and “no such name”.</strong> An empty NOERROR means that the name exists
+            without this record type: look for another type before calling it an outage.
+          </li>
+        </ul>
+
+        <h3>Going further</h3>
+        <p>
+          DNS uses ports 53 (UDP and TCP), 853 (DNS-over-TLS) and 443 (DNS-over-HTTPS): the guide
+          <a href="/en/guides/common-tcp-udp-ports.html">Common TCP and UDP ports</a> shows them among other services.
+          To create an IPv6 reverse name, the <a href="/en/tools/ipv6-calculator.html">IPv6 calculator</a> writes the
+          address in <code>ip6.arpa</code> form. And if a name returns an address in <code>10.</code> or
+          <code>192.168.</code>, it can only be reached from the internal network: see
+          <a href="/en/guides/private-and-reserved-ip-addresses.html">Private and reserved IP addresses</a>.
+        </p>
+
         <h3>Frequently asked questions</h3>
         <div class="faq">
           <details class="faq-question">

@@ -73,17 +73,35 @@
     }
   }
 
-  /* Résultat clé d'un outil : la valeur qu'on vient chercher, en grand. */
-  .valeur-cle {
-    font-family: var(--police-mono);
-    font-size: 1.5rem;
+  /* Mémo d'un guide : du texte, qui se replie au lieu de faire défiler le tableau. */
+  .resultats.tableau-memo :is(th, td) {
+    white-space: normal;
+  }
+
+  .resultats.tableau-memo tbody th {
     font-weight: 500;
-    font-variant-ligatures: none;
-    font-feature-settings:
-      "zero" 1,
-      "tnum" 1;
-    letter-spacing: -0.01em;
+    color: var(--texte);
+  }
+
+  .resultats.tableau-memo :is(th, td).mono {
+    font-size: 0.875rem;
+  }
+
+  .resultats.tableau-memo td.nombre {
+    white-space: nowrap;
+  }
+
+  /* Libellé, valeur, bouton « Copier » : une longue valeur (IPv6, binaire) se replie au lieu de faire défiler
+     le tableau, mais une adresse IPv4 (15 caractères au plus) reste entière : c'est le libellé qui se replie. */
+  .resultats:not(.tableau-vlsm, .tableau-liste, .tableau-fiches) td.mono:has(+ .action) {
+    white-space: normal;
     overflow-wrap: anywhere;
+  }
+
+  @media (width >= 22.5rem) {
+    .resultats:not(.tableau-vlsm, .tableau-liste, .tableau-fiches) td.mono:has(+ .action) {
+      min-width: calc(15ch + 1rem);
+    }
   }
 
   @media (width < 40rem) {
@@ -91,9 +109,29 @@
       white-space: normal;
     }
 
-    .resultats:not(.tableau-vlsm, .tableau-liste) td.mono {
+    .resultats:not(.tableau-vlsm, .tableau-liste, .tableau-memo) td.mono {
       white-space: normal;
       overflow-wrap: anywhere;
+    }
+
+    .resultats:has(td + .action):not(.tableau-vlsm, .tableau-liste, .tableau-fiches) > * > tr > * {
+      padding-inline: 0.75rem 0.25rem;
+    }
+
+    .resultats.tableau-memo :is(th, td) {
+      padding-inline: 0.75rem;
+    }
+
+    /* Mémo de six colonnes courtes : tout tient dans 360 px, sans défilement. */
+    .resultats.tableau-serre :is(th, td) {
+      padding-inline: 0.4rem;
+      font-size: 0.8125rem;
+    }
+
+    .resultats.tableau-serre thead th {
+      font-size: 0.6875rem;
+      letter-spacing: 0;
+      text-transform: none;
     }
 
     /* Tableau en fiches : une ligne = une fiche ; le libellé de chaque cellule vient de data-libelle. */
